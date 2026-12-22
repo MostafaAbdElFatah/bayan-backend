@@ -1,0 +1,61 @@
+flowchart LR
+    Guest([Guest])
+    User([Authenticated User])
+    Admin([Admin])
+
+    subgraph Platform["Questions & Answers Platform"]
+        direction TB
+
+        %% Public
+        Browse((Browse Questions))
+        SearchQ((Search Questions))
+        SearchA((Search Answers))
+        SearchT((Search Tags))
+        SearchC((Search Categories))
+        ViewQ((View Question))
+        ViewA((View Answers))
+
+        %% Account
+        Register((Register))
+        Login((Login))
+
+        %% Own content
+        CreateQ((Create Question))
+        SubmitA((Submit Answer))
+        EditQ((Edit Own Question))
+        EditA((Edit Own Answer))
+        Delete((Delete Own Content))
+
+        %% Suggestions and history
+        SuggestQ((Suggest Question Edit))
+        SuggestA((Suggest Answer Edit))
+        History((View Version History))
+
+        %% Moderation
+        Review((Review Changes))
+        Compare((Compare Versions))
+        Approve((Approve Changes))
+        Reject((Reject Changes))
+        Comment((Add Review Comment))
+
+        %% Administration
+        ManageQ((Manage Questions))
+        ManageA((Manage Answers))
+        ManageT((Manage Tags))
+        ManageC((Manage Categories))
+        ManageU((Manage Users))
+    end
+
+    Guest --> Browse & SearchQ & SearchA & SearchT & SearchC & ViewQ & ViewA
+    Guest --> Register & Login
+
+    User --> Browse & SearchQ & SearchA & SearchT & SearchC & ViewQ & ViewA
+    User --> CreateQ & SubmitA & EditQ & EditA & Delete
+    User --> SuggestQ & SuggestA & History
+
+    Admin --> Browse
+    Admin --> Review & Compare & Approve & Reject & Comment
+    Admin --> ManageQ & ManageA & ManageT & ManageC & ManageU
+
+    Review -.->|include| Compare
+    Reject -.->|include| Comment

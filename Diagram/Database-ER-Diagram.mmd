@@ -1,0 +1,147 @@
+erDiagram
+    USERS ||--o{ QUESTIONS : creates
+    USERS ||--o{ ANSWERS : creates_admin_only
+    USERS ||--o{ COMMENTS : writes
+
+    QUESTIONS ||--o{ ANSWERS : has
+    QUESTIONS ||--o{ COMMENTS : has
+
+    CATEGORIES o|--o{ CATEGORIES : parent_child
+
+    QUESTIONS ||--o{ CATEGORY_ASSIGNMENTS : categorized
+    ANSWERS ||--o{ CATEGORY_ASSIGNMENTS : categorized
+    CATEGORIES ||--o{ CATEGORY_ASSIGNMENTS : assigned
+
+    QUESTIONS ||--o{ QUESTION_TAGS : tagged
+    TAGS ||--o{ QUESTION_TAGS : assigned
+
+    QUESTIONS ||--o{ RELATED_QUESTIONS : source
+    QUESTIONS ||--o{ RELATED_QUESTIONS : related
+
+    ANSWERS ||--|{ RESPONSE_METHODOLOGY_STEPS : has
+
+    QUESTIONS ||--o{ VERSIONS : versioned
+    ANSWERS ||--o{ VERSIONS : versioned
+    RESPONSE_METHODOLOGY_STEPS ||--o{ VERSIONS : versioned
+    COMMENTS ||--o{ VERSIONS : versioned
+
+    USERS ||--o{ VERSIONS : submits
+    USERS o|--o{ VERSIONS : reviews
+
+    VERSIONS ||--o{ VERSION_COMMENTS : has
+    USERS ||--o{ VERSION_COMMENTS : writes
+
+    VERSIONS o|--o{ VERSIONS : based_on
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        string role
+        datetime created_at
+        datetime updated_at
+    }
+
+    QUESTIONS {
+        bigint id PK
+        bigint user_id FK
+        jsonb body
+        datetime created_at
+        datetime updated_at
+    }
+
+    ANSWERS {
+        bigint id PK
+        bigint question_id FK
+        bigint user_id FK
+        jsonb short
+        jsonb detailed
+        datetime created_at
+        datetime updated_at
+    }
+
+    COMMENTS {
+        bigint id PK "comment ID"
+        bigint question_id FK "question being commented on"
+        bigint user_id FK "comment author"
+        jsonb body "comment content"
+        datetime created_at "creation time"
+        datetime updated_at "last edit time"
+    }
+
+    CATEGORIES {
+        bigint id PK
+        bigint parent_id FK "parent category ID, null for a top-level category"
+        unsignedInt type "1=question, 2=answer"
+        jsonb name
+        string slug UK
+        jsonb description
+        datetime created_at
+        datetime updated_at
+    }
+
+    TAGS {
+        bigint id PK
+        jsonb name
+        string slug UK
+        datetime created_at
+        datetime updated_at
+    }
+
+    CATEGORY_ASSIGNMENTS {
+        bigint categorizable_id PK
+        string categorizable_type PK
+        bigint category_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    QUESTION_TAGS {
+        bigint question_id PK, FK
+        bigint tag_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    RELATED_QUESTIONS {
+        bigint question_id PK, FK
+        bigint related_question_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    RESPONSE_METHODOLOGY_STEPS {
+        bigint id PK
+        bigint answer_id FK
+        unsignedInt methodology_type "1=descriptive, 2=experimental, 3=analytical, 4=comparative, 5=historical, 6=inductive, 7=deductive"
+        int step_order
+        jsonb name
+        jsonb description
+        datetime created_at
+        datetime updated_at
+    }
+
+    VERSIONS {
+        bigint id PK "version record ID"
+        bigint versionable_id "ID of the versioned record"
+        string versionable_type "question, answer, research method step or comment"
+        int version_number "sequence number per versioned record"
+        bigint base_version_id FK "version this edit started from, null for the first"
+        jsonb snapshot "full content at this version"
+        string status "pending, approved or rejected"
+        bigint submitted_by FK "user who submitted the change"
+        bigint reviewed_by FK "reviewer, null until reviewed"
+        datetime reviewed_at "review time, null until reviewed"
+        datetime created_at "submission time"
+    }
+
+    VERSION_COMMENTS {
+        bigint id PK "version comment ID"
+        bigint version_id FK "version being reviewed"
+        bigint user_id FK "comment author"
+        jsonb body "comment content"
+        string comment_type "general, change request or rejection reason"
+        datetime created_at "creation time"
+        datetime updated_at "last edit time"
+    }

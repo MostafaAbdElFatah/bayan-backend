@@ -1,0 +1,47 @@
+flowchart TD
+    Start([Start]) --> Open[Open Platform]
+
+    %% Discovery
+    Open --> Browse[Browse Questions]
+    Open --> Search[Search]
+    Search --> SearchBy{Search By}
+    SearchBy -->|Question| SQ[Search Questions]
+    SearchBy -->|Answer| SA[Search Answers]
+    SearchBy -->|Tag| ST[Search Tags]
+    SearchBy -->|Category| SC[Search Categories]
+    SQ --> Results[Display Search Results]
+    SA --> Results
+    ST --> Results
+    SC --> Results
+
+    %% Viewing
+    Browse --> Select[Select Question]
+    Results --> Select
+    Select --> Details[View Question Details]
+    Details --> Answers[View Answers]
+
+    %% Authentication
+    Answers --> Auth{User Authenticated?}
+    Auth -->|No| Login[Login / Register Required]
+    Auth -->|Yes| Action{Choose Action}
+    Action -->|Ask or Answer| Create[Create Question or Submit Answer]
+    Action -->|Suggest Edit| Suggest[Suggest Edit to Question or Answer]
+
+    %% Edit review
+    Suggest --> Pending[Create New Pending Version]
+    Pending --> History[Save Version History]
+    History --> NotifyAdmin[Notify Admin]
+    NotifyAdmin --> Review[Admin Reviews Changes]
+    Review --> Compare[Compare Current and Proposed Version]
+    Compare --> Decision{Admin Decision}
+    Decision -->|Approve| Publish[Update Published Content]
+    Publish --> Approved[Mark Version Approved]
+    Decision -->|Reject| Comment[Save Rejection Comment]
+    Comment --> Rejected[Mark Version Rejected]
+    Approved --> NotifyUser[Notify User]
+    Rejected --> NotifyUser
+
+    %% End
+    Login --> Finish([End])
+    Create --> Finish
+    NotifyUser --> Finish
