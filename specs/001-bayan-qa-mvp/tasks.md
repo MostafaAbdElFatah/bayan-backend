@@ -31,7 +31,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [X] T003 Create initial `/api/v1` route file placeholder in `routes/api.php`
 - [X] T004 [P] Configure `public-read` (120/min), `authenticated-write` (30/min), and `auth` (6/min) rate limiters in `app/Providers/AppServiceProvider.php`
 - [X] T005 [P] Create baseline Pest `v5` architecture test enforcing strict types, thin controllers, and layer boundaries in `tests/Architecture/LayerArchitectureTest.php`
-- [ ] T006 Verify clean baseline pipeline (`pint`, `phpstan`, `tsc`, `pest`, `wayfinder:generate`) across `composer.json` and `package.json`
+- [X] T006 Verify clean baseline pipeline (`pint`, `phpstan`, `tsc`, `pest`, `wayfinder:generate`) across `composer.json` and `package.json`
 
 **Checkpoint (STOP & Review)**: `spatie/laravel-permission`, `/api/v1` routing, rate limiters, and baseline `arch()` tests pass green.
 
@@ -45,7 +45,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 2A: Backed `TitleCase` Enums & Domain Exceptions (10 Small Tasks)
 
-- [ ] T007 [P] Create `RoleName` backed string enum (`SuperAdmin`, `Admin`, `Reviewer`, `Translator`, `User` — `FR-021`) in `app/Enums/RoleName.php`
+- [X] T007 [P] Create `RoleName` backed string enum (`SuperAdmin`, `Admin`, `Reviewer`, `Translator`, `User` — `FR-021`) in `app/Enums/RoleName.php`
 - [ ] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Enums/PermissionName.php`
 - [ ] T009 [P] Create `TextDirection` backed string enum (`Rtl`, `Ltr`) in `app/Enums/TextDirection.php`
 - [ ] T010 [P] Create `ContentStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Enums/ContentStatus.php`
