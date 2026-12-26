@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Enums;
+
+enum RateLimiterType: string
+{
+    case PUBLIC_READ = 'public-read';
+    case AUTHENTICATED_WRITE = 'authenticated-write';
+    case AUTH = 'auth';
+
+    /**
+     * Build the throttle middleware string for this rate limiter.
+     */
+    public function middleware(): string
+    {
+        return 'throttle:'.$this->value;
+    }
+}
