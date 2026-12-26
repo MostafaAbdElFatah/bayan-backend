@@ -28,7 +28,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [X] T001 Request explicit Dependency Gate approval and install `spatie/laravel-permission` compatible with PHP 8.5 & Laravel 13, publishing `config/permission.php` in `composer.json` and `config/permission.php`
 - [X] T002 Mount `routes/api.php` (`/api/v1` prefix) and register Spatie `role`, `permission`, and `role_or_permission` middleware aliases in `bootstrap/app.php`
-- [ ] T003 Create initial `/api/v1` route file placeholder in `routes/api.php`
+- [X] T003 Create initial `/api/v1` route file placeholder in `routes/api.php`
 - [ ] T004 [P] Configure `public-read` (120/min), `authenticated-write` (30/min), and `auth` (6/min) rate limiters in `app/Providers/AppServiceProvider.php`
 - [ ] T005 [P] Create baseline Pest `v5` architecture test enforcing strict types, thin controllers, and layer boundaries in `tests/Architecture/LayerArchitectureTest.php`
 - [ ] T006 Verify clean baseline pipeline (`pint`, `phpstan`, `tsc`, `pest`, `wayfinder:generate`) across `composer.json` and `package.json`
