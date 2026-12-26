@@ -127,9 +127,9 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 
 **Purpose**: Run every `quickstart.md` structural and non-regression assertion and deliver the final Phase Completion Report confirming `AC-001`–`AC-012` and `SC-001`–`SC-007`.
 
-- [ ] T032 Execute `quickstart.md` structural checks (`find app tests -type d -empty`, legacy namespace `grep`, `@/actions/App/Http/` `grep`, `php artisan route:list --except-vendor`) confirming zero empty folders, zero stale references, and 100% route/middleware parity (`FR-016`)
-- [ ] T033 Execute full verification pipeline (`composer dump-autoload`, `composer lint:check`, `composer types:check`, `php artisan wayfinder:generate --with-form --no-interaction`, `npm run types:check`, `vendor/bin/pest --group=architecture --compact`, `php artisan test --compact`, and `./node_modules/.bin/vp check docs/architecture/feature-based-architecture.md`)
-- [ ] T034 Deliver the 11-point Phase Completion Report verifying `AC-001`–`AC-012` and `SC-001`–`SC-007` with exact command outputs (separately documenting any pre-existing unrelated issues) and STOP for user review
+- [X] T032 Execute `quickstart.md` structural checks (`find app tests -type d -empty`, legacy namespace `grep`, `@/actions/App/Http/` `grep`, `php artisan route:list --except-vendor`) confirming zero empty folders, zero stale references, and 100% route/middleware parity (`FR-016`)
+- [X] T033 Execute full verification pipeline (`composer dump-autoload`, `composer lint:check`, `composer types:check`, `php artisan wayfinder:generate --with-form --no-interaction`, `npm run types:check`, `vendor/bin/pest --group=architecture --compact`, `php artisan test --compact`, and `./node_modules/.bin/vp check docs/architecture/feature-based-architecture.md`)
+- [X] T034 Deliver the 11-point Phase Completion Report verifying `AC-001`–`AC-012` and `SC-001`–`SC-007` with exact command outputs (separately documenting any pre-existing unrelated issues) and STOP for user review
 
 ---
 
