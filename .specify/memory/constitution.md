@@ -1,24 +1,22 @@
 <!--
 Sync Impact Report
-- Version change: N/A (unfilled template) → 1.0.0
+- Version change: 1.0.0 → 2.0.0
+- Rationale: MAJOR bump — backward-incompatible redefinition of Principle I from flat conventional Laravel folders (which prohibited domain-module trees) to a domain-oriented Feature-Based Architecture (`app/Features/*`, `app/Shared/*`, `app/Providers/*`).
 - Modified principles:
-  - [PRINCIPLE_1_NAME] → I. Conventional Laravel Architecture & Anti-Bloat
-  - [PRINCIPLE_2_NAME] → II. Strict Modern PHP & Idiomatic Laravel Standards
-  - [PRINCIPLE_3_NAME] → III. Relational Integrity, Multilingual Schema & Auditability
-  - [PRINCIPLE_4_NAME] → IV. Thin HTTP Boundaries & Security-by-Default
-  - [PRINCIPLE_5_NAME] → V. Comprehensive Pest-First Testing & 100% Coverage Target (NON-NEGOTIABLE)
+  - I. Conventional Laravel Architecture & Anti-Bloat → I. Domain-Oriented Feature-Based Architecture & Anti-Bloat
+  - IV. Thin HTTP Boundaries & Security-by-Default (clarified Feature-owned FormRequests, Policies, and Middleware vs. Shared/global Middleware)
+  - V. Comprehensive Pest-First Testing & 100% Coverage Target (NON-NEGOTIABLE) (clarified Feature-Based DAG and Shared-purity architecture assertions)
 - Added sections:
-  - Principle VI. Evidence-Based Performance & Asynchronous Discipline
-  - Principle VII. Phase-Gated Execution & Explicit Approval Protocol (NON-NEGOTIABLE)
-  - Technology Stack & English-Only Artifact Policy
-  - Phased Implementation Lifecycle & Quality Gates
+  - Laravel Compatibility & Migration Guardrails (within Principle I)
+  - Architecture Decision & Domain Ownership Summary (Business Domains, Shared Admission Gate, Dependency Rules)
 - Removed sections: None
 - Templates requiring updates:
   - ✅ updated: .specify/templates/plan-template.md
   - ✅ updated: .specify/templates/tasks-template.md
-  - ✅ updated: .specify/templates/spec-template.md
+  - ✅ verified (no changes required): .specify/templates/spec-template.md
   - ✅ verified (no changes required): .specify/templates/checklist-template.md
   - ✅ verified (no changes required): .agents/skills/speckit-*/SKILL.md
+  - ⚠ pending (out of /speckit-constitution scope — update via feature workflows): specs/001-bayan-qa-mvp/{plan.md,tasks.md}, specs/002-feature-based-architecture/{spec.md,plan.md,research.md,tasks.md}, docs/architecture/feature-based-architecture.md
 - Follow-up TODOs: None
 -->
 
@@ -26,28 +24,102 @@ Sync Impact Report
 
 ## Core Principles
 
-### I. Conventional Laravel Architecture & Anti-Bloat
+### I. Domain-Oriented Feature-Based Architecture & Anti-Bloat
 
-All application code MUST follow Laravel's standard directory structure (`app/Actions`,
-`app/DTOs`, `app/Enums`, `app/Events`, `app/Exceptions`,
-`app/Http/{Controllers,Middleware,Requests,Resources}`, `app/Jobs`, `app/Listeners`, `app/Models`,
-`app/Notifications`, `app/Policies`, `app/Providers`, `app/Rules`, `app/Services`, `app/Support`)
-without introducing domain-module folder trees or speculative abstractions. Every class MUST uphold
-SOLID principles with one clear responsibility:
+All application business code MUST be organized around cohesive business **Features** rather than
+centralized technical-layer folders, while preserving Laravel's standard framework roots and
+single `"App\\": "app/"` PSR-4 autoloading root:
+
+```text
+app/
+├── Features/
+│   ├── Auth/          # Authentication, credentials, account access
+│   ├── Users/         # User profiles and account management
+│   ├── Questions/     # Question lifecycle and management
+│   ├── Answers/       # Answer management
+│   ├── Comments/      # Comment management
+│   ├── Categories/    # Category management and hierarchy
+│   ├── Tags/          # Tag management and assignments
+│   └── Versioning/    # Version creation, review, approval, rejection, comparison, comments
+├── Shared/            # Genuinely reusable cross-feature foundations only
+│   ├── Actions/
+│   ├── Contracts/
+│   ├── DTOs/
+│   ├── Enums/
+│   ├── Exceptions/
+│   ├── Middleware/
+│   ├── Services/
+│   ├── Traits/
+│   ├── Helpers/
+│   ├── Policies/
+│   └── Controllers/   # Shared abstract base Controller when needed
+└── Providers/
+    └── AppServiceProvider.php
+```
+
+**Domain & `Shared` Boundary Rules**:
+
+- **Zero empty directories & minimal layers**: Each Feature MUST contain ONLY the sub-directories
+  it actually needs (e.g., `Actions/`, `Controllers/`, `Requests/`, `Middleware/`, `Models/`,
+  `Enums/`, `Services/`, `Policies/`, `Resources/`, `DTOs/`, `Events/`, `Listeners/`, `Jobs/`,
+  `Exceptions/`, `Traits/`). Empty placeholder folders and unimplemented domain folders MUST NOT
+  be created.
+- **Extensibility without restructuring**: New business domains (such as `Languages` when
+  implemented) MUST be added directly under `app/Features/{FeatureName}/` without restructuring
+  existing unrelated Features.
+- **Strict `Shared` admission gate**: `app/Shared/` MUST contain ONLY genuinely reusable,
+  domain-agnostic or cross-feature components (such as global web middleware, cross-feature value
+  catalogs/enums, shared abstract base controller, or domain-agnostic validation traits used by
+  multiple Features). Feature-specific logic, single-domain validation rules, and single-domain
+  enums MUST NOT be placed in `Shared`.
+- **No circular dependencies (`DAG`)**: Features MUST avoid circular dependencies. Cross-feature
+  dependencies MUST flow unidirectionally (Directed Acyclic Graph) toward public domain records,
+  enums, actions, or DTOs; importing another Feature's HTTP boundary or internal presentation/
+  authorization classes (`Controllers`, `Requests`, `Policies`, `Resources`) is prohibited.
+- **Service Providers**: Application-level Service Providers MUST remain in `app/Providers/`.
+  Feature-specific Service Providers MUST NOT be introduced unless a Feature has a proven
+  registration requirement that standard auto-discovery or central bootstrap cannot satisfy.
+- **Enums**: Enums MUST be classified by domain ownership, placing single-domain enums in their
+  owning Feature's `Enums/` directory and genuinely cross-feature enums in `app/Shared/Enums/`.
+
+**SOLID & Anti-Bloat Rules**:
 
 - Controllers MUST remain thin orchestrators (review threshold: ~20–40 lines per action) with zero
-  business logic, zero direct database manipulation, and zero complex queries.
+  business logic, zero direct database manipulation, and zero complex queries, delegating to
+  focused `Actions` or cohesive `Services`.
 - Eloquent Models MUST focus strictly on persistence, relationships, casts, and simple scopes
   without embedding business workflows or heavy query logic.
-- Single-purpose use cases MUST live in focused `Actions`; multi-action coordination MUST live in
-  cohesive `Services` (never giant resource "God services").
-- Repository classes and extra interfaces MUST NOT be created automatically; introduce them only
-  when solving a proven persistence or multi-driver boundary problem.
+- Single-purpose business operations MUST live in focused `Actions`; multi-action coordination MUST
+  live in cohesive `Services` (never giant resource "God services").
+- Repository classes, unnecessary interfaces, and forced Clean Architecture layers MUST NOT be
+  introduced automatically; add abstractions only when solving a proven persistence or multi-driver
+  boundary problem.
+- Duplicate business logic MUST be avoided.
 - Methods SHOULD stay within ~10–30 lines and files within ~200 lines unless cohesion clearly
   justifies more; code MUST NOT be split arbitrarily solely to satisfy line counts.
 
-Rationale: Conventional structure with strict responsibility boundaries maximizes maintainability
-and onboarding speed while preventing fat layers and premature architectural ceremony.
+**Laravel Compatibility & Framework-Root Invariants**:
+
+- Standard framework-level directories (`database/{migrations,factories,seeders}`, `routes/`,
+  `config/`, `bootstrap/`, `resources/js/`, `tests/`) MUST remain in their standard Laravel
+  locations unless there is a justified architectural reason to move them.
+- Migrations and refactoring changes MUST preserve Composer PSR-4 autoloading, Eloquent models and
+  relationships, route registration, middleware registration and aliases, policy discovery (native
+  `Gate::guessPolicyName()` / `#[UsePolicy]`), model-factory bindings (`#[UseFactory]` /
+  `#[UseModel]`), Service Container bindings, dependency injection, events/listeners, observers,
+  jobs/notifications, Artisan commands, and third-party package integrations (e.g., Fortify,
+  Spatie Permission, Wayfinder).
+- Architectural refactorings MUST preserve existing business behavior, API endpoint contracts,
+  routes, authorization rules, and database schema (`zero` unintended breaking changes) and MUST
+  proceed incrementally—analyzing the codebase and dependencies first, migrating one Feature at a
+  time, updating all namespaces/imports/registrations consistently, and validating each slice
+  before advancing. Never perform blind file moves.
+- Architecture documentation MUST explain the directory structure, domain boundaries, `Shared`
+  placement criteria, dependency rules, and conventions for adding new Features.
+
+Rationale: Organizing around cohesive business domains makes feature code easy to locate, extend,
+and reason about as BAYAN grows, while strict `Shared` purity, acyclic dependency rules, and
+anti-bloat guardrails prevent premature Clean Architecture ceremony and cross-feature coupling.
 
 ### II. Strict Modern PHP & Idiomatic Laravel Standards
 
@@ -93,9 +165,11 @@ on database-enforced invariants rather than fragile application-only checks.
 Every HTTP and Inertia entry point MUST enforce validation, authorization, and output shaping at
 the boundary:
 
-- Input validation and normalization MUST reside in `FormRequest` classes (plus reusable `Rule`
-  objects where justified); raw `Request` instances MUST NOT be passed deep into Actions or
-  Services.
+- Input validation and normalization MUST reside in `FormRequest` classes owned by their
+  respective Feature (`app/Features/{Feature}/Requests/`, plus reusable `Rule` objects where
+  justified); raw `Request` instances MUST NOT be passed deep into Actions or Services.
+- Feature-specific Middleware and `Policies` MUST reside inside their owning Feature, while global
+  application-wide Middleware MUST reside in `app/Shared/Middleware/` or framework bootstrap.
 - Authorization MUST be enforced via Laravel `Policies`, `Gates`, and middleware; client-supplied
   ownership IDs, role flags, or permission attributes MUST NEVER be trusted.
 - Responses MUST serialize through Eloquent `API Resources` or typed Inertia v3 page contracts
@@ -116,7 +190,9 @@ deferred or treated as optional:
   test before completion.
 - The test suite MUST organize coverage across `Unit` (Actions, Services, DTOs, rules, edge
   cases), `Feature` (HTTP/API endpoints, Inertia flows, auth/authz, transactions, validation),
-  `Architecture` (enforcing layer dependency and anti-bloat rules via Pest Architecture testing),
+  `Architecture` (enforcing Feature-Based `DAG` boundaries, `Shared` purity, zero circular
+  dependencies, zero empty directories, thin controllers, and anti-bloat rules via Pest
+  Architecture testing),
   `Browser` (critical end-to-end workflows), `Snapshots` (stable normalized payloads), and
   `Mutation` testing (Infection PHP) plus external load/stress verification (`k6`/JMeter/Locust)
   where applicable.
@@ -236,4 +312,4 @@ across all specifications, implementation plans, task lists, and code reviews in
   delivery protocol in `project.md` complement this Constitution; if any conflict arises, this
   Constitution's non-negotiable principles and explicit user instructions govern.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26
+**Version**: 2.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26

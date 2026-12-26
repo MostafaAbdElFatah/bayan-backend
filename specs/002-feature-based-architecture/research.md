@@ -1,6 +1,6 @@
 # Phase 0 Research & Codebase Migration Audit: Business Feature-Based Architecture Refactoring (`002-feature-based-architecture`)
 
-**Date**: 2026-12-26 | **Feature Spec**: [spec.md](./spec.md) | **Constitution**: [.specify/memory/constitution.md](../../.specify/memory/constitution.md) (`v1.0.0`, Principle I amendment scoped per Clarification Q5)
+**Date**: 2026-12-26 | **Feature Spec**: [spec.md](./spec.md) | **Constitution**: [.specify/memory/constitution.md](../../.specify/memory/constitution.md) (`v2.0.0`, Principle I ratified)
 
 ---
 
@@ -8,7 +8,7 @@
 
 Every PHP file under `app/` and every referencing file across `bootstrap/`, `config/`, `database/`, `routes/`, `resources/js/`, and `tests/` was audited before designing the migration plan:
 
-### 1.1 Existing `app/` Inventory (18 PHP Classes + 1 Empty Directory)
+### 1.1 Existing `app/` Inventory (19 PHP Classes + 1 Empty Directory)
 
 - **Authentication & Security Classes (5 files)**:
     - `app/Actions/Fortify/CreateNewUser.php` — registers new user (`CreatesNewUsers`), consumes `PasswordValidationRules`, `ProfileValidationRules`, and `User`.
@@ -24,12 +24,13 @@ Every PHP file under `app/` and every referencing file across `bootstrap/`, `con
 - **Validation Traits (2 files)**:
     - `app/Concerns/ProfileValidationRules.php` — validates `name` and unique `email` against `User::class`; used by `ProfileUpdateRequest` (`Users`) and `CreateNewUser` (`Auth`).
     - `app/Concerns/PasswordValidationRules.php` — pure password validation rules (`passwordRules()`, `currentPasswordRules()`) with zero domain model imports; used by `CreateNewUser`, `ResetUserPassword`, `PasswordUpdateRequest` (`Auth`) **and** `ProfileDeleteRequest` (`Users`).
-- **Global & Cross-Feature Components (5 files)**:
+- **Global & Cross-Feature Components (6 files)**:
     - `app/Http/Controllers/Controller.php` — abstract base controller extended by feature controllers.
     - `app/Http/Middleware/HandleAppearance.php` — global web middleware sharing `appearance` cookie state.
     - `app/Http/Middleware/HandleInertiaRequests.php` — global Inertia v3 shared-props middleware.
     - `app/Enums/RateLimiterType.php` — global HTTP rate-limiter catalog (`public-read`, `authenticated-write`, `auth`) with `middleware(): string`.
     - `app/Enums/RoleName.php` — protected 5-role baseline Spatie RBAC catalog (`super-admin`, `admin`, `reviewer`, `translator`, `user`).
+    - `app/Enums/PermissionName.php` — 19 granular domain capability catalog (`001-bayan-qa-mvp` `T008`, baseline cross-feature RBAC catalog targeting `app/Shared/Enums/PermissionName.php`).
 - **Top-Level Service Providers (2 files — retained in `app/Providers/` per `FR-011`)**:
     - `app/Providers/AppServiceProvider.php` — configures immutable dates, destructive DB guard, production password defaults, and rate limiters (`RateLimiterType`).
     - `app/Providers/FortifyServiceProvider.php` — binds `CreateNewUser`, `ResetUserPassword`, Inertia auth views, and Fortify login/2FA/passkey rate limiters.
@@ -112,12 +113,12 @@ Every PHP file under `app/` and every referencing file across `bootstrap/`, `con
 ### Decision 6: Incremental Slice-by-Slice Execution Order
 
 - **Decision**: Execute the refactoring in six small, independently verifiable slices:
-    1. **Slice 1 (Governance Gate)**: Amend Constitution Principle I (`v1.0.0` → `v2.0.0` MAJOR per Governance Versioning Policy, since redefining Principle I from flat-only to Feature-Based redefines an architectural rule) after explicit user approval.
-    2. **Slice 2 (`Shared` Foundation)**: Migrate `Controller`, `HandleAppearance`, `HandleInertiaRequests`, `RateLimiterType`, `RoleName`, and `PasswordValidationRules` into `app/Shared/{Controllers,Middleware,Enums,Traits}`; update `bootstrap/app.php` and `AppServiceProvider.php`; remove empty `app/Console`, `app/Enums`, `app/Http/Middleware`; verify full test & static analysis suite.
+    1. **Slice 1 (Governance Gate — Completed)**: Constitution Principle I ratified as `v2.0.0` MAJOR (with `.specify/templates/{plan,tasks}-template.md` synchronized); verify clean pre-migration baseline before moving files.
+    2. **Slice 2 (`Shared` Foundation)**: Migrate `Controller`, `HandleAppearance`, `HandleInertiaRequests`, `RateLimiterType`, `RoleName`, `PermissionName`, and `PasswordValidationRules` into `app/Shared/{Controllers,Middleware,Enums,Traits}`; update `bootstrap/app.php` and `AppServiceProvider.php`; remove empty `app/Console`, `app/Enums`, `app/Http/Middleware`; verify full test & static analysis suite.
     3. **Slice 3 (`Features/Users`)**: Migrate `User`, `ProfileController`, `ProfileUpdateRequest`, `ProfileDeleteRequest`, and `ProfileValidationRules` into `app/Features/Users/{Models,Controllers,Requests,Traits}`; add `#[UseFactory]` / `#[UseModel]`; update `config/auth.php`, `UserFactory`, `DatabaseSeeder`, `routes/settings.php`, `CreateNewUser`, `ResetUserPassword`, Wayfinder actions (`delete-user.tsx`, `profile.tsx`), and tests; remove empty `app/Models`; verify full suite.
     4. **Slice 4 (`Features/Auth`)**: Migrate `CreateNewUser`, `ResetUserPassword`, `SecurityController`, `PasswordUpdateRequest`, and `TwoFactorAuthenticationRequest` into `app/Features/Auth/{Actions,Controllers,Requests}`; update `FortifyServiceProvider.php`, `routes/settings.php`, and Wayfinder action import in `security.tsx`; remove empty `app/Actions`, `app/Concerns`, and `app/Http`; verify full suite.
     5. **Slice 5 (Test Suite Organization & Feature-Based `arch()` Guardrails)**: Reorganize `tests/Feature/{Settings,RateLimitingTest}` into `tests/Feature/{Users,Auth,Shared}` (`Clarification Q4`) and upgrade `tests/Architecture/LayerArchitectureTest.php` to enforce all Feature-Based `DAG` and `Shared` invariants.
-    6. **Slice 6 (Architecture Documentation & `001-bayan-qa-mvp` Synchronization)**: Publish `docs/architecture/feature-based-architecture.md` (`FR-018`, `AC-012`) and synchronize `specs/001-bayan-qa-mvp/{plan.md,tasks.md}` (`Clarification Q5`) so `T008+` target `app/Features/*` and `app/Shared/*` directly.
+    6. **Slice 6 (Architecture Documentation & `001-bayan-qa-mvp` Synchronization)**: Publish `docs/architecture/feature-based-architecture.md` (`FR-018`, `AC-012`) and synchronize `specs/001-bayan-qa-mvp/{plan.md,tasks.md}` (`Clarification Q5`) for migrated `T007`–`T008` and upcoming `T009+` so downstream work targets `app/Features/*` and `app/Shared/*` directly.
 - **Rationale**: Each slice leaves the repository 100% bootable, type-checked (`phpstan` + `tsc`), and green in Pest (`US3`).
 - **Alternatives Considered**:
-    - _Single big-bang move of all 18 files at once_: Rejected by stakeholder migration strategy ("Migrate one Feature at a time. Validate each migrated Feature. Do not perform blind file moves.").
+    - _Single big-bang move of all 19 files at once_: Rejected by stakeholder migration strategy ("Migrate one Feature at a time. Validate each migrated Feature. Do not perform blind file moves.").

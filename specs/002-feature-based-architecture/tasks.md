@@ -32,8 +32,8 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 
 **Purpose**: Formally authorize the Feature-Based Architecture amendment to Constitution Principle I (`Clarification Q5`) and verify the clean pre-migration baseline before relocating any files.
 
-- [ ] T001 Amend Constitution Principle I (`v1.0.0` → `v2.0.0` MAJOR) with an updated Sync Impact Report comment in `.specify/memory/constitution.md` to codify `app/Features/*` + `app/Shared/*` + `app/Providers/*` while preserving all SOLID, anti-bloat, thin-controller, and no-speculative-repository invariants
-- [ ] T002 Verify clean pre-migration baseline (`composer lint:check`, `composer types:check`, `npm run types:check`, `php artisan test --compact`) across `composer.json` and `package.json`, recording any pre-existing unrelated issues (such as `vp check` Markdown formatting warnings) separately
+- [X] T001 Amend Constitution Principle I (`v1.0.0` → `v2.0.0` MAJOR) with an updated Sync Impact Report comment in `.specify/memory/constitution.md` to codify `app/Features/*` + `app/Shared/*` + `app/Providers/*` while preserving all SOLID, anti-bloat, thin-controller, and no-speculative-repository invariants *(ratified on 2026-12-26 via `/speckit-constitution`)*
+- [X] T002 Verify clean pre-migration baseline (`composer lint:check`, `composer types:check`, `npm run types:check`, `php artisan test --compact`) across `composer.json` and `package.json`, recording any pre-existing unrelated issues (such as `vp check` Markdown formatting warnings) separately *(passed on 2026-12-26: Pint passed, PHPStan 0 errors, `tsc` passed, Pest 61/61 tests / 542 assertions in 1935ms; pre-existing env warning: PHP `Module "herd" is already loaded`)*
 
 **Checkpoint**: Governance amendment ratified and green baseline confirmed before any file moves.
 
@@ -47,14 +47,14 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 
 - [ ] T003 [P] Migrate abstract base controller from `app/Http/Controllers/Controller.php` to `app/Shared/Controllers/Controller.php` updating namespace to `App\Shared\Controllers`
 - [ ] T004 [P] Migrate global web middleware from `app/Http/Middleware/HandleAppearance.php` and `app/Http/Middleware/HandleInertiaRequests.php` to `app/Shared/Middleware/HandleAppearance.php` and `app/Shared/Middleware/HandleInertiaRequests.php` updating namespaces to `App\Shared\Middleware`
-- [ ] T005 [P] Migrate cross-cutting enums from `app/Enums/RateLimiterType.php` and `app/Enums/RoleName.php` to `app/Shared/Enums/RateLimiterType.php` and `app/Shared/Enums/RoleName.php` updating namespaces to `App\Shared\Enums`
+- [ ] T005 [P] Migrate cross-cutting enums from `app/Enums/RateLimiterType.php`, `app/Enums/RoleName.php`, and `app/Enums/PermissionName.php` to `app/Shared/Enums/RateLimiterType.php`, `app/Shared/Enums/RoleName.php`, and `app/Shared/Enums/PermissionName.php` updating namespaces to `App\Shared\Enums`
 - [ ] T006 [P] Migrate domain-agnostic validation trait from `app/Concerns/PasswordValidationRules.php` to `app/Shared/Traits/PasswordValidationRules.php` updating namespace to `App\Shared\Traits` (prevents `Auth <-> Users` cycle per `research.md` Decision 2)
-- [ ] T007 Update all imports referencing the 6 relocated `Shared` classes in `bootstrap/app.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/Settings/ProfileController.php`, `app/Http/Controllers/Settings/SecurityController.php`, `app/Actions/Fortify/CreateNewUser.php`, `app/Actions/Fortify/ResetUserPassword.php`, `app/Http/Requests/Settings/PasswordUpdateRequest.php`, `app/Http/Requests/Settings/ProfileDeleteRequest.php`, and `tests/Feature/RateLimitingTest.php`
+- [ ] T007 Update all imports referencing the 7 relocated `Shared` classes in `bootstrap/app.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/Settings/ProfileController.php`, `app/Http/Controllers/Settings/SecurityController.php`, `app/Actions/Fortify/CreateNewUser.php`, `app/Actions/Fortify/ResetUserPassword.php`, `app/Http/Requests/Settings/PasswordUpdateRequest.php`, `app/Http/Requests/Settings/ProfileDeleteRequest.php`, and `tests/Feature/RateLimitingTest.php`
 - [ ] T008 Remove emptied legacy directories `app/Console/Commands`, `app/Console`, `app/Enums`, and `app/Http/Middleware` so zero empty directories remain from Slice 2
-- [ ] T009 Update intermediate rules in `tests/Architecture/LayerArchitectureTest.php` so `App\Shared\Enums\RateLimiterType` stays tracked under its new namespace in the strict-types legacy baseline and add the `App\Shared` `not->toUse('App\Features')` purity assertion
+- [ ] T009 Update intermediate rules in `tests/Architecture/LayerArchitectureTest.php` so `App\Shared\Enums\RateLimiterType` stays tracked under its new namespace in the strict-types legacy baseline (noting `RoleName` and `PermissionName` as ratified baseline RBAC catalogs pending `001-bayan-qa-mvp` `T042+` consumers) and add the `App\Shared` `not->toUse('App\Features')` purity assertion
 - [ ] T010 Run Slice 2 checkpoint (`composer dump-autoload`, `php artisan config:clear`, `vendor/bin/pint --dirty --format agent`, `composer types:check`, `php artisan test --compact`)
 
-**Checkpoint**: `app/Shared/` is active, zero `Features` imports leak into `Shared`, and all `61` baseline tests pass green.
+**Checkpoint**: `app/Shared/` is active, zero `Features` imports leak into `Shared`, and all baseline tests recorded in `T002` pass green.
 
 ---
 
@@ -80,7 +80,7 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 
 **Goal**: Relocate Fortify registration/password-reset actions, `SecurityController`, and password/2FA form requests into `app/Features/Auth/`, update `FortifyServiceProvider`, `routes/settings.php`, and `security.tsx`, and remove all remaining legacy `app/` directories (`FR-001`, `FR-002`, `FR-008`, `FR-014`, `FR-016`).
 
-**Independent Test**: After Slice 4, zero legacy directories (`app/Actions`, `app/Concerns`, `app/Http`, `app/Models`, `app/Enums`, `app/Console`) exist under `app/`, `Auth` imports `Users` strictly unidirectionally (`Auth -> Users -> Shared`), and all `61` tests + `tsc --noEmit` + `phpstan` pass green.
+**Independent Test**: After Slice 4, zero legacy directories (`app/Actions`, `app/Concerns`, `app/Http`, `app/Models`, `app/Enums`, `app/Console`) exist under `app/`, `Auth` imports `Users` strictly unidirectionally (`Auth -> Users -> Shared`), and all baseline tests recorded in `T002` + `tsc --noEmit` + `phpstan` pass green.
 
 - [ ] T018 [P] [US1] Migrate `CreateNewUser` and `ResetUserPassword` from `app/Actions/Fortify/` to `app/Features/Auth/Actions/CreateNewUser.php` and `app/Features/Auth/Actions/ResetUserPassword.php` (`App\Features\Auth\Actions\*`) importing `App\Features\Users\Models\User`, `App\Features\Users\Traits\ProfileValidationRules`, and `App\Shared\Traits\PasswordValidationRules`
 - [ ] T019 [P] [US1] Migrate `PasswordUpdateRequest` and `TwoFactorAuthenticationRequest` from `app/Http/Requests/Settings/` to `app/Features/Auth/Requests/PasswordUpdateRequest.php` and `app/Features/Auth/Requests/TwoFactorAuthenticationRequest.php` (`App\Features\Auth\Requests\*`)
@@ -89,7 +89,7 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 - [ ] T022 [US1] Regenerate Wayfinder actions (`php artisan wayfinder:generate --with-form --no-interaction`) and update `SecurityController` import to `@/actions/App/Features/Auth/Controllers/SecurityController` in `resources/js/pages/settings/security.tsx`
 - [ ] T023 [US2] Remove empty legacy directories (`app/Actions/Fortify`, `app/Actions`, `app/Concerns`, `app/Http/Controllers/Settings`, `app/Http/Controllers`, `app/Http/Requests/Settings`, `app/Http/Requests`, `app/Http`) and run Slice 4 checkpoint (`composer dump-autoload`, `php artisan config:clear`, `vendor/bin/pint --dirty --format agent`, `composer types:check`, `npm run types:check`, `php artisan test --compact`)
 
-**Checkpoint**: All 18 `app/` classes reside in `app/Features/{Auth,Users}`, `app/Shared`, or `app/Providers` with zero legacy directories remaining.
+**Checkpoint**: All 19 `app/` classes reside in `app/Features/{Auth,Users}`, `app/Shared`, or `app/Providers` with zero legacy directories remaining.
 
 ---
 
@@ -100,7 +100,7 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 **Independent Test**: `vendor/bin/pest --group=architecture --compact` and `php artisan test --compact` both pass green while actively blocking any future `Shared -> Features` import, `Users -> Auth` cycle, cross-feature HTTP import, legacy namespace, or empty directory under `app/`.
 
 - [ ] T024 [P] [US3] Move `tests/Feature/Settings/ProfileUpdateTest.php` to `tests/Feature/Users/ProfileUpdateTest.php`, `tests/Feature/Settings/SecurityTest.php` to `tests/Feature/Auth/SecurityTest.php`, and `tests/Feature/RateLimitingTest.php` to `tests/Feature/Shared/RateLimitingTest.php`, removing empty `tests/Feature/Settings/`
-- [ ] T025 [US2] Upgrade `tests/Architecture/LayerArchitectureTest.php` to replace `preset()->laravel()` with explicit Feature-Based rules: top-level `App` namespace restriction (`App\Features`, `App\Shared`, `App\Providers`), `Shared` purity (`not->toUse('App\Features')`), unidirectional `DAG` (`App\Features\Users` `not->toUse('App\Features\Auth')`), prohibition of cross-feature `Controllers`/`Requests`/`Policies`/`Resources` imports, thin controllers (`not->toUse('Illuminate\Support\Facades\DB')`), no debug/unsafe globals (`dd`, `ddd`, `dump`, `env`, `exit`, `ray`), and strict types enforcement for all new files
+- [ ] T025 [US2] Upgrade `tests/Architecture/LayerArchitectureTest.php` to replace `preset()->laravel()` with explicit Feature-Based rules: top-level `App` namespace restriction (`App\Features`, `App\Shared`, `App\Providers`), `Shared` purity (`not->toUse('App\Features')`, documenting `RoleName` and `PermissionName` as baseline cross-feature RBAC catalogs), unidirectional `DAG` (`App\Features\Users` `not->toUse('App\Features\Auth')`), prohibition of cross-feature `Controllers`/`Requests`/`Policies`/`Resources` imports, thin controllers (`not->toUse('Illuminate\Support\Facades\DB')`), no debug/unsafe globals (`dd`, `ddd`, `dump`, `env`, `exit`, `ray`), and strict types enforcement for all new files
 - [ ] T026 [US2] Add an architecture assertion in `tests/Architecture/LayerArchitectureTest.php` verifying zero empty directories exist under `app/` (`SC-002`)
 - [ ] T027 [US3] Run Slice 5 checkpoint (`vendor/bin/pint --dirty --format agent`, `composer types:check`, `vendor/bin/pest --group=architecture --compact`, `php artisan test --compact`)
 
@@ -110,14 +110,14 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 
 ## Phase 6: User Story 4 — Architecture Documentation & `001-bayan-qa-mvp` Synchronization (4 Tasks)
 
-**Goal**: Publish the English architecture guide (`FR-018`, `AC-012`, `SC-007`) and synchronize Spec Kit templates and active `001-bayan-qa-mvp` planning/task artifacts (`Clarification Q5`) so downstream `T008+` work builds directly into `app/Features/*` and `app/Shared/*`.
+**Goal**: Publish the English architecture guide (`FR-018`, `AC-012`, `SC-007`) and synchronize active `001-bayan-qa-mvp` planning/task artifacts (`Clarification Q5`) for migrated `T007`–`T008` and upcoming `T009+` work so downstream tasks build directly into `app/Features/*` and `app/Shared/*`.
 
 **Independent Test**: `docs/architecture/feature-based-architecture.md` cleanly passes Markdown formatting and enables placing any of the 9 cataloged domains without ambiguity; `specs/001-bayan-qa-mvp/{plan.md,tasks.md}` and `.specify/templates/*` contain zero contradictory flat-only instructions.
 
 - [ ] T028 [P] [US4] Author English architecture reference guide in `docs/architecture/feature-based-architecture.md` covering directory layout, 9-domain ownership catalog (`Auth`, `Users`, `Languages`, `Questions`, `Answers`, `Comments`, `Categories`, `Tags`, `Versioning`), `Shared` admission gate, `DAG` rules, `#[UseFactory]`/`#[UseModel]` pattern, Wayfinder sync rule, testing layout, and step-by-step guide for adding a new feature
 - [ ] T029 [P] [US4] Synchronize source-tree paths in `specs/001-bayan-qa-mvp/plan.md` to reference `app/Features/*`, `app/Shared/*`, and `app/Providers/*` per Clarification Q5
-- [ ] T030 [US4] Synchronize target paths for `T007` (`app/Shared/Enums/RoleName.php`) and upcoming uncompleted tasks (`T008+`) in `specs/001-bayan-qa-mvp/tasks.md` so Phases 2A–10 create files directly inside `app/Features/{Languages,Auth,Users,Categories,Tags,Questions,Answers,Comments,Versioning}/` and `app/Shared/`
-- [ ] T031 [US4] Synchronize architecture path conventions in `.specify/templates/plan-template.md` and `.specify/templates/tasks-template.md` to match Constitution `v2.0.0` Principle I
+- [ ] T030 [US4] Synchronize target paths for migrated `T007` (`app/Shared/Enums/RoleName.php`), `T008` (`app/Shared/Enums/PermissionName.php`), and upcoming uncompleted tasks (`T009+`) in `specs/001-bayan-qa-mvp/tasks.md` so Phases 2A–10 create files directly inside `app/Features/{Languages,Auth,Users,Categories,Tags,Questions,Answers,Comments,Versioning}/` and `app/Shared/`
+- [X] T031 [US4] Synchronize architecture path conventions in `.specify/templates/plan-template.md` and `.specify/templates/tasks-template.md` to match Constitution `v2.0.0` Principle I *(completed on 2026-12-26 via `/speckit-constitution`)*
 
 **Checkpoint**: Governance, architecture docs, Spec Kit templates, and active `001-bayan-qa-mvp` paths are 100% aligned.
 
@@ -171,4 +171,4 @@ description: 'Incremental, slice-gated task list for refactoring BAYAN backend i
 ## Notes
 
 - Zero database schema edits, zero migration changes, zero route URI/payload changes, and zero new Composer/NPM packages are part of this task list (`FR-016`).
-- Future domains (`Languages`, `Questions`, `Answers`, `Comments`, `Categories`, `Tags`, `Versioning`) receive **no** empty placeholder folders here; they are created incrementally in `001-bayan-qa-mvp` starting at `T008` once Phase 6 completes.
+- Future domains (`Languages`, `Questions`, `Answers`, `Comments`, `Categories`, `Tags`, `Versioning`) receive **no** empty placeholder folders here; they are created incrementally in `001-bayan-qa-mvp` starting at `T009` once Phase 6 completes.

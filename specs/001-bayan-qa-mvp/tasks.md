@@ -46,7 +46,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 2A: Backed `TitleCase` Enums & Domain Exceptions (10 Small Tasks)
 
 - [X] T007 [P] Create `RoleName` backed string enum (`SuperAdmin`, `Admin`, `Reviewer`, `Translator`, `User` — `FR-021`) in `app/Enums/RoleName.php`
-- [ ] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Enums/PermissionName.php`
+- [X] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Enums/PermissionName.php`
 - [ ] T009 [P] Create `TextDirection` backed string enum (`Rtl`, `Ltr`) in `app/Enums/TextDirection.php`
 - [ ] T010 [P] Create `ContentStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Enums/ContentStatus.php`
 - [ ] T011 [P] Create `VersionStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Enums/VersionStatus.php`

@@ -26,17 +26,17 @@ Incrementally refactor `bayan-backend` from centralized technical-layer director
 
 **Constraints**: `100%` preservation of existing routes, HTTP status codes, payloads, middleware ordering, rate limits (`120`/`30`/`6` per minute), and database schema (`FR-016`); `0` empty directories (`SC-002`); `0` circular dependencies (`FR-015` `DAG`); `0` speculative repositories/interfaces; English-only repository artifacts (`en`); explicit user approval required before each execution phase (`Principle VII`)
 
-**Scale/Scope**: 18 existing `app/` PHP classes (16 relocated into `app/Shared/*`, `app/Features/Users/*`, and `app/Features/Auth/*`; 2 providers updated in place under `app/Providers/*`), 1 empty `app/Console/Commands` tree removed, 6 framework/config/route/database reference files updated, 3 Wayfinder TypeScript imports updated, 13 existing Pest test files aligned/updated, 1 English architecture guide created (`docs/architecture/feature-based-architecture.md`), and governance/path synchronization across `.specify/memory/constitution.md` + `specs/001-bayan-qa-mvp/{plan.md,tasks.md}`
+**Scale/Scope**: 19 existing `app/` PHP classes (17 relocated into `app/Shared/*`, `app/Features/Users/*`, and `app/Features/Auth/*`, including `PermissionName.php`; 2 providers updated in place under `app/Providers/*`), 1 empty `app/Console/Commands` tree removed, 6 framework/config/route/database reference files updated, 3 Wayfinder TypeScript imports updated, 13 existing Pest test files aligned/updated, 1 English architecture guide created (`docs/architecture/feature-based-architecture.md`), and path synchronization across `specs/001-bayan-qa-mvp/{plan.md,tasks.md}` (Constitution `v2.0.0` Principle I and `.specify/templates/{plan,tasks}-template.md` are already ratified and synced)
 
 ## Constitution Check
 
 _GATE: Evaluated before Phase 0 research AND re-verified after Phase 1 design (`research.md`, `data-model.md`, `contracts/architecture-boundaries.md`, `quickstart.md`)._
 
-- [x] **Principle I (Architecture & Anti-Bloat — Approved Amendment Scoped via Clarification Q5)**: Current Constitution `v1.0.0` Principle I prescribes flat technical folders (`app/Actions`, `app/Models`, etc.) and forbids domain-module trees. Per explicit stakeholder mandate and Clarification Q5 (`Option A`), Slice 1 formally amends Principle I (with explicit user approval under the Governance Amendment Procedure, bumping Constitution `v1.0.0` → `v2.0.0`) to codify `app/Features/*` + `app/Shared/*` + `app/Providers/*` while preserving every anti-bloat rule (SOLID single responsibility, thin ~20–40 line controllers, lean models, focused actions, cohesive non-God services, and zero speculative repositories/interfaces). Logged transparently in `Complexity Tracking` below.
+- [x] **Principle I (Architecture & Anti-Bloat — Ratified in Constitution `v2.0.0`)**: Constitution Principle I has been amended (`v1.0.0` → `v2.0.0` MAJOR) to codify `app/Features/*` + `app/Shared/*` + `app/Providers/*` while preserving every anti-bloat rule (SOLID single responsibility, thin ~20–40 line controllers, lean models, focused actions, cohesive non-God services, and zero speculative repositories/interfaces). Logged transparently in `Complexity Tracking` below.
 - [x] **Principle II (Strict Modern PHP & Laravel Standards)**: Retains PHP `8.5` strict typing, `#[UseFactory]` / `#[UseModel]` / `#[Fillable]` / `#[Hidden]` PHP 8 attributes, explicit parameter/return types, Larastan Level 7, Pint formatting, and zero new Composer/NPM packages.
 - [x] **Principle III (Relational Integrity & Auditability)**: Zero database schema or historical migration mutations (`FR-016`).
 - [x] **Principle IV (Thin HTTP Boundaries & Security)**: Preserves `FormRequest` validation, `Gate`/Spatie middleware aliases, `RateLimiterType` quotas, Fortify 2FA/Passkeys, and Wayfinder typed routes unchanged.
-- [x] **Principle V (Pest-First Testing & 100% Target)**: All `61` existing Pest tests (`542` assertions) remain green at every slice checkpoint, and `tests/Architecture/LayerArchitectureTest.php` is expanded to enforce Feature-Based `DAG` boundaries, `Shared` purity, and zero legacy top-level namespaces.
+- [x] **Principle V (Pest-First Testing & 100% Target)**: All baseline Pest tests recorded in `T002` remain green at every slice checkpoint, and `tests/Architecture/LayerArchitectureTest.php` is expanded to enforce Feature-Based `DAG` boundaries, `Shared` purity, and zero legacy top-level namespaces.
 - [x] **Principle VI (Evidence-Based Performance & Async Discipline)**: Zero extra runtime indirection, wrappers, or unnecessary service providers (`FR-012`).
 - [x] **Principle VII (Phase-Gated Execution & Dependency Gate)**: Zero new packages; execution will proceed strictly one user-approved phase/slice at a time following `/speckit-tasks`.
 - [x] **English-Only Artifact Policy**: All generated specification, research, migration model, contract, quickstart, and planned documentation/code edits are 100% authored in English (`en`).
@@ -47,12 +47,12 @@ _GATE: Evaluated before Phase 0 research AND re-verified after Phase 1 design (`
 
 ```text
 specs/002-feature-based-architecture/
-├── spec.md                              # Clarified feature specification (18 FRs, 5 Q&A clarifications)
+├── spec.md                              # Clarified feature specification (18 FRs, 7 Q&A clarifications)
 ├── checklists/
 │   └── requirements.md                  # 16/16 passing Spec Quality Checklist
 ├── plan.md                              # This implementation plan
-├── research.md                          # Complete 18-class audit & 6 resolved technical decisions
-├── data-model.md                        # 9-domain ownership catalog, DAG & 18-class migration mapping
+├── research.md                          # Complete 19-class audit & 6 resolved technical decisions
+├── data-model.md                        # 9-domain ownership catalog, DAG & 19-class migration mapping
 ├── quickstart.md                        # Slice checkpoint & final verification commands
 ├── contracts/
 │   └── architecture-boundaries.md       # Internal DAG/Shared rules & external non-regression contract
@@ -85,7 +85,7 @@ app/
 │           └── ProfileValidationRules.php
 │   # Future BAYAN domains (Languages, Questions, Answers, Comments, Categories, Tags, Versioning)
 │   # are cataloged in data-model.md and docs/architecture/feature-based-architecture.md,
-│   # and created ONLY as their concrete files are implemented in 001-bayan-qa-mvp (T008+).
+│   # and created ONLY as their concrete files are implemented in 001-bayan-qa-mvp (T009+).
 ├── Providers/
 │   ├── AppServiceProvider.php
 │   └── FortifyServiceProvider.php
@@ -93,6 +93,7 @@ app/
     ├── Controllers/
     │   └── Controller.php
     ├── Enums/
+    │   ├── PermissionName.php
     │   ├── RateLimiterType.php
     │   └── RoleName.php
     ├── Middleware/
@@ -155,4 +156,4 @@ tests/
 
 | Governance Item                                              | Why Needed                                                                                                                                                                                                                              | Simpler / Prior Alternative Rejected Because                                                                                                                                                                                                       |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Constitution Principle I Amendment (`v1.0.0` → `v2.0.0`)** | Stakeholder explicitly mandated refactoring from technical-layer folders into `app/Features/*` + `app/Shared/*` and confirmed in Clarification Q5 (`Option A`) that Principle I and `001-bayan-qa-mvp` task paths must be synchronized. | Keeping flat `app/Actions`, `app/Models`, `app/Http/*` folders was rejected by the stakeholder because growing multi-pillar BAYAN domains (9+ features, 24 tables, 35+ actions) scatter cohesive domain logic across global technical directories. |
+| **Constitution Principle I Amendment (`v2.0.0`, ratified)** | Stakeholder explicitly mandated refactoring from technical-layer folders into `app/Features/*` + `app/Shared/*` and confirmed in Clarification Q5 (`Option A`) that Principle I and `001-bayan-qa-mvp` task paths must be synchronized. Ratified in `.specify/memory/constitution.md` (`v2.0.0`). | Keeping flat `app/Actions`, `app/Models`, `app/Http/*` folders was rejected by the stakeholder because growing multi-pillar BAYAN domains (9+ features, 24 tables, 35+ actions) scatter cohesive domain logic across global technical directories. |

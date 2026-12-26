@@ -24,8 +24,8 @@ description: 'Task list template for feature implementation'
 
 ## Path Conventions
 
-- **Conventional Laravel 13 backend (`bayan-backend`)**: `app/`, `database/`, `routes/`, `resources/js/`, `tests/` at repository root
-- Do NOT introduce domain-module trees or speculative repository directories (Constitution Principle I)
+- **Feature-Based Laravel 13 backend (`bayan-backend`)**: `app/Features/{FeatureName}/{Layer}/`, `app/Shared/{Layer}/`, `app/Providers/` alongside standard framework roots `database/`, `routes/`, `resources/js/`, and `tests/`
+- Create ONLY directories containing concrete files (zero empty folders) and avoid circular dependencies, `Shared` bloat, or speculative repository directories (Constitution `v2.0.0` Principle I)
 
 <!--
   ============================================================================
@@ -65,9 +65,9 @@ description: 'Task list template for feature implementation'
 Examples of foundational tasks (adjust based on your project):
 
 - [ ] T004 Create/update reversible migrations with explicit PK/FK/unique constraints and indexes in `database/migrations/`
-- [ ] T005 [P] Configure authentication/authorization framework (`Policies`/`Gates`/Fortify) in `app/Policies/` and `bootstrap/app.php`
-- [ ] T006 [P] Define routing and middleware boundaries in `routes/` and `app/Http/Middleware/`
-- [ ] T007 Create base Eloquent models, backed `TitleCase` enums, factories, and repeatable seeders in `app/Models/`, `app/Enums/`, `database/factories/`, `database/seeders/`
+- [ ] T005 [P] Configure authentication/authorization framework (`Policies`/`Gates`/Fortify) in `app/Features/{Feature}/Policies/` and `bootstrap/app.php`
+- [ ] T006 [P] Define routing and middleware boundaries in `routes/`, `app/Shared/Middleware/` (global), and `app/Features/{Feature}/Middleware/` (feature-scoped)
+- [ ] T007 Create base Eloquent models, backed `TitleCase` enums, factories, and repeatable seeders in `app/Features/{Feature}/Models/`, `app/Features/{Feature}/Enums/` (or `app/Shared/Enums/`), `database/factories/`, `database/seeders/`
 - [ ] T008 Configure exception handling and logging without leaking sensitive details in `bootstrap/app.php`
 - [ ] T009 Verify environment configuration keys in `.env.example` and `config/`
 
@@ -91,11 +91,11 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Create/update Eloquent models, relationships, casts, and scopes in `app/Models/`
-- [ ] T014 [P] [US1] Create Form Requests (and reusable Rules/DTOs if justified) in `app/Http/Requests/`, `app/Rules/`, `app/DTOs/`
-- [ ] T015 [US1] Implement focused Action/Service (with `DB::transaction` for atomic multi-writes) in `app/Actions/` or `app/Services/`
-- [ ] T016 [US1] Implement thin Controller, routes, and API Resource / Inertia response in `app/Http/Controllers/`, `routes/`, `app/Http/Resources/`
-- [ ] T017 [US1] Add Policy authorization checks and explicit error handling in `app/Policies/`
+- [ ] T013 [P] [US1] Create/update Eloquent models, relationships, casts, and scopes in `app/Features/{Feature}/Models/`
+- [ ] T014 [P] [US1] Create Form Requests (and reusable DTOs/Rules if justified) in `app/Features/{Feature}/Requests/` and `app/Features/{Feature}/DTOs/`
+- [ ] T015 [US1] Implement focused Action/Service (with `DB::transaction` for atomic multi-writes) in `app/Features/{Feature}/Actions/` or `app/Features/{Feature}/Services/`
+- [ ] T016 [US1] Implement thin Controller, routes, and API Resource / Inertia response in `app/Features/{Feature}/Controllers/`, `routes/`, and `app/Features/{Feature}/Resources/`
+- [ ] T017 [US1] Add Policy authorization checks and explicit error handling in `app/Features/{Feature}/Policies/`
 - [ ] T018 [US1] Verify Pest tests pass for US1 (`php artisan test --compact`)
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
@@ -115,9 +115,9 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Create/update Eloquent model in `app/Models/`
-- [ ] T022 [US2] Implement focused Action/Service in `app/Actions/` or `app/Services/`
-- [ ] T023 [US2] Implement thin Controller and API Resource / Inertia endpoint in `app/Http/Controllers/` and `app/Http/Resources/`
+- [ ] T021 [P] [US2] Create/update Eloquent model in `app/Features/{Feature}/Models/`
+- [ ] T022 [US2] Implement focused Action/Service in `app/Features/{Feature}/Actions/` or `app/Features/{Feature}/Services/`
+- [ ] T023 [US2] Implement thin Controller and API Resource / Inertia endpoint in `app/Features/{Feature}/Controllers/` and `app/Features/{Feature}/Resources/`
 - [ ] T024 [US2] Integrate with User Story 1 components (if needed)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
@@ -137,9 +137,9 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Implementation for User Story 3
 
-- [ ] T027 [P] [US3] Create/update Eloquent model in `app/Models/`
-- [ ] T028 [US3] Implement focused Action/Service in `app/Actions/` or `app/Services/`
-- [ ] T029 [US3] Implement thin Controller and API Resource / Inertia endpoint in `app/Http/Controllers/` and `app/Http/Resources/`
+- [ ] T027 [P] [US3] Create/update Eloquent model in `app/Features/{Feature}/Models/`
+- [ ] T028 [US3] Implement focused Action/Service in `app/Features/{Feature}/Actions/` or `app/Features/{Feature}/Services/`
+- [ ] T029 [US3] Implement thin Controller and API Resource / Inertia endpoint in `app/Features/{Feature}/Controllers/` and `app/Features/{Feature}/Resources/`
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -206,8 +206,8 @@ Task: "Feature tests for HTTP/API/Inertia flows in tests/Feature/"
 Task: "Architecture test checks in tests/Architecture/"
 
 # Launch independent models and FormRequests for User Story 1 together:
-Task: "Create/update Eloquent models in app/Models/"
-Task: "Create Form Requests in app/Http/Requests/"
+Task: "Create/update Eloquent models in app/Features/{Feature}/Models/"
+Task: "Create Form Requests in app/Features/{Feature}/Requests/"
 ```
 
 ---
