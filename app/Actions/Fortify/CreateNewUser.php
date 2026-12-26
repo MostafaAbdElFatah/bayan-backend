@@ -2,8 +2,8 @@
 
 namespace App\Actions\Fortify;
 
-use App\Concerns\ProfileValidationRules;
-use App\Models\User;
+use App\Features\Users\Models\User;
+use App\Features\Users\Traits\ProfileValidationRules;
 use App\Shared\Traits\PasswordValidationRules;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;

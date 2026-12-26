@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Settings;
+declare(strict_types=1);
 
-use App\Http\Requests\Settings\ProfileDeleteRequest;
-use App\Http\Requests\Settings\ProfileUpdateRequest;
+namespace App\Features\Users\Controllers;
+
+use App\Features\Users\Requests\ProfileDeleteRequest;
+use App\Features\Users\Requests\ProfileUpdateRequest;
 use App\Shared\Controllers\Controller;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;

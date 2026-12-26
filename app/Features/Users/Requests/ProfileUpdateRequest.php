@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Settings;
+declare(strict_types=1);
 
-use App\Concerns\ProfileValidationRules;
+namespace App\Features\Users\Requests;
+
+use App\Features\Users\Traits\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;

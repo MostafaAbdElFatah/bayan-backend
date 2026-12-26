@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Settings\ProfileController;
+use App\Features\Users\Controllers\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;

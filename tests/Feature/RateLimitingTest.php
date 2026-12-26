@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Features\Users\Models\User;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;

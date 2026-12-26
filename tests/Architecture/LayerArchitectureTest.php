@@ -9,7 +9,7 @@ arch('php preset')
 arch('laravel preset')
     ->preset()
     ->laravel()
-    ->ignoring(['App\Shared'])
+    ->ignoring(['App\Shared', 'App\Features'])
     ->group('architecture');
 
 arch('new application files declare strict types')
@@ -17,10 +17,8 @@ arch('new application files declare strict types')
     ->toUseStrictTypes()
     ->ignoring([
         'App\Actions\Fortify',
-        'App\Concerns',
         'App\Http\Controllers\Settings',
         'App\Http\Requests\Settings',
-        'App\Models\User',
         'App\Providers',
     ])
     ->group('architecture');

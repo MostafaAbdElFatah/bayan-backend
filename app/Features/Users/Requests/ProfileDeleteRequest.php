@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Requests\Settings;
+declare(strict_types=1);
+
+namespace App\Features\Users\Requests;
 
 use App\Shared\Traits\PasswordValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
