@@ -1,0 +1,239 @@
+
+erDiagram
+    USERS ||--o{ QUESTIONS : creates
+    USERS ||--o{ ANSWERS : creates_admin_only
+    USERS ||--o{ COMMENTS : writes
+
+    LANGUAGES ||--o{ QUESTION_TRANSLATIONS : supports
+    LANGUAGES ||--o{ ANSWER_TRANSLATIONS : supports
+    LANGUAGES ||--o{ CATEGORY_TRANSLATIONS : supports
+    LANGUAGES ||--o{ TAG_TRANSLATIONS : supports
+    LANGUAGES ||--o{ RESPONSE_METHODOLOGY_STEP_TRANSLATIONS : supports
+
+    QUESTIONS ||--o{ ANSWERS : has
+    QUESTIONS ||--o{ COMMENTS : has
+
+    QUESTIONS ||--o{ QUESTION_TRANSLATIONS : translated_into
+    ANSWERS ||--o{ ANSWER_TRANSLATIONS : translated_into
+    CATEGORIES ||--o{ CATEGORY_TRANSLATIONS : translated_into
+    TAGS ||--o{ TAG_TRANSLATIONS : translated_into
+    RESPONSE_METHODOLOGY_STEPS ||--o{ RESPONSE_METHODOLOGY_STEP_TRANSLATIONS : translated_into
+
+    CATEGORIES o|--o{ CATEGORIES : parent_child
+
+    QUESTIONS ||--o{ CATEGORY_ASSIGNMENTS : categorized
+    ANSWERS ||--o{ CATEGORY_ASSIGNMENTS : categorized
+    CATEGORIES ||--o{ CATEGORY_ASSIGNMENTS : assigned
+
+    QUESTIONS ||--o{ QUESTION_TAGS : tagged
+    TAGS ||--o{ QUESTION_TAGS : assigned
+
+    QUESTIONS ||--o{ RELATED_QUESTIONS : source
+    QUESTIONS ||--o{ RELATED_QUESTIONS : related
+
+    ANSWERS ||--|{ RESPONSE_METHODOLOGY_STEPS : has
+
+    QUESTIONS ||--o{ VERSIONS : versioned
+    ANSWERS ||--o{ VERSIONS : versioned
+    COMMENTS ||--o{ VERSIONS : versioned
+    RESPONSE_METHODOLOGY_STEPS ||--o{ VERSIONS : versioned
+
+    QUESTION_TRANSLATIONS ||--o{ VERSIONS : versioned
+    ANSWER_TRANSLATIONS ||--o{ VERSIONS : versioned
+    CATEGORY_TRANSLATIONS ||--o{ VERSIONS : versioned
+    TAG_TRANSLATIONS ||--o{ VERSIONS : versioned
+    RESPONSE_METHODOLOGY_STEP_TRANSLATIONS ||--o{ VERSIONS : versioned
+
+    USERS ||--o{ VERSIONS : submits
+    USERS o|--o{ VERSIONS : reviews
+
+    VERSIONS ||--o{ VERSION_COMMENTS : has
+    USERS ||--o{ VERSION_COMMENTS : writes
+
+    VERSIONS o|--o{ VERSIONS : based_on
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        string role
+        datetime created_at
+        datetime updated_at
+    }
+
+    LANGUAGES {
+        bigint id PK
+        string code UK
+        string name
+        boolean is_active
+        boolean is_default
+        string direction
+        datetime created_at
+        datetime updated_at
+    }
+
+    QUESTIONS {
+        bigint id PK
+        bigint user_id FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    QUESTION_TRANSLATIONS {
+        bigint id PK
+        bigint question_id FK
+        bigint language_id FK
+        string title
+        text body
+        string status
+        bigint translated_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    ANSWERS {
+        bigint id PK
+        bigint question_id FK
+        bigint user_id FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    ANSWER_TRANSLATIONS {
+        bigint id PK
+        bigint answer_id FK
+        bigint language_id FK
+        text short_answer
+        text detailed_answer
+        string status
+        bigint translated_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    COMMENTS {
+        bigint id PK
+        bigint question_id FK
+        bigint user_id FK
+        text body
+        string language_code FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    CATEGORIES {
+        bigint id PK
+        bigint parent_id FK
+        unsignedInt type
+        string slug UK
+        datetime created_at
+        datetime updated_at
+    }
+
+    CATEGORY_TRANSLATIONS {
+        bigint id PK
+        bigint category_id FK
+        bigint language_id FK
+        string name
+        text description
+        string status
+        bigint translated_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    TAGS {
+        bigint id PK
+        string slug UK
+        datetime created_at
+        datetime updated_at
+    }
+
+    TAG_TRANSLATIONS {
+        bigint id PK
+        bigint tag_id FK
+        bigint language_id FK
+        string name
+        string status
+        bigint translated_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    CATEGORY_ASSIGNMENTS {
+        bigint categorizable_id PK
+        string categorizable_type PK
+        bigint category_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    QUESTION_TAGS {
+        bigint question_id PK, FK
+        bigint tag_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    RELATED_QUESTIONS {
+        bigint question_id PK, FK
+        bigint related_question_id PK, FK
+        datetime created_at
+        datetime updated_at
+    }
+
+    RESPONSE_METHODOLOGY_STEPS {
+        bigint id PK
+        bigint answer_id FK
+        unsignedInt methodology_type
+        int step_order
+        datetime created_at
+        datetime updated_at
+    }
+
+    RESPONSE_METHODOLOGY_STEP_TRANSLATIONS {
+        bigint id PK
+        bigint step_id FK
+        bigint language_id FK
+        string name
+        text description
+        string status
+        bigint translated_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+
+    VERSIONS {
+        bigint id PK
+        bigint versionable_id
+        string versionable_type
+        int version_number
+        bigint base_version_id FK
+        jsonb snapshot
+        string status
+        bigint submitted_by FK
+        bigint reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+    }
+
+    VERSION_COMMENTS {
+        bigint id PK
+        bigint version_id FK
+        bigint user_id FK
+        text body
+        string comment_type
+        datetime created_at
+        datetime updated_at
+    }
