@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Concerns;
+declare(strict_types=1);
 
-use App\Models\User;
+namespace App\Features\Users\Traits;
+
+use App\Features\Users\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
