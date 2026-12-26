@@ -69,28 +69,28 @@ terms, with definitions and contextual explanations.
 
 BAYAN aims to follow clear editorial principles:
 
--   **Source transparency:** Cite sources and make references easy to
-    verify.
--   **Context:** Present quotations and beliefs in their historical and
-    textual context.
--   **Accuracy:** Distinguish established facts, scholarly
-    interpretations, and disputed claims.
--   **Fair representation:** Describe each tradition in a way that
-    reflects its own sources and recognized diversity.
--   **Clear perspective:** Separate a tradition's self-description,
-    academic analysis, and the Islamic perspective.
--   **Respectful discussion:** Critique ideas and arguments without
-    attacking people or communities.
--   **Corrections:** Make it possible to review and correct content when
-    reliable evidence warrants it.
+- **Source transparency:** Cite sources and make references easy to
+  verify.
+- **Context:** Present quotations and beliefs in their historical and
+  textual context.
+- **Accuracy:** Distinguish established facts, scholarly
+  interpretations, and disputed claims.
+- **Fair representation:** Describe each tradition in a way that
+  reflects its own sources and recognized diversity.
+- **Clear perspective:** Separate a tradition's self-description,
+  academic analysis, and the Islamic perspective.
+- **Respectful discussion:** Critique ideas and arguments without
+  attacking people or communities.
+- **Corrections:** Make it possible to review and correct content when
+  reliable evidence warrants it.
 
 ## Who Is BAYAN For?
 
--   People seeking to learn about Islam
--   Readers exploring questions about religion and belief
--   Non-Muslims interested in understanding Islam
--   Students and researchers of religion and theology
--   Educators and content creators looking for organized references
+- People seeking to learn about Islam
+- Readers exploring questions about religion and belief
+- Non-Muslims interested in understanding Islam
+- Students and researchers of religion and theology
+- Educators and content creators looking for organized references
 
 ## Future Direction
 
@@ -106,7 +106,7 @@ clearly identified, and open to verification.
 
 ## Suggested Project Structure
 
-``` text
+```text
 bayan/
 ├── apps/
 │   ├── web/
@@ -141,9 +141,9 @@ selected technology stack.
 
 ## Languages
 
--   Arabic
--   English
--   Additional languages may be added as the platform grows.
+- Arabic
+- English
+- Additional languages may be added as the platform grows.
 
 ## Project Status
 
@@ -154,9 +154,9 @@ deployment instructions will be added as development progresses.
 
 ## Naming
 
--   Arabic name: **بيان**
--   Brand name: **BAYAN**
--   Suggested repository: `bayan-platform`
+- Arabic name: **بيان**
+- Brand name: **BAYAN**
+- Suggested repository: `bayan-platform`
 
 ## A Note on Sources
 
