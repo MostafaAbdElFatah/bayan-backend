@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Settings;
+declare(strict_types=1);
 
-use App\Http\Requests\Settings\PasswordUpdateRequest;
-use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
+namespace App\Features\Auth\Controllers;
+
+use App\Features\Auth\Requests\PasswordUpdateRequest;
+use App\Features\Auth\Requests\TwoFactorAuthenticationRequest;
 use App\Shared\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;

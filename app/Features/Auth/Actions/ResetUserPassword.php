@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Actions\Fortify;
+declare(strict_types=1);
+
+namespace App\Features\Auth\Actions;
 
 use App\Features\Users\Models\User;
 use App\Shared\Traits\PasswordValidationRules;
