@@ -6,6 +6,8 @@
 
 **Status**: Draft
 
+**Language**: English (`en`) — Per Constitution English-Only Repository Policy, write all specification artifacts in English (Arabic reserved for bilingual domain data examples when required).
+
 **Input**: User description: "$ARGUMENTS"
 
 ## User Scenarios & Testing _(mandatory)_
@@ -87,16 +89,22 @@
 
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: System MUST [specific capability, e.g., "allow authenticated users to submit questions"]
+- **FR-002**: System MUST [specific validation/boundary rule, e.g., "validate input strictly via Form Request rules"]
+- **FR-003**: Users MUST be able to [key interaction, scoped by RBAC role: Guest / Authenticated User / Admin]
+- **FR-004**: System MUST [data integrity & auditability requirement, e.g., "persist changes atomically inside a transaction and retain revision lineage where versioned"]
+- **FR-005**: System MUST [security/authorization behavior, e.g., "enforce ownership and role policies server-side without trusting client-provided IDs or flags"]
 
 _Example of marking unclear requirements:_
 
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+
+### Role & Authorization Boundaries _(include if feature accesses protected data or actions)_
+
+- **Guest**: [Allowed / Denied actions]
+- **Authenticated User**: [Allowed / Denied actions, including ownership rules]
+- **Admin**: [Allowed / Denied actions, including moderation/review authority]
 
 ### Key Entities _(include if feature involves data)_
 

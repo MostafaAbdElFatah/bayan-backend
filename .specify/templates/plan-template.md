@@ -18,29 +18,36 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Language/Version**: PHP `^8.3` (PHP 8.5 active runtime), TypeScript `^5.7`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Primary Dependencies**: Laravel `^13.17`, Fortify `^1.45` (2FA & Passkeys), Wayfinder `^0.1`, Inertia.js `^3.0`, React `^19.2`, Tailwind CSS `^4.0`, Radix UI, Vite (`vite-plus`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Storage**: Relational SQL (PostgreSQL 16+ target production architecture; SQLite for local/isolated tests where DB-specific features permit)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Testing**: Pest `^5.5`, `pest-plugin-laravel` `^5.0`, Larastan `^3.9`, Laravel Pint `^1.27` (plus approved `PCOV`/`Xdebug`, Pest Browser/Architecture/Snapshot plugins, and Infection PHP)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Target Platform**: Linux server / web application (SSR-capable Inertia v3 + REST API endpoints)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Project Type**: Conventional Laravel 13 web application & API backend (`bayan-backend`)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Performance Goals**: [domain-specific, e.g., <200ms P95 search latency, zero N+1 regressions]
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+**Constraints**: [domain-specific, e.g., ACID transactions for version approvals, English-only repository artifacts, explicit approval before package installs]
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: [domain-specific, e.g., affected entities, endpoints, Inertia pages, roles]
 
 ## Constitution Check
 
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-[Gates determined based on constitution file]
+- [ ] **Principle I (Conventional Architecture & Anti-Bloat)**: Uses standard Laravel directories (`app/Actions`, `app/DTOs`, `app/Enums`, `app/Http/*`, `app/Models`, `app/Policies`, `app/Services`); no domain-module trees, fat controllers/models/services, or speculative repositories/interfaces.
+- [ ] **Principle II (Strict Modern PHP & Laravel Standards)**: Explicit parameter/return/property types, `TitleCase` backed enums, `readonly` DTOs where helpful, constructor property promotion, and native Laravel features preferred over new packages.
+- [ ] **Principle III (Relational Integrity & Auditability)**: Explicit PK/FK/unique constraints and query-driven indexes; `JSON`/`JSONB` only where justified; reversible migrations (never editing deployed migrations); `DB::transaction` for atomic multi-write workflows.
+- [ ] **Principle IV (Thin HTTP Boundaries & Security)**: Validation/normalization in `FormRequest` (+ reusable `Rule`), authorization via `Policies`/`Gates`/middleware, output via `API Resources` or typed Inertia props, never trusting client ownership/role fields.
+- [ ] **Principle V (Pest-First Testing & 100% Target)**: Mandatory Pest `v5` Unit, Feature, Architecture, and regression tests targeting 100% line/branch coverage of relevant application code (measured with `PCOV`/`Xdebug`); zero skipped/weakened tests.
+- [ ] **Principle VI (Evidence-Based Performance & Async Discipline)**: N+1 prevention via eager loading/pagination, explicit cache invalidation, and idempotent queued Jobs only for genuinely long-running side effects.
+- [ ] **Principle VII (Phase-Gated Execution)**: Single approved phase scope with 9-point Pre-Phase Approval Request before starting and 11-point Phase Completion Report upon finishing; no unauthorized package installs.
+- [ ] **English-Only Artifact Policy**: All specs, plans, tasks, code, comments, PHPDoc, migrations, tests, and docs authored in English (`en`).
 
 ## Project Structure
 
@@ -66,43 +73,41 @@ specs/[###-feature]/
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+app/
+├── Actions/             # Single-purpose use cases
+├── DTOs/                # Immutable readonly payloads (only where helpful)
+├── Enums/               # TitleCase backed PHP enums
+├── Events/              # Domain events (where justified)
+├── Http/
+│   ├── Controllers/     # Thin orchestrators (~20–40 lines per action)
+│   ├── Middleware/
+│   ├── Requests/        # FormRequests for validation & input normalization
+│   └── Resources/       # Eloquent API Resources
+├── Jobs/                # Focused idempotent queued jobs
+├── Listeners/
+├── Models/              # Persistence, relationships, casts, simple scopes
+├── Notifications/
+├── Policies/            # Authorization boundaries
+├── Providers/
+├── Rules/               # Reusable validation rules
+├── Services/            # Multi-action coordination (never God services)
+└── Support/
 
+database/
+├── factories/
+├── migrations/
+└── seeders/
+
+resources/js/            # Inertia v3 + React 19 + TypeScript + Wayfinder
+routes/
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── Unit/
+├── Feature/
+├── Browser/
+└── Architecture/
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Uses the conventional Laravel 13 layout documented in the BAYAN Backend Constitution (Principle I). Only create directories listed above when the feature genuinely needs them.
 
 ## Complexity Tracking
 

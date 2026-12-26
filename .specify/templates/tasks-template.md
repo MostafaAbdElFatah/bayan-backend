@@ -8,7 +8,11 @@ description: 'Task list template for feature implementation'
 
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: MANDATORY per Constitution Principle V. Every feature MUST include automated Pest `v5` tests (Unit, Feature, Architecture when structural code changes, and regression tests for fixes) targeting 100% relevant application coverage.
+
+**Language**: All task descriptions, artifacts, code, comments, tests, and docs MUST be authored in English (`en`).
+
+**Phase Gate**: Obtain explicit user approval before starting any implementation phase (Constitution Principle VII). Present the 9-point Pre-Phase Approval Request and stop until approved.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -20,10 +24,8 @@ description: 'Task list template for feature implementation'
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Conventional Laravel 13 backend (`bayan-backend`)**: `app/`, `database/`, `routes/`, `resources/js/`, `tests/` at repository root
+- Do NOT introduce domain-module trees or speculative repository directories (Constitution Principle I)
 
 <!--
   ============================================================================
@@ -48,9 +50,9 @@ description: 'Task list template for feature implementation'
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Confirm approved phase scope and directory layout per `plan.md` (no speculative folders or packages)
+- [ ] T002 Verify required Laravel/Composer/NPM dependencies (request explicit approval before installing any package)
+- [ ] T003 [P] Confirm quality tooling baseline (`vendor/bin/pint`, `composer types:check`, `npm run types:check`, `php artisan test`)
 
 ---
 
@@ -62,12 +64,12 @@ description: 'Task list template for feature implementation'
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 Create/update reversible migrations with explicit PK/FK/unique constraints and indexes in `database/migrations/`
+- [ ] T005 [P] Configure authentication/authorization framework (`Policies`/`Gates`/Fortify) in `app/Policies/` and `bootstrap/app.php`
+- [ ] T006 [P] Define routing and middleware boundaries in `routes/` and `app/Http/Middleware/`
+- [ ] T007 Create base Eloquent models, backed `TitleCase` enums, factories, and repeatable seeders in `app/Models/`, `app/Enums/`, `database/factories/`, `database/seeders/`
+- [ ] T008 Configure exception handling and logging without leaking sensitive details in `bootstrap/app.php`
+- [ ] T009 Verify environment configuration keys in `.env.example` and `config/`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -79,21 +81,22 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (MANDATORY — Constitution Principle V) ⚠️
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> **NOTE: Write these tests FIRST where TDD applies, verify assertions are meaningful, and target 100% coverage of relevant application code**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Unit tests for Actions/Services/DTOs/Rules in `tests/Unit/`
+- [ ] T011 [P] [US1] Feature tests for HTTP/API/Inertia flows, validation, authorization, and transactions in `tests/Feature/`
+- [ ] T012 [P] [US1] Architecture test checks (thin controllers, layer rules, naming) in `tests/Architecture/`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T013 [P] [US1] Create/update Eloquent models, relationships, casts, and scopes in `app/Models/`
+- [ ] T014 [P] [US1] Create Form Requests (and reusable Rules/DTOs if justified) in `app/Http/Requests/`, `app/Rules/`, `app/DTOs/`
+- [ ] T015 [US1] Implement focused Action/Service (with `DB::transaction` for atomic multi-writes) in `app/Actions/` or `app/Services/`
+- [ ] T016 [US1] Implement thin Controller, routes, and API Resource / Inertia response in `app/Http/Controllers/`, `routes/`, `app/Http/Resources/`
+- [ ] T017 [US1] Add Policy authorization checks and explicit error handling in `app/Policies/`
+- [ ] T018 [US1] Verify Pest tests pass for US1 (`php artisan test --compact`)
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -105,17 +108,17 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 2 (MANDATORY — Constitution Principle V) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T019 [P] [US2] Unit tests for US2 Actions/Services/Rules in `tests/Unit/`
+- [ ] T020 [P] [US2] Feature tests for US2 endpoints, validation, and authorization in `tests/Feature/`
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T021 [P] [US2] Create/update Eloquent model in `app/Models/`
+- [ ] T022 [US2] Implement focused Action/Service in `app/Actions/` or `app/Services/`
+- [ ] T023 [US2] Implement thin Controller and API Resource / Inertia endpoint in `app/Http/Controllers/` and `app/Http/Resources/`
+- [ ] T024 [US2] Integrate with User Story 1 components (if needed)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -127,16 +130,16 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 3 (MANDATORY — Constitution Principle V) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T025 [P] [US3] Unit tests for US3 Actions/Services/Rules in `tests/Unit/`
+- [ ] T026 [P] [US3] Feature tests for US3 endpoints, validation, and authorization in `tests/Feature/`
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T027 [P] [US3] Create/update Eloquent model in `app/Models/`
+- [ ] T028 [US3] Implement focused Action/Service in `app/Actions/` or `app/Services/`
+- [ ] T029 [US3] Implement thin Controller and API Resource / Inertia endpoint in `app/Http/Controllers/` and `app/Http/Resources/`
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -150,12 +153,13 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX [P] Format modified PHP files with `vendor/bin/pint --dirty --format agent`
+- [ ] TXXX [P] Run static analysis (`composer types:check`) and TypeScript check (`npm run types:check`)
+- [ ] TXXX Execute full affected Pest suite (Unit, Feature, Architecture, Browser/Snapshot as applicable) and record actual coverage
+- [ ] TXXX Review Mandatory Code Review Checklist (Architecture, Code Quality, PHP, Security, Testing)
+- [ ] TXXX Performance & N+1 query review (eager loading, indexes, pagination, cache invalidation)
+- [ ] TXXX Security hardening review (authorization boundaries, validation, secret exposure, rate limiting)
+- [ ] TXXX Deliver 11-point Phase Completion Report and STOP before the next phase
 
 ---
 
@@ -178,11 +182,9 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Within Each User Story
 
-- Tests (if included) MUST be written and FAIL before implementation
-- Models before services
-- Services before endpoints
-- Core implementation before integration
-- Story complete before moving to next priority
+- Within each user story: tests are MANDATORY per Constitution Principle V (never optional)
+- Models before Actions/Services; FormRequests before Controllers; Actions/Services before endpoints
+- Story complete and quality gates green before moving to next priority
 
 ### Parallel Opportunities
 
@@ -198,13 +200,14 @@ Examples of foundational tasks (adjust based on your project):
 ## Parallel Example: User Story 1
 
 ```bash
-# Launch all tests for User Story 1 together (if tests requested):
-Task: "Contract test for [endpoint] in tests/contract/test_[name].py"
-Task: "Integration test for [user journey] in tests/integration/test_[name].py"
+# Launch mandatory tests for User Story 1 together:
+Task: "Unit tests for Actions/Services/DTOs/Rules in tests/Unit/"
+Task: "Feature tests for HTTP/API/Inertia flows in tests/Feature/"
+Task: "Architecture test checks in tests/Architecture/"
 
-# Launch all models for User Story 1 together:
-Task: "Create [Entity1] model in src/models/[entity1].py"
-Task: "Create [Entity2] model in src/models/[entity2].py"
+# Launch independent models and FormRequests for User Story 1 together:
+Task: "Create/update Eloquent models in app/Models/"
+Task: "Create Form Requests in app/Http/Requests/"
 ```
 
 ---
