@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Concerns;
+declare(strict_types=1);
+
+namespace App\Shared\Traits;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Password;

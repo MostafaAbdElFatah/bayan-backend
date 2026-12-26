@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Enums\RateLimiterType;
+use App\Shared\Enums\RateLimiterType;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
