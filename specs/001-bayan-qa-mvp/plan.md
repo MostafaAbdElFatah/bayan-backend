@@ -6,7 +6,7 @@
 
 ## Summary
 
-Implement the complete **BAYAN Phase 1 MVP** on `bayan-backend` using conventional Laravel 13 architecture: an 18-entity normalized multilingual knowledge and Q&A domain model (`languages` + five `*_translations` tables + dual-tier `answers` + 7-type `response_methodology_steps` + hierarchical polymorphic `categories`, `tags`, `related_questions`, `comments`, and an immutable polymorphic `versions` + `version_comments` snapshot review engine) paired with **`spatie/laravel-permission`** normalized RBAC tables (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`) seeding five baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`) and 19 code-defined domain permissions. A single shared core of focused `Actions`, coordinating `Services`, `FormRequests`, `Policies`, and Eloquent `API Resources` powers both `/api/v1/*` JSON endpoints and Inertia v3 + React 19 + TypeScript + Wayfinder pages, delivered strictly one user-approved phase at a time (`Phases 1–10`).
+Implement the complete **BAYAN Phase 1 MVP** on `bayan-backend` using the ratified Feature-Based Architecture (`app/Features/*`, `app/Shared/*`, `app/Providers/*`): an 18-entity normalized multilingual knowledge and Q&A domain model (`languages` + five `*_translations` tables + dual-tier `answers` + 7-type `response_methodology_steps` + hierarchical polymorphic `categories`, `tags`, `related_questions`, `comments`, and an immutable polymorphic `versions` + `version_comments` snapshot review engine) paired with **`spatie/laravel-permission`** normalized RBAC tables (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`) seeding five baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`) and 19 code-defined domain permissions. A single shared core of focused `Actions`, coordinating `Services`, `FormRequests`, `Policies`, and Eloquent `API Resources` powers both `/api/v1/*` JSON endpoints and Inertia v3 + React 19 + TypeScript + Wayfinder pages, delivered strictly one user-approved phase at a time (`Phases 1–10`).
 
 ## Technical Context
 
@@ -20,7 +20,7 @@ Implement the complete **BAYAN Phase 1 MVP** on `bayan-backend` using convention
 
 **Target Platform**: Linux server / web application (SSR-capable Inertia v3 + `/api/v1` REST JSON API)
 
-**Project Type**: Conventional Laravel 13 web application & API backend (`bayan-backend`)
+**Project Type**: Feature-Based Laravel 13 web application & API backend (`bayan-backend`)
 
 **Performance Goals**: `< 200ms` P95 latency on 4-vector search (`Questions`, `Answers`, `Tags`, `Categories`); cached Spatie Permission lookups via `PermissionRegistrar`; zero `N+1` query regressions across listings, detail views, and moderation diffs
 
@@ -32,8 +32,8 @@ Implement the complete **BAYAN Phase 1 MVP** on `bayan-backend` using convention
 
 _GATE: Passed before Phase 0 research AND re-verified after Phase 1 design (`research.md`, `data-model.md`, `contracts/`, `quickstart.md`)._
 
-- [x] **Principle I (Conventional Architecture & Anti-Bloat)**: Uses standard Laravel directories (`app/Actions`, `app/DTOs`, `app/Enums`, `app/Http/*`, `app/Models`, `app/Notifications`, `app/Policies`, `app/Rules`, `app/Services`); zero domain-module folder trees, zero speculative repositories/interfaces, thin ~20–40 line controllers, and fixes existing `ProfileController::destroy` direct model deletion.
-- [x] **Principle II (Strict Modern PHP & Laravel Standards)**: Follows `app/Models/User.php` PHP 8 attributes (`#[Fillable]`, `#[Hidden]`) + `casts(): array` + `HasRoles`, explicit parameter/return/property types, 8 `TitleCase` backed PHP Enums, `readonly` DTOs where justified, Larastan Level 7 + Pint. Adding `spatie/laravel-permission` satisfies Principle II because Laravel core lacks persisted assignable roles/permissions and the package is explicitly mandated by the stakeholder (`FR-021`).
+- [x] **Principle I (Feature-Based Architecture & Anti-Bloat — Constitution `v2.0.0`)**: Uses `app/Features/{FeatureName}/*`, `app/Shared/*`, and `app/Providers/*` per `docs/architecture/feature-based-architecture.md`; zero empty directories, zero speculative repositories/interfaces, thin ~20–40 line controllers, unidirectional `DAG`, and fixes existing `ProfileController::destroy` direct model deletion.
+- [x] **Principle II (Strict Modern PHP & Laravel Standards)**: Follows `app/Features/Users/Models/User.php` PHP 8 attributes (`#[Fillable]`, `#[Hidden]`, `#[UseFactory]`) + `casts(): array` + `HasRoles`, explicit parameter/return/property types, 8 `TitleCase` backed PHP Enums, `readonly` DTOs where justified, Larastan Level 7 + Pint. Adding `spatie/laravel-permission` satisfies Principle II because Laravel core lacks persisted assignable roles/permissions and the package is explicitly mandated by the stakeholder (`FR-021`).
 - [x] **Principle III (Relational Integrity & Auditability)**: 18 normalized domain tables + 5 normalized Spatie RBAC tables (eliminating any duplicate `users.role` scalar column), `RESTRICT` FKs protecting audit lineage, `UNIQUE(entity_id, language_id)` on all 5 translation tables, `CHECK (question_id < related_question_id)`, `jsonb` strictly confined to immutable `versions.snapshot`, additive reversible migrations, and `DB::transaction` + `lockForUpdate()` on approvals and role lockout checks.
 - [x] **Principle IV (Thin HTTP Boundaries & Security)**: Dedicated `FormRequest` classes (+ `NoCategoryParentCycle`, `MatchingCategoryType`, `DistinctMethodologyStepOrder`), server-side `Policies` + Spatie `permission` middleware + `EnsureUserIsActive` + `Gate::before` active `super-admin` rule, never trusting client `user_id`/`roles`/`permissions`/`status`, rate-limited endpoints, and standardized Eloquent `API Resources` + typed Inertia v3 props.
 - [x] **Principle V (Pest-First Testing & 100% Target)**: Mandatory Pest `v5` Feature, Unit, and `arch()` Architecture tests built alongside every phase targeting 100% line/branch coverage of relevant application code, covering all 5 seeded roles and permission boundaries.
@@ -59,69 +59,31 @@ specs/001-bayan-qa-mvp/
     └── inertia-ui-contracts.md     # Inertia v3 + Wayfinder shared roles/permissions props & 10 page contracts
 ```
 
-### Source Code (repository root)
+### Source Code (repository root — synchronized with Feature-Based Architecture `v2.0.0`)
 
 ```text
 app/
-├── Actions/
-│   ├── Answers/                    # SubmitAnswer, PublishOfficialAnswer, ApproveAnswer, RejectAnswer, SoftDeleteAnswer
-│   ├── Comments/                   # CreateComment, UpdateComment, SoftDeleteComment
-│   ├── Languages/                  # CreateLanguage, UpdateLanguage, SetDefaultLanguage
-│   ├── Questions/                  # SubmitQuestion, ApproveQuestion, RejectQuestion, SoftDeleteQuestion, SyncRelatedQuestions
-│   ├── Roles/                      # CreateCustomRole, UpdateRolePermissions, DeleteCustomRole, SyncUserAuthorization
-│   ├── Taxonomy/                   # CreateCategory, UpdateCategory, DeleteCategory, CreateTag, UpdateTag, DeleteTag
-│   ├── Users/                      # UpdateUserStatus, DeactivateOrAnonymizeUser
-│   └── Versions/                   # ProposeVersionEdit, ApproveVersion, RejectVersion, MergeResolveVersionConflict, AddVersionComment
-├── Concerns/                       # Existing PasswordValidationRules, ProfileValidationRules + HasTranslations, HasVersions traits
-├── DTOs/                           # SearchFilterData, VersionDiffData, VersionSnapshotSchema (readonly)
-├── Enums/                          # RoleName, PermissionName, TextDirection, ContentStatus, VersionStatus, VersionCommentType, CategoryType, MethodologyType
-├── Exceptions/                     # StaleBaseVersionConflictException, QuestionHasAnswersDeletionException, DefaultLanguageProtectedException, UnpublishableAnswerException, SystemRoleProtectedException, LastSuperAdminProtectedException
-├── Http/
-│   ├── Controllers/
-│   │   ├── Api/V1/                 # Thin REST API v1 controllers (Languages, Categories, Tags, Questions, Answers, Comments, Search, Versions, MySubmissions, Admin/* including AdminRoleController & AdminPermissionController)
-│   │   ├── Web/                    # Thin Inertia v3 reader & contributor controllers
-│   │   ├── Admin/                  # Thin Inertia v3 ModerationStudioController, TaxonomyManagementController, UserManagementController, RoleManagementController
-│   │   └── Settings/               # Existing ProfileController (refactored to DeactivateOrAnonymizeUser) & SecurityController
-│   ├── Middleware/                 # Existing HandleAppearance, HandleInertiaRequests (extended with locale & roles/permissions) + ResolveActiveLanguage, EnsureUserIsActive (+ Spatie Role/Permission middleware aliases)
-│   ├── Requests/                   # FormRequests grouped by Questions, Answers, Comments, Versions, Moderation, Admin (Languages, Taxonomy, Users, Roles), Settings
-│   └── Resources/                  # LanguageResource, CategoryResource, TagResource, QuestionSummaryResource, QuestionDetailResource, AnswerResource, MethodologyStepResource, CommentResource, VersionHistoryResource, VersionCommentResource, VersionDiffResource, RoleResource, PermissionResource, AdminUserResource
-├── Models/                         # User (extended with HasRoles, is_active, anonymized_at) + Language, Question, QuestionTranslation, Answer, AnswerTranslation, ResponseMethodologyStep, ResponseMethodologyStepTranslation, Comment, Category, CategoryTranslation, Tag, TagTranslation, CategoryAssignment, QuestionTag, RelatedQuestion, Version, VersionComment
-├── Notifications/                  # SubmissionQueuedForReviewNotification, SubmissionReviewedNotification (ShouldQueue, afterCommit)
-├── Policies/                       # QuestionPolicy, AnswerPolicy, CommentPolicy, VersionPolicy, LanguagePolicy, CategoryPolicy, TagPolicy, UserPolicy, RolePolicy
-├── Providers/                      # AppServiceProvider (enforceMorphMap, Gate::before active super-admin rule, rate limiters), FortifyServiceProvider (active-user login guard)
-├── Rules/                          # NoCategoryParentCycle, MatchingCategoryType, DistinctMethodologyStepOrder
-└── Services/                       # SearchKnowledgeBaseService, VersionDiffService, EnsureAnswerPublishableService
-
-database/
-├── factories/                      # Factories with pending/approved/rejected & role states for all domain models
-├── migrations/                     # Spatie permission tables migration + additive users status migration + notifications + 17 domain tables + conditional pgsql GIN indexes
-└── seeders/                        # LanguageSeeder (ar default RTL, en LTR), RoleAndPermissionSeeder (5 roles + 19 permissions + initial super-admin), TaxonomySeeder, DemoKnowledgeSeeder
-
-resources/js/
-├── actions/                        # Wayfinder auto-generated controller actions
-├── components/                     # Shared RTL/LTR switcher, fallback notice badge, 7-step methodology viewer, side-by-side JSON diff viewer
-├── layouts/                        # Updated root directionality (<html lang dir>) & permission-aware navigation
-├── pages/
-│   ├── questions/                  # index.tsx, show.tsx, create.tsx
-│   ├── submissions/                # index.tsx
-│   ├── versions/                   # history.tsx
-│   └── admin/                      # moderation/{index,show}.tsx, taxonomy/index.tsx, users/index.tsx, roles/index.tsx
-└── routes/                         # Wayfinder auto-generated named routes
-
-routes/
-├── api.php                         # Mounted at /api/v1 in bootstrap/app.php
-├── web.php                         # Public discovery, contributor flows & permission-guarded /admin/* Inertia routes
-├── settings.php                    # Existing profile/security/passkey routes
-└── console.php
-
-tests/
-├── Unit/                           # DTOs, Rules, VersionDiffService, EnsureAnswerPublishableService, Enum helpers
-├── Feature/                        # Migrations/constraints, Spatie 5-role & 19-permission matrix, Models/scopes, Validation, Actions/transactions, API v1 endpoints, Inertia flows, Notifications
-├── Architecture/                   # Pest v5 arch() rules (thin controllers, no fat models, strict types/enums, layer boundaries)
-└── Browser/                        # Created in Phase 8 only after explicit approval of browser plugin
+├── Features/
+│   ├── Answers/                    # Answer, AnswerTranslation, ResponseMethodologyStep, ResponseMethodologyStepTranslation, MethodologyType, DistinctMethodologyStepOrder, EnsureAnswerPublishableService, UnpublishableAnswerException, SubmitAnswer, PublishOfficialAnswer, ApproveAnswer, RejectAnswer, SoftDeleteAnswer, AnswerPolicy, AnswerResource, MethodologyStepResource, StoreAnswerRequest, AnswerController, ContributorAnswerController
+│   ├── Auth/                       # Existing CreateNewUser, ResetUserPassword, SecurityController, PasswordUpdateRequest, TwoFactorAuthenticationRequest + planned CreateCustomRole, UpdateRolePermissions, DeleteCustomRole, RolePolicy, RoleResource, PermissionResource, StoreCustomRoleRequest, UpdateCustomRoleRequest, AdminRoleController, AdminPermissionController, RoleManagementController, SystemRoleProtectedException, LastSuperAdminProtectedException
+│   ├── Categories/                 # Category, CategoryTranslation, CategoryAssignment, CategoryType, CreateCategory, UpdateCategory, DeleteCategory, NoCategoryParentCycle, MatchingCategoryType, CategoryPolicy, CategoryResource, StoreCategoryRequest, UpdateCategoryRequest, CategoryController, AdminCategoryController, TaxonomyManagementController
+│   ├── Comments/                   # Comment, CreateComment, UpdateComment, SoftDeleteComment, CommentPolicy, CommentResource, StoreCommentRequest, UpdateCommentRequest, CommentController, ContributorCommentController
+│   ├── Languages/                  # Language, CreateLanguage, UpdateLanguage, SetDefaultLanguage, LanguagePolicy, LanguageResource, StoreLanguageRequest, UpdateLanguageRequest, LanguageController, AdminLanguageController, DefaultLanguageProtectedException
+│   ├── Questions/                  # Question, QuestionTranslation, RelatedQuestion, SearchFilterData, SearchKnowledgeBaseService, SubmitQuestion, ApproveQuestion, RejectQuestion, SoftDeleteQuestion, SyncRelatedQuestions, QuestionHasAnswersDeletionException, QuestionPolicy, QuestionSummaryResource, QuestionDetailResource, StoreQuestionRequest, LinkRelatedQuestionRequest, QuestionController, SearchController, PublicQuestionController, ContributorQuestionController, AdminRelatedQuestionController
+│   ├── Tags/                       # Tag, TagTranslation, QuestionTag, CreateTag, UpdateTag, DeleteTag, TagPolicy, TagResource, StoreTagRequest, UpdateTagRequest, TagController, AdminTagController
+│   ├── Users/                      # Existing User (extended with HasRoles, is_active, anonymized_at), ProfileController (refactored to DeactivateOrAnonymizeUser), ProfileUpdateRequest, ProfileDeleteRequest, ProfileValidationRules + planned UpdateUserStatus, DeactivateOrAnonymizeUser, SyncUserAuthorization, UserPolicy, AdminUserResource, UpdateUserStatusRequest, SyncUserAuthorizationRequest, AdminUserController, UserManagementController
+│   └── Versioning/                 # Version, VersionComment, VersionCommentType, VersionDiffData, VersionSnapshotSchema, VersionDiffService, StaleBaseVersionConflictException, ProposeVersionEdit, ApproveVersion, RejectVersion, MergeResolveVersionConflict, AddVersionComment, SubmissionQueuedForReviewNotification, SubmissionReviewedNotification, VersionPolicy, VersionHistoryResource, VersionCommentResource, VersionDiffResource, moderation requests, MySubmissionsController, InitialSubmissionModerationController, MySubmissionsPageController, VersionController, VersionHistoryController, VersionModerationController, ModerationStudioController
+├── Providers/
+│   ├── AppServiceProvider.php      # enforceMorphMap, Gate::before active super-admin rule, rate limiters
+│   └── FortifyServiceProvider.php  # active-user login guard, Auth action bindings
+└── Shared/
+    ├── Controllers/                # Controller (abstract base)
+    ├── Enums/                      # RateLimiterType, RoleName, PermissionName + planned TextDirection, ContentStatus, VersionStatus
+    ├── Middleware/                 # HandleAppearance, HandleInertiaRequests (extended with locale & roles/permissions) + planned ResolveActiveLanguage, EnsureUserIsActive
+    └── Traits/                     # PasswordValidationRules + planned HasTranslations, HasVersions
 ```
 
-**Structure Decision**: Strictly follows the conventional Laravel 13 layout mandated by Constitution Principle I and `project.md` Section 1.1, integrating `spatie/laravel-permission` seamlessly via `HasRoles`, `RoleName` / `PermissionName` backed Enums, `Policies`, and standard `app/Actions/Roles/` use cases without introducing custom authorization frameworks or repository bloat.
+**Structure Decision**: Strictly follows the Feature-Based Architecture (`app/Features/*`, `app/Shared/*`, `app/Providers/*`) mandated by Constitution `v2.0.0` Principle I and `docs/architecture/feature-based-architecture.md`, creating feature directories only as concrete files land and integrating `spatie/laravel-permission` seamlessly via `HasRoles`, `App\Shared\Enums\{RoleName,PermissionName}` backed Enums, feature `Policies`, and `App\Features\Auth\Actions\*` use cases without introducing custom authorization frameworks or repository bloat.
 
 ## Approval-Gated Execution Alignment (`Phases 1–10`)
 
