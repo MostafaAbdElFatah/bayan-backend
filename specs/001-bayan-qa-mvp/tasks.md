@@ -68,8 +68,8 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 2C: Q&A, Methodology, Pivot & Polymorphic Versioning Migrations (7 Small Tasks)
 
-- [ ] T024 Create reversible `questions` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `question_translations` (`UNIQUE(question_id, language_id)`) migrations (`FR-002`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000007_create_questions_tables.php`
-- [ ] T025 Create reversible `answers` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `answer_translations` (`short_answer`, `detailed_answer`, `UNIQUE(answer_id, language_id)`) migrations (`FR-002`, `FR-004`, `FR-020`) in `database/migrations/2026_12_26_000008_create_answers_tables.php`
+- [X] T024 Create reversible `questions` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `question_translations` (`UNIQUE(question_id, language_id)`) migrations (`FR-002`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000007_create_questions_tables.php`
+- [X] T025 Create reversible `answers` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `answer_translations` (`short_answer`, `detailed_answer`, `UNIQUE(answer_id, language_id)`) migrations (`FR-002`, `FR-004`, `FR-020`) in `database/migrations/2026_12_26_000008_create_answers_tables.php`
 - [ ] T026 Create reversible `response_methodology_steps` (`UNIQUE(answer_id, step_order)`) and `response_methodology_step_translations` (`UNIQUE(step_id, language_id)`) migrations (`FR-004`) in `database/migrations/2026_12_26_000009_create_response_methodology_steps_tables.php`
 - [ ] T027 Create reversible `comments` table migration (`language_code` FK to `languages.code`, `SoftDeletes`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000010_create_comments_table.php`
 - [ ] T028 Create reversible pivot migrations for `category_assignments` (polymorphic composite PK), `question_tags`, and `related_questions` (`CHECK (question_id < related_question_id)`, `FR-005`, `FR-006`) in `database/migrations/2026_12_26_000011_create_taxonomy_and_related_pivots_tables.php`
