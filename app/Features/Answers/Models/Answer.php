@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Answers\Models;
+
+use App\Features\Categories\Models\Category;
+use App\Features\Categories\Models\CategoryAssignment;
+use App\Features\Questions\Models\Question;
+use App\Features\Users\Models\User;
+use App\Features\Versioning\Models\Version;
+use App\Shared\Enums\ContentStatus;
+use App\Shared\Traits\HasTranslations;
+use App\Shared\Traits\HasVersions;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property int $question_id
+ * @property int $user_id
+ * @property ContentStatus $status
+ * @property int|null $reviewed_by
+ * @property Carbon|null $reviewed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ */
+#[Fillable(['question_id', 'user_id', 'status', 'reviewed_by', 'reviewed_at'])]
+class Answer extends Model
+{
+    use HasTranslations, HasVersions, SoftDeletes;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => ContentStatus::class,
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return class-string<Model>
+     */
+    protected function translationModel(): string
+    {
+        return AnswerTranslation::class;
+    }
+
+    /**
+     * @return class-string<Model>
+     */
+    protected function versionModel(): string
+    {
+        return Version::class;
+    }
+
+    /**
+     * @return BelongsTo<Question, $this>
+     */
+    public function question(): BelongsTo
+    {
+        return $this->belongsTo(Question::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /**
+     * @return HasMany<ResponseMethodologyStep, $this>
+     */
+    public function methodologySteps(): HasMany
+    {
+        return $this->hasMany(ResponseMethodologyStep::class)
+            ->orderBy('step_order');
+    }
+
+    /**
+     * @return MorphToMany<Category, $this, CategoryAssignment>
+     */
+    public function categories(): MorphToMany
+    {
+        return $this->morphToMany(Category::class, 'categorizable', 'category_assignments')
+            ->using(CategoryAssignment::class)
+            ->withTimestamps();
+    }
+}

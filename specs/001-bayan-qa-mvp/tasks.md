@@ -80,13 +80,13 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [ ] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
 - [X] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
-- [ ] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
-- [ ] T034 [P] Create `Category`, `CategoryTranslation`, and `CategoryAssignment` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/CategoryAssignment.php`
-- [ ] T035 [P] Create `Tag`, `TagTranslation`, and `QuestionTag` models in `app/Features/Tags/Models/Tag.php`, `app/Features/Tags/Models/TagTranslation.php`, and `app/Features/Tags/Models/QuestionTag.php`
-- [ ] T036 [P] Create `Question`, `QuestionTranslation`, and `RelatedQuestion` models (`SoftDeletes` on `Question`) in `app/Features/Questions/Models/Question.php`, `app/Features/Questions/Models/QuestionTranslation.php`, and `app/Features/Questions/Models/RelatedQuestion.php`
-- [ ] T037 [P] Create `Answer` (`SoftDeletes`) and `AnswerTranslation` models in `app/Features/Answers/Models/Answer.php` and `app/Features/Answers/Models/AnswerTranslation.php`
-- [ ] T038 [P] Create `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, and `Comment` (`SoftDeletes`) models in `app/Features/Answers/Models/ResponseMethodologyStep.php`, `app/Features/Answers/Models/ResponseMethodologyStepTranslation.php`, and `app/Features/Comments/Models/Comment.php`
-- [ ] T039 Create `Version` (`json` cast on `snapshot`) and `VersionComment` models in `app/Features/Versioning/Models/Version.php` and `app/Features/Versioning/Models/VersionComment.php`, and register `Relation::enforceMorphMap([...])` (`'user'` + 9 versionable + 2 categorizable keys) in `app/Providers/AppServiceProvider.php`
+- [X] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
+- [X] T034 [P] Create `Category`, `CategoryTranslation`, and `CategoryAssignment` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/CategoryAssignment.php`
+- [X] T035 [P] Create `Tag`, `TagTranslation`, and `QuestionTag` models in `app/Features/Tags/Models/Tag.php`, `app/Features/Tags/Models/TagTranslation.php`, and `app/Features/Tags/Models/QuestionTag.php`
+- [X] T036 [P] Create `Question`, `QuestionTranslation`, and `RelatedQuestion` models (`SoftDeletes` on `Question`) in `app/Features/Questions/Models/Question.php`, `app/Features/Questions/Models/QuestionTranslation.php`, and `app/Features/Questions/Models/RelatedQuestion.php`
+- [X] T037 [P] Create `Answer` (`SoftDeletes`) and `AnswerTranslation` models in `app/Features/Answers/Models/Answer.php` and `app/Features/Answers/Models/AnswerTranslation.php`
+- [X] T038 [P] Create `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, and `Comment` (`SoftDeletes`) models in `app/Features/Answers/Models/ResponseMethodologyStep.php`, `app/Features/Answers/Models/ResponseMethodologyStepTranslation.php`, and `app/Features/Comments/Models/Comment.php`
+- [X] T039 Create `Version` (`json` cast on `snapshot`) and `VersionComment` models in `app/Features/Versioning/Models/Version.php` and `app/Features/Versioning/Models/VersionComment.php`, and register `Relation::enforceMorphMap([...])` (`'user'` + 9 versionable + 2 categorizable keys) in `app/Providers/AppServiceProvider.php`
 
 ### Sub-Phase 2E: Factories, 5-Role Seeder, `Gate::before`, Queued Notifications & Middleware (8 Small Tasks)
 

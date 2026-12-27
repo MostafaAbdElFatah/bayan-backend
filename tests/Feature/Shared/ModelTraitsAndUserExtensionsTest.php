@@ -12,6 +12,7 @@ use App\Shared\Traits\HasVersions;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -212,20 +213,30 @@ describe('HasVersions trait', function (): void {
         };
 
         $versionable::$versionClass = $versionModel::class;
+        $previousMorphMap = Relation::$morphMap;
 
-        $entityId = DB::table('trait_test_versionables')->insertGetId(['label' => 'sample']);
-        $entity = $versionable::query()->findOrFail($entityId);
-
-        $entity->versions()->createMany([
-            ['version_number' => 1, 'status' => VersionStatus::Approved->value],
-            ['version_number' => 2, 'status' => VersionStatus::Approved->value],
-            ['version_number' => 3, 'status' => VersionStatus::Pending->value],
-            ['version_number' => 4, 'status' => VersionStatus::Rejected->value],
+        Relation::enforceMorphMap([
+            ...$previousMorphMap,
+            'trait_test_versionable' => $versionable::class,
         ]);
 
-        expect($entity->versions)->toHaveCount(4)
-            ->and($entity->latestVersion?->getAttribute('version_number'))->toBe(4)
-            ->and($entity->latestApprovedVersion?->getAttribute('version_number'))->toBe(2)
-            ->and($entity->pendingVersions()->pluck('version_number')->all())->toBe([3]);
+        try {
+            $entityId = DB::table('trait_test_versionables')->insertGetId(['label' => 'sample']);
+            $entity = $versionable::query()->findOrFail($entityId);
+
+            $entity->versions()->createMany([
+                ['version_number' => 1, 'status' => VersionStatus::Approved->value],
+                ['version_number' => 2, 'status' => VersionStatus::Approved->value],
+                ['version_number' => 3, 'status' => VersionStatus::Pending->value],
+                ['version_number' => 4, 'status' => VersionStatus::Rejected->value],
+            ]);
+
+            expect($entity->versions)->toHaveCount(4)
+                ->and($entity->latestVersion?->getAttribute('version_number'))->toBe(4)
+                ->and($entity->latestApprovedVersion?->getAttribute('version_number'))->toBe(2)
+                ->and($entity->pendingVersions()->pluck('version_number')->all())->toBe([3]);
+        } finally {
+            Relation::morphMap($previousMorphMap, merge: false);
+        }
     });
 });

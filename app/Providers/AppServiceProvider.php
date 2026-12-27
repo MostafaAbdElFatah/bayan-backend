@@ -2,9 +2,20 @@
 
 namespace App\Providers;
 
+use App\Features\Answers\Models\Answer;
+use App\Features\Answers\Models\AnswerTranslation;
+use App\Features\Answers\Models\ResponseMethodologyStep;
+use App\Features\Answers\Models\ResponseMethodologyStepTranslation;
+use App\Features\Categories\Models\CategoryTranslation;
+use App\Features\Comments\Models\Comment;
+use App\Features\Questions\Models\Question;
+use App\Features\Questions\Models\QuestionTranslation;
+use App\Features\Tags\Models\TagTranslation;
+use App\Features\Users\Models\User;
 use App\Shared\Enums\RateLimiterType;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +40,27 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
         $this->configureRateLimiting();
+    }
+
+    /**
+     * Enforce immutable morph map aliases for polymorphic RBAC, category, and version relations.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'question' => Question::class,
+            'answer' => Answer::class,
+            'comment' => Comment::class,
+            'methodology_step' => ResponseMethodologyStep::class,
+            'question_translation' => QuestionTranslation::class,
+            'answer_translation' => AnswerTranslation::class,
+            'category_translation' => CategoryTranslation::class,
+            'tag_translation' => TagTranslation::class,
+            'methodology_step_translation' => ResponseMethodologyStepTranslation::class,
+        ]);
     }
 
     /**
