@@ -12,7 +12,10 @@ use App\Features\Versioning\Models\Version;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Traits\HasTranslations;
 use App\Shared\Traits\HasVersions;
+use Database\Factories\AnswerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,9 +35,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  */
 #[Fillable(['question_id', 'user_id', 'status', 'reviewed_by', 'reviewed_at'])]
+#[UseFactory(AnswerFactory::class)]
 class Answer extends Model
 {
-    use HasTranslations, HasVersions, SoftDeletes;
+    /** @use HasFactory<AnswerFactory> */
+    use HasFactory, HasTranslations, HasVersions, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.

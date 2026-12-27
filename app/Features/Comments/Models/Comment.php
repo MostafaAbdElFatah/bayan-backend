@@ -9,7 +9,10 @@ use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
 use App\Shared\Traits\HasVersions;
+use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,9 +29,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  */
 #[Fillable(['question_id', 'user_id', 'language_code', 'body'])]
+#[UseFactory(CommentFactory::class)]
 class Comment extends Model
 {
-    use HasVersions, SoftDeletes;
+    /** @use HasFactory<CommentFactory> */
+    use HasFactory, HasVersions, SoftDeletes;
 
     /**
      * @return class-string<Model>

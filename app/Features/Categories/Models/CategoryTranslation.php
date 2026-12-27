@@ -9,7 +9,10 @@ use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Traits\HasVersions;
+use Database\Factories\CategoryTranslationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -37,9 +40,11 @@ use Illuminate\Support\Carbon;
     'reviewed_by',
     'reviewed_at',
 ])]
+#[UseFactory(CategoryTranslationFactory::class)]
 class CategoryTranslation extends Model
 {
-    use HasVersions;
+    /** @use HasFactory<CategoryTranslationFactory> */
+    use HasFactory, HasVersions;
 
     /**
      * Get the attributes that should be cast.

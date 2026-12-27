@@ -78,7 +78,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 2D: Small Focused Eloquent Models & Enforced Morph Map (9 Small Tasks)
 
-- [ ] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
+- [X] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
 - [X] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
 - [X] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
 - [X] T034 [P] Create `Category`, `CategoryTranslation`, and `Categorizable` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/Categorizable.php`
@@ -90,10 +90,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 2E: Factories, 5-Role Seeder, `Gate::before`, Queued Notifications & Middleware (8 Small Tasks)
 
-- [ ] T040 [P] Add role/status states (`superAdmin()`, `admin()`, `reviewer()`, `translator()`, `inactive()`, `anonymized()`) to `database/factories/UserFactory.php` and create `LanguageFactory`, `CategoryFactory`, `CategoryTranslationFactory`, `TagFactory`, and `TagTranslationFactory` under `database/factories/`
-- [ ] T041 [P] Create `QuestionFactory`, `QuestionTranslationFactory`, `AnswerFactory`, `AnswerTranslationFactory`, `ResponseMethodologyStepFactory`, `ResponseMethodologyStepTranslationFactory`, `CommentFactory`, `VersionFactory`, and `VersionCommentFactory` with `pending()`/`approved()`/`rejected()` states under `database/factories/`
-- [ ] T042 Create repeatable `RoleAndPermissionSeeder` seeding all 19 `PermissionName` cases, the 5 `RoleName` baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`), and flushing `PermissionRegistrar` cache (`FR-021`) in `database/seeders/RoleAndPermissionSeeder.php`
-- [ ] T043 [P] Create repeatable `LanguageSeeder` (`ar` default `rtl`, `en` `ltr`) and `TaxonomySeeder` in `database/seeders/LanguageSeeder.php` and `database/seeders/TaxonomySeeder.php`
+- [X] T040 [P] Add role/status states (`superAdmin()`, `admin()`, `reviewer()`, `translator()`, `inactive()`, `anonymized()`) to `database/factories/UserFactory.php` and create `LanguageFactory`, `CategoryFactory`, `CategoryTranslationFactory`, `TagFactory`, and `TagTranslationFactory` under `database/factories/`
+- [X] T041 [P] Create `QuestionFactory`, `QuestionTranslationFactory`, `AnswerFactory`, `AnswerTranslationFactory`, `ResponseMethodologyStepFactory`, `ResponseMethodologyStepTranslationFactory`, `CommentFactory`, `VersionFactory`, and `VersionCommentFactory` with `pending()`/`approved()`/`rejected()` states under `database/factories/`
+- [X] T042 Create repeatable `RoleAndPermissionSeeder` seeding all 19 `PermissionName` cases, the 5 `RoleName` baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`), and flushing `PermissionRegistrar` cache (`FR-021`) in `database/seeders/RoleAndPermissionSeeder.php`
+- [X] T043 [P] Create repeatable `LanguageSeeder` (`ar` default `rtl`, `en` `ltr`) and `TaxonomySeeder` in `database/seeders/LanguageSeeder.php` and `database/seeders/TaxonomySeeder.php`
 - [ ] T044 Register `Gate::before` active `super-admin` universal bypass in `app/Providers/AppServiceProvider.php`
 - [ ] T045 [P] Create queued `afterCommit` notifications `SubmissionQueuedForReviewNotification` (targeting active users holding matching moderation permissions) and `SubmissionReviewedNotification` (`database` + `mail` channels, `FR-017`) in `app/Features/Versioning/Notifications/SubmissionQueuedForReviewNotification.php` and `app/Features/Versioning/Notifications/SubmissionReviewedNotification.php`
 - [ ] T046 Create `ResolveActiveLanguage` and `EnsureUserIsActive` middleware in `app/Shared/Middleware/`, register them in `bootstrap/app.php`, and share `locale` (`active`, `available`) plus `auth.user` `roles: string[]` and `permissions: string[]` in `app/Shared/Middleware/HandleInertiaRequests.php`

@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Features\Users\Models;
 
+use App\Features\Answers\Models\Answer;
+use App\Features\Comments\Models\Comment;
+use App\Features\Questions\Models\Question;
+use App\Features\Versioning\Models\Version;
+use App\Features\Versioning\Models\VersionComment;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -73,5 +79,69 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isAnonymized(): bool
     {
         return $this->anonymized_at !== null;
+    }
+
+    /**
+     * @return HasMany<Question, $this>
+     */
+    public function authoredQuestions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<Question, $this>
+     */
+    public function reviewedQuestions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'reviewed_by');
+    }
+
+    /**
+     * @return HasMany<Answer, $this>
+     */
+    public function authoredAnswers(): HasMany
+    {
+        return $this->hasMany(Answer::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<Answer, $this>
+     */
+    public function reviewedAnswers(): HasMany
+    {
+        return $this->hasMany(Answer::class, 'reviewed_by');
+    }
+
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<Version, $this>
+     */
+    public function submittedVersions(): HasMany
+    {
+        return $this->hasMany(Version::class, 'submitted_by');
+    }
+
+    /**
+     * @return HasMany<Version, $this>
+     */
+    public function reviewedVersions(): HasMany
+    {
+        return $this->hasMany(Version::class, 'reviewed_by');
+    }
+
+    /**
+     * @return HasMany<VersionComment, $this>
+     */
+    public function versionComments(): HasMany
+    {
+        return $this->hasMany(VersionComment::class, 'user_id');
     }
 }

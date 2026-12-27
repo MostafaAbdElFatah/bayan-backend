@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Features\Languages\Models;
 
 use App\Shared\Enums\TextDirection;
+use Database\Factories\LanguageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -21,8 +24,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['code', 'name', 'direction', 'is_active', 'is_default'])]
+#[UseFactory(LanguageFactory::class)]
 class Language extends Model
 {
+    /** @use HasFactory<LanguageFactory> */
+    use HasFactory;
+
     /**
      * Get the attributes that should be cast.
      *

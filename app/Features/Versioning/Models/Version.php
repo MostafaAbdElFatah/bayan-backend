@@ -6,7 +6,10 @@ namespace App\Features\Versioning\Models;
 
 use App\Features\Users\Models\User;
 use App\Shared\Enums\VersionStatus;
+use Database\Factories\VersionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,8 +40,12 @@ use Illuminate\Support\Carbon;
     'reviewed_by',
     'reviewed_at',
 ])]
+#[UseFactory(VersionFactory::class)]
 class Version extends Model
 {
+    /** @use HasFactory<VersionFactory> */
+    use HasFactory;
+
     public const UPDATED_AT = null;
 
     /**

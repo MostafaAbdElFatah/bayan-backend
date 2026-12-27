@@ -6,7 +6,10 @@ namespace App\Features\Versioning\Models;
 
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Enums\VersionCommentType;
+use Database\Factories\VersionCommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -21,8 +24,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['version_id', 'user_id', 'comment_type', 'body'])]
+#[UseFactory(VersionCommentFactory::class)]
 class VersionComment extends Model
 {
+    /** @use HasFactory<VersionCommentFactory> */
+    use HasFactory;
+
     /**
      * Get the attributes that should be cast.
      *

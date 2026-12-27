@@ -8,7 +8,10 @@ use App\Features\Answers\Models\Answer;
 use App\Features\Categories\Enums\CategoryType;
 use App\Features\Questions\Models\Question;
 use App\Shared\Traits\HasTranslations;
+use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,9 +27,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['parent_id', 'type', 'slug'])]
+#[UseFactory(CategoryFactory::class)]
 class Category extends Model
 {
-    use HasTranslations;
+    /** @use HasFactory<CategoryFactory> */
+    use HasFactory, HasTranslations;
 
     /**
      * Get the attributes that should be cast.
