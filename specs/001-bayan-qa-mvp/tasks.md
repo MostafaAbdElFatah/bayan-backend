@@ -59,12 +59,12 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 2B: Spatie Permission, Users Status, Notifications, Languages & Taxonomy Migrations (7 Small Tasks)
 
 - [X] T017 Publish and verify reversible Spatie Permission tables migration (`permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`, `FR-021`) in `database/migrations/2026_12_26_000001_create_permission_tables.php`
-- [ ] T018 Create additive reversible migration adding `is_active` and `anonymized_at` columns and indexes to `users` (omitting `users.role`, `FR-020`, `FR-021`) in `database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php`
-- [ ] T019 Create reversible `notifications` table migration for queued review alerts (`FR-017`) in `database/migrations/2026_12_26_000003_create_notifications_table.php`
-- [ ] T020 Create reversible `languages` table migration (`code` unique, `direction`, `is_active`, `is_default`, `FR-001`) in `database/migrations/2026_12_26_000004_create_languages_table.php`
-- [ ] T021 Create reversible `categories` (`parent_id`, `type`, unique `slug`) and `category_translations` (`UNIQUE(category_id, language_id)`) migrations (`FR-002`, `FR-005`) in `database/migrations/2026_12_26_000005_create_categories_tables.php`
-- [ ] T022 Create reversible `tags` (unique `slug`) and `tag_translations` (`UNIQUE(tag_id, language_id)`) migrations (`FR-002`, `FR-006`) in `database/migrations/2026_12_26_000006_create_tags_tables.php`
-- [ ] T023 Write schema constraint and rollback feature tests for Sub-Phase 2B tables in `tests/Feature/Database/RbacAndTaxonomyMigrationsTest.php`
+- [X] T018 Create additive reversible migration adding `is_active` and `anonymized_at` columns and indexes to `users` (omitting `users.role`, `FR-020`, `FR-021`) in `database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php`
+- [X] T019 Create reversible `notifications` table migration for queued review alerts (`FR-017`) in `database/migrations/2026_12_26_000003_create_notifications_table.php`
+- [X] T020 Create reversible `languages` table migration (`code` unique, `direction`, `is_active`, `is_default`, `FR-001`) in `database/migrations/2026_12_26_000004_create_languages_table.php`
+- [X] T021 Create reversible `categories` (`parent_id`, `type`, unique `slug`) and `category_translations` (`UNIQUE(category_id, language_id)`) migrations (`FR-002`, `FR-005`) in `database/migrations/2026_12_26_000005_create_categories_tables.php`
+- [X] T022 Create reversible `tags` (unique `slug`) and `tag_translations` (`UNIQUE(tag_id, language_id)`) migrations (`FR-002`, `FR-006`) in `database/migrations/2026_12_26_000006_create_tags_tables.php`
+- [X] T023 Write schema constraint and rollback feature tests for Sub-Phase 2B tables in `tests/Feature/Database/RbacAndTaxonomyMigrationsTest.php`
 
 ### Sub-Phase 2C: Q&A, Methodology, Pivot & Polymorphic Versioning Migrations (7 Small Tasks)
 
