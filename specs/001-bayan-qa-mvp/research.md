@@ -66,7 +66,7 @@ Before proposing new design artifacts, the existing `bayan-backend` repository w
 
 ### Decision 5: Enforced Polymorphic Morph Map
 
-- **Decision**: Register `Relation::enforceMorphMap([...])` in `AppServiceProvider::boot()` mapping clean, immutable domain keys (`'user'`, `'question'`, `'answer'`, `'comment'`, `'methodology_step'`, `'question_translation'`, `'answer_translation'`, `'category_translation'`, `'tag_translation'`, `'methodology_step_translation'`) rather than storing `App\Models\...` FQN strings in `versions.versionable_type`, `category_assignments.categorizable_type`, `model_has_roles.model_type`, and `model_has_permissions.model_type`.
+- **Decision**: Register `Relation::enforceMorphMap([...])` in `AppServiceProvider::boot()` mapping clean, immutable domain keys (`'user'`, `'question'`, `'answer'`, `'comment'`, `'methodology_step'`, `'question_translation'`, `'answer_translation'`, `'category_translation'`, `'tag_translation'`, `'methodology_step_translation'`) rather than storing `App\Models\...` FQN strings in `versions.versionable_type`, `categorizables.categorizable_type`, `model_has_roles.model_type`, and `model_has_permissions.model_type`.
 - **Rationale**: Protects stored database audit history from breaking if internal PHP namespaces or class names ever change, tighten storage footprint, and aligns with `laravel-best-practices` (`rules/eloquent.md`).
 - **Alternatives Considered**:
   - *Default Laravel class-name morph strings*: Rejected due to coupling database rows to PHP class paths.

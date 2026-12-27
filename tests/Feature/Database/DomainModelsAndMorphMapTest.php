@@ -8,6 +8,7 @@ use App\Features\Answers\Models\AnswerTranslation;
 use App\Features\Answers\Models\ResponseMethodologyStep;
 use App\Features\Answers\Models\ResponseMethodologyStepTranslation;
 use App\Features\Categories\Enums\CategoryType;
+use App\Features\Categories\Models\Categorizable;
 use App\Features\Categories\Models\Category;
 use App\Features\Categories\Models\CategoryTranslation;
 use App\Features\Comments\Models\Comment;
@@ -185,8 +186,13 @@ it('supports language scopes and full domain model relations with soft deletes a
 
     expect($rootCategory->children)->toHaveCount(1)
         ->and($childCategory->parent?->id)->toBe($rootCategory->id)
-        ->and($childCategory->assignments)->toHaveCount(1)
-        ->and($childCategory->assignments->first()?->categorizable_type)->toBe('question')
+        ->and($childCategory->questions->pluck('id')->all())->toBe([$question->id])
+        ->and($answerCategory->answers->pluck('id')->all())->toBe([$answer->id])
+        ->and($question->categories->first()?->pivot)->toBeInstanceOf(Categorizable::class)
+        ->and($question->categories->first()?->pivot->getTable())->toBe('categorizables')
+        ->and($question->categories->first()?->pivot->getAttribute('categorizable_type'))->toBe('question')
+        ->and($answer->categories->first()?->pivot)->toBeInstanceOf(Categorizable::class)
+        ->and($answer->categories->first()?->pivot->getAttribute('categorizable_type'))->toBe('answer')
         ->and($categoryTranslation->language->id)->toBe($arabic->id)
         ->and($tag->questions)->toHaveCount(1)
         ->and($tagTranslation->translator->id)->toBe($author->id)

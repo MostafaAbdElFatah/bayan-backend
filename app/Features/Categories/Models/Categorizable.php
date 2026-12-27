@@ -12,16 +12,16 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property int $category_id
  * @property string $categorizable_type
  * @property int $categorizable_id
- * @property int $category_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['categorizable_type', 'categorizable_id', 'category_id'])]
-class CategoryAssignment extends MorphPivot
+#[Fillable(['category_id', 'categorizable_type', 'categorizable_id'])]
+class Categorizable extends MorphPivot
 {
-    protected $table = 'category_assignments';
+    protected $table = 'categorizables';
 
     public $incrementing = false;
 

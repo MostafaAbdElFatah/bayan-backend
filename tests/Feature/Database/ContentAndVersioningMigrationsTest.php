@@ -45,7 +45,7 @@ it('creates all Q&A, methodology, comment, pivot, and versioning tables', functi
         'response_methodology_steps',
         'response_methodology_step_translations',
         'comments',
-        'category_assignments',
+        'categorizables',
         'question_tags',
         'related_questions',
         'versions',
@@ -211,7 +211,7 @@ it('enforces pivot composite keys, cascades, and related_questions ordered pair 
         'updated_at' => now(),
     ]);
 
-    DB::table('category_assignments')->insert([
+    DB::table('categorizables')->insert([
         'categorizable_type' => 'question',
         'categorizable_id' => $lowerId,
         'category_id' => $categoryId,
@@ -219,7 +219,7 @@ it('enforces pivot composite keys, cascades, and related_questions ordered pair 
         'updated_at' => now(),
     ]);
 
-    expect(fn () => DB::table('category_assignments')->insert([
+    expect(fn () => DB::table('categorizables')->insert([
         'categorizable_type' => 'question',
         'categorizable_id' => $lowerId,
         'category_id' => $categoryId,
@@ -228,7 +228,7 @@ it('enforces pivot composite keys, cascades, and related_questions ordered pair 
     ]))->toThrow(QueryException::class);
 
     DB::table('categories')->where('id', $categoryId)->delete();
-    expect(DB::table('category_assignments')->count())->toBe(0);
+    expect(DB::table('categorizables')->count())->toBe(0);
 
     $tagId = DB::table('tags')->insertGetId([
         'slug' => 'logic',
@@ -352,7 +352,7 @@ it('rolls back and reapplies Sub-Phase 2C migrations cleanly', function (): void
         ->and(Schema::hasTable('response_methodology_steps'))->toBeFalse()
         ->and(Schema::hasTable('response_methodology_step_translations'))->toBeFalse()
         ->and(Schema::hasTable('comments'))->toBeFalse()
-        ->and(Schema::hasTable('category_assignments'))->toBeFalse()
+        ->and(Schema::hasTable('categorizables'))->toBeFalse()
         ->and(Schema::hasTable('question_tags'))->toBeFalse()
         ->and(Schema::hasTable('related_questions'))->toBeFalse()
         ->and(Schema::hasTable('versions'))->toBeFalse()

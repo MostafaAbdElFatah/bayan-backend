@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Features\Categories\Models;
 
+use App\Features\Answers\Models\Answer;
 use App\Features\Categories\Enums\CategoryType;
+use App\Features\Questions\Models\Question;
 use App\Shared\Traits\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -66,12 +69,32 @@ class Category extends Model
     }
 
     /**
-     * Get polymorphic assignments linking this category to questions or answers.
+     * Get the questions assigned to this category.
      *
-     * @return HasMany<CategoryAssignment, $this>
+     * @return MorphToMany<Question, $this, Categorizable>
      */
-    public function assignments(): HasMany
+    public function questions(): MorphToMany
     {
-        return $this->hasMany(CategoryAssignment::class);
+        return $this->morphedByMany(
+            Question::class,
+            'categorizable',
+            'categorizables',
+        )->using(Categorizable::class)
+            ->withTimestamps();
+    }
+
+    /**
+     * Get the answers assigned to this category.
+     *
+     * @return MorphToMany<Answer, $this, Categorizable>
+     */
+    public function answers(): MorphToMany
+    {
+        return $this->morphedByMany(
+            Answer::class,
+            'categorizable',
+            'categorizables',
+        )->using(Categorizable::class)
+            ->withTimestamps();
     }
 }

@@ -12,14 +12,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('category_assignments', function (Blueprint $table): void {
-            $table->string('categorizable_type', 64);
-            $table->unsignedBigInteger('categorizable_id');
-            $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
+        Schema::create('categorizables', function (Blueprint $table): void {
+            $table->foreignId('category_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->morphs('categorizable');
+
             $table->timestamps();
 
-            $table->primary(['categorizable_type', 'categorizable_id', 'category_id'], 'category_assignments_primary');
-            $table->index(['category_id', 'categorizable_type', 'categorizable_id'], 'category_assignments_category_morph_index');
+            $table->unique([
+                'category_id',
+                'categorizable_type',
+                'categorizable_id',
+            ], 'categorizables_unique');
         });
 
         Schema::create('question_tags', function (Blueprint $table): void {
@@ -77,6 +83,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('related_questions');
         Schema::dropIfExists('question_tags');
-        Schema::dropIfExists('category_assignments');
+        Schema::dropIfExists('categorizables');
     }
 };

@@ -28,7 +28,7 @@ All fixed domain value sets use backed `TitleCase` PHP 8.3+ Enums per Constituti
 
 ## 2. Normalized Relational Schema (18 Domain Entities + 5 Spatie Permission RBAC Tables + Framework `notifications`)
 
-> **Foreign Key Integrity Rule**: Core authored and audited tables (`users`, `languages`, `questions`, `answers`, `response_methodology_steps`, `versions`) use `RESTRICT` on delete so historical revision lineage can never cascade-vanish. Content removals on `questions`, `answers`, and `comments` use `SoftDeletes` (`deleted_at`), while user account removal uses anonymization/deactivation (`is_active = false`, `anonymized_at`). Pure taxonomy join tables (`question_tags`, `category_assignments`, `related_questions`, `category_translations`, `tag_translations`) cascade only when an Admin deletes an unused taxonomy node.
+> **Foreign Key Integrity Rule**: Core authored and audited tables (`users`, `languages`, `questions`, `answers`, `response_methodology_steps`, `versions`) use `RESTRICT` on delete so historical revision lineage can never cascade-vanish. Content removals on `questions`, `answers`, and `comments` use `SoftDeletes` (`deleted_at`), while user account removal uses anonymization/deactivation (`is_active = false`, `anonymized_at`). Pure taxonomy join tables (`question_tags`, `categorizables`, `related_questions`, `category_translations`, `tag_translations`) cascade only when an Admin deletes an unused taxonomy node.
 
 ### 2.1 `users` (Extended via Additive Migration — Roles Managed via Spatie Permission)
 
@@ -219,16 +219,16 @@ Preserves existing starter-kit authentication, 2FA, and Passkey columns while ad
 
 - **Indexes & Constraints**: `UNIQUE(tag_id, language_id)`, `INDEX(language_id, status, name)`, plus PostgreSQL `GIN` full-text index on `(name)` for Vector 3 search.
 
-### 2.14 `category_assignments`
+### 2.14 `categorizables`
 
 | Column | Type | Null | Default | Constraints & Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `categorizable_type` | `varchar(64)` | No | — | Morph alias (`'question'` or `'answer'`) |
-| `categorizable_id` | `bigint unsigned` | No | — | Target entity ID |
 | `category_id` | `bigint unsigned` | No | — | FK → `categories.id` (`CASCADE`) |
+| `categorizable_type` | `varchar(255)` | No | — | Morph alias (`'question'` or `'answer'`), indexed via `morphs('categorizable')` |
+| `categorizable_id` | `bigint unsigned` | No | — | Target entity ID, indexed via `morphs('categorizable')` |
 | `created_at` / `updated_at` | `timestamp` | Yes | — | — |
 
-- **Constraints & Indexes**: Composite PK `(categorizable_type, categorizable_id, category_id)`, reverse `INDEX(category_id, categorizable_type, categorizable_id)`. Domain rule enforces `category.type` matches `categorizable_type`.
+- **Constraints & Indexes**: `UNIQUE(category_id, categorizable_type, categorizable_id)` (`categorizables_unique`), `INDEX(categorizable_type, categorizable_id)`. Domain rule enforces `category.type` matches `categorizable_type`.
 
 ### 2.15 `question_tags`
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Answers\Models;
 
+use App\Features\Categories\Models\Categorizable;
 use App\Features\Categories\Models\Category;
-use App\Features\Categories\Models\CategoryAssignment;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
@@ -99,12 +99,15 @@ class Answer extends Model
     }
 
     /**
-     * @return MorphToMany<Category, $this, CategoryAssignment>
+     * @return MorphToMany<Category, $this, Categorizable>
      */
     public function categories(): MorphToMany
     {
-        return $this->morphToMany(Category::class, 'categorizable', 'category_assignments')
-            ->using(CategoryAssignment::class)
+        return $this->morphToMany(
+            Category::class,
+            'categorizable',
+            'categorizables',
+        )->using(Categorizable::class)
             ->withTimestamps();
     }
 }
