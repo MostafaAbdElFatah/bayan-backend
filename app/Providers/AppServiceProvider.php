@@ -13,12 +13,14 @@ use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\TagTranslation;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\RateLimiterType;
+use App\Shared\Enums\RoleName;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -41,7 +43,20 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureMorphMap();
+        $this->configureSuperAdminGate();
         $this->configureRateLimiting();
+    }
+
+    /**
+     * Grant active super-admin accounts universal authorization bypass.
+     */
+    protected function configureSuperAdminGate(): void
+    {
+        Gate::before(static fn (mixed $user, string $ability): ?bool => $user instanceof User
+            && $user->isActive()
+            && $user->hasRole(RoleName::SuperAdmin->value)
+                ? true
+                : null);
     }
 
     /**
