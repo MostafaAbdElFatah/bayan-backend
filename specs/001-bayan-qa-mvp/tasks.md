@@ -49,10 +49,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [X] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Shared/Enums/PermissionName.php`
 - [X] T009 [P] Create `TextDirection` backed string enum (`Rtl`, `Ltr`) in `app/Shared/Enums/TextDirection.php`
 - [X] T010 [P] Create `ContentStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/ContentStatus.php`
-- [ ] T011 [P] Create `VersionStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/VersionStatus.php`
-- [ ] T012 [P] Create `VersionCommentType` backed string enum (`General`, `ChangeRequest`, `Rejection`) in `app/Features/Versioning/Enums/VersionCommentType.php`
-- [ ] T013 [P] Create `CategoryType` backed integer enum (`Question = 1`, `Answer = 2`) in `app/Features/Categories/Enums/CategoryType.php` and broaden `toBeStringBackedEnums()` to `toBeEnums()->toImplement(BackedEnum::class)` in `tests/Architecture/LayerArchitectureTest.php` so both `string`- and `int`-backed enums pass
-- [ ] T014 [P] Create `MethodologyType` backed integer enum (`1..7`: `Descriptive` through `Deductive`, `FR-004`) in `app/Features/Answers/Enums/MethodologyType.php` (verified under the broadened `BackedEnum` architecture rule from `T013`)
+- [X] T011 [P] Create `VersionStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/VersionStatus.php`
+- [X] T012 [P] Create `VersionCommentType` backed string enum (`General`, `ChangeRequest`, `Rejection`) in `app/Features/Versioning/Enums/VersionCommentType.php`
+- [X] T013 [P] Create `CategoryType` backed integer enum (`Question = 1`, `Answer = 2`) in `app/Features/Categories/Enums/CategoryType.php` and broaden `toBeStringBackedEnums()` to `toBeEnums()->toImplement(BackedEnum::class)` in `tests/Architecture/LayerArchitectureTest.php` so both `string`- and `int`-backed enums pass
+- [X] T014 [P] Create `MethodologyType` backed integer enum (`1..7`: `Descriptive` through `Deductive`, `FR-004`) in `app/Features/Answers/Enums/MethodologyType.php` (verified under the broadened `BackedEnum` architecture rule from `T013`)
 - [ ] T015 [P] Create content/version domain conflict exceptions (`app/Features/Versioning/Exceptions/StaleBaseVersionConflictException.php`, `app/Features/Questions/Exceptions/QuestionHasAnswersDeletionException.php`, `app/Features/Answers/Exceptions/UnpublishableAnswerException.php`)
 - [ ] T016 [P] Create governance protection exceptions (`app/Features/Languages/Exceptions/DefaultLanguageProtectedException.php`, `app/Features/Auth/Exceptions/SystemRoleProtectedException.php`, `app/Features/Auth/Exceptions/LastSuperAdminProtectedException.php`) and write unit tests in `tests/Unit/Enums/DomainEnumsAndExceptionsTest.php`
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use BackedEnum;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\ServiceProvider;
@@ -155,7 +156,8 @@ $upperLayerTargetsForEnums = [
 
 arch('enums are backed enums and do not depend on upper application layers')
     ->expect($enumNamespaces)
-    ->toBeStringBackedEnums()
+    ->toBeEnums()
+    ->toImplement(BackedEnum::class)
     ->not->toUse($upperLayerTargetsForEnums)
     ->group('architecture');
 
