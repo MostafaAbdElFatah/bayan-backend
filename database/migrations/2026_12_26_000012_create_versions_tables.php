@@ -28,6 +28,7 @@ return new class extends Migration
             $table->index(['versionable_type', 'versionable_id', 'status'], 'versions_versionable_status_index');
             $table->index(['status', 'created_at'], 'versions_status_created_at_index');
             $table->index(['submitted_by', 'status'], 'versions_submitted_by_status_index');
+            $table->index('base_version_id');
         });
 
         Schema::create('version_comments', function (Blueprint $table): void {

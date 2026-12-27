@@ -79,7 +79,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 2D: Small Focused Eloquent Models & Enforced Morph Map (9 Small Tasks)
 
 - [ ] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
-- [ ] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
+- [X] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
 - [ ] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
 - [ ] T034 [P] Create `Category`, `CategoryTranslation`, and `CategoryAssignment` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/CategoryAssignment.php`
 - [ ] T035 [P] Create `Tag`, `TagTranslation`, and `QuestionTag` models in `app/Features/Tags/Models/Tag.php`, `app/Features/Tags/Models/TagTranslation.php`, and `app/Features/Tags/Models/QuestionTag.php`
