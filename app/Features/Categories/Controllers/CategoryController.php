@@ -8,7 +8,7 @@ use App\Features\Categories\Enums\CategoryType;
 use App\Features\Categories\Models\Category;
 use App\Features\Categories\Resources\CategoryResource;
 use App\Shared\Enums\ContentStatus;
-use App\Shared\Middleware\ResolveActiveLanguage;
+use App\Shared\Services\ActiveLanguageResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -16,12 +16,17 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CategoryController
 {
+    public function __construct(
+        private readonly ActiveLanguageResolver $activeLanguageResolver,
+    ) {}
+
     /**
      * Return a hierarchical tree of categories with approved translations in the active language.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $languageId = $this->resolveActiveLanguageId($request);
+        $activeLanguageId = $this->activeLanguageResolver->resolve($request);
+        $languageFilterId = $activeLanguageId ?? 0;
         $rawType = $request->query('type');
         $categoryType = is_numeric($rawType) ? CategoryType::tryFrom((int) $rawType) : null;
 
@@ -30,16 +35,16 @@ class CategoryController
             ->whereHas(
                 'translations',
                 static fn (Builder $translationQuery): Builder => $translationQuery
-                    ->where('language_id', $languageId)
+                    ->where('language_id', $languageFilterId)
                     ->where('status', ContentStatus::Approved->value),
             )
             ->with([
-                'translations' => static function (HasMany $translationQuery) use ($languageId): void {
+                'translations' => static function (HasMany $translationQuery) use ($languageFilterId): void {
                     $translationQuery
-                        ->where('language_id', $languageId)
+                        ->where('language_id', $languageFilterId)
                         ->where('status', ContentStatus::Approved->value);
                 },
-                'children' => static function (HasMany $childrenQuery) use ($languageId, $categoryType): void {
+                'children' => static function (HasMany $childrenQuery) use ($languageFilterId, $categoryType): void {
                     if ($categoryType !== null) {
                         $childrenQuery->where('type', $categoryType->value);
                     }
@@ -48,13 +53,13 @@ class CategoryController
                         ->whereHas(
                             'translations',
                             static fn (Builder $translationQuery): Builder => $translationQuery
-                                ->where('language_id', $languageId)
+                                ->where('language_id', $languageFilterId)
                                 ->where('status', ContentStatus::Approved->value),
                         )
                         ->with([
-                            'translations' => static function (HasMany $translationQuery) use ($languageId): void {
+                            'translations' => static function (HasMany $translationQuery) use ($languageFilterId): void {
                                 $translationQuery
-                                    ->where('language_id', $languageId)
+                                    ->where('language_id', $languageFilterId)
                                     ->where('status', ContentStatus::Approved->value);
                             },
                         ])
@@ -67,14 +72,6 @@ class CategoryController
             $query->where('type', $categoryType->value);
         }
 
-        return CategoryResource::collection($query->get());
-    }
-
-    private function resolveActiveLanguageId(Request $request): int
-    {
-        $active = $request->attributes->get(ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE);
-        $id = is_array($active) ? ($active['id'] ?? null) : null;
-
-        return is_int($id) && $id > 0 ? $id : 0;
+        return CategoryResource::collectionForLanguage($query->get(), $activeLanguageId);
     }
 }

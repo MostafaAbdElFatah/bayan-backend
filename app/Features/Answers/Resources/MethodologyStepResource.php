@@ -6,17 +6,14 @@ namespace App\Features\Answers\Resources;
 
 use App\Features\Answers\Models\ResponseMethodologyStep;
 use App\Features\Answers\Models\ResponseMethodologyStepTranslation;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin ResponseMethodologyStep
  */
-class MethodologyStepResource extends JsonResource
+class MethodologyStepResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
-
     /**
      * Transform the methodology step into an array.
      *
@@ -30,7 +27,7 @@ class MethodologyStepResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($request);
+        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
         $stepTranslation = $translation instanceof ResponseMethodologyStepTranslation ? $translation : null;
 
         return [

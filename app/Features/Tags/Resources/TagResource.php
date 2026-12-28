@@ -6,17 +6,14 @@ namespace App\Features\Tags\Resources;
 
 use App\Features\Tags\Models\Tag;
 use App\Features\Tags\Models\TagTranslation;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Tag
  */
-class TagResource extends JsonResource
+class TagResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
-
     /**
      * Transform the tag into an array.
      *
@@ -24,7 +21,7 @@ class TagResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($request);
+        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
 
         return [
             'id' => $this->id,

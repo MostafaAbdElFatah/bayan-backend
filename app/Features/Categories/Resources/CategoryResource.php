@@ -6,17 +6,14 @@ namespace App\Features\Categories\Resources;
 
 use App\Features\Categories\Models\Category;
 use App\Features\Categories\Models\CategoryTranslation;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Category
  */
-class CategoryResource extends JsonResource
+class CategoryResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
-
     /**
      * Transform the category (and eager-loaded children) into an array.
      *
@@ -24,7 +21,7 @@ class CategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($request);
+        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
         $categoryTranslation = $translation instanceof CategoryTranslation ? $translation : null;
 
         return [
@@ -34,7 +31,13 @@ class CategoryResource extends JsonResource
             'slug' => $this->slug,
             'name' => $categoryTranslation?->name,
             'description' => $categoryTranslation?->description,
-            'children' => self::collection($this->whenLoaded('children')),
+            'children' => $this->whenLoaded(
+                'children',
+                fn () => self::collectionForLanguage(
+                    $this->resource->getRelation('children'),
+                    $this->activeLanguageId,
+                ),
+            ),
         ];
     }
 }

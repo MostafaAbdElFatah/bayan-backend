@@ -5,18 +5,20 @@ declare(strict_types=1);
 namespace App\Shared\Resources\Concerns;
 
 use App\Shared\Enums\ContentStatus;
-use App\Shared\Middleware\ResolveActiveLanguage;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 
+/**
+ * Reusable approved-translation selection using an explicitly supplied active language ID.
+ *
+ * Never accesses the HTTP Request, Service Container, or database directly.
+ */
 trait ResolvesApprovedTranslations
 {
     /**
-     * Resolve the approved translation for the active request language
-     * using an already-loaded relationship.
+     * Resolve the approved translation for the target language from an already-loaded relationship.
      */
     protected function resolveApprovedTranslation(
-        Request $request,
+        ?int $activeLanguageId = null,
         string $relation = 'translations',
     ): ?Model {
         if (
@@ -31,8 +33,6 @@ trait ResolvesApprovedTranslations
         if (! is_iterable($translations)) {
             return null;
         }
-
-        $activeLanguageId = $this->resolveActiveLanguageId($request);
 
         foreach ($translations as $translation) {
             if (
@@ -50,19 +50,5 @@ trait ResolvesApprovedTranslations
         }
 
         return null;
-    }
-
-    /**
-     * Resolve the active language ID from request attributes.
-     */
-    private function resolveActiveLanguageId(Request $request): ?int
-    {
-        $active = $request->attributes->get(
-            ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE
-        );
-
-        $id = is_array($active) ? ($active['id'] ?? null) : null;
-
-        return is_int($id) && $id > 0 ? $id : null;
     }
 }

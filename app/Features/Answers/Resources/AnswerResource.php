@@ -7,18 +7,15 @@ namespace App\Features\Answers\Resources;
 use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Models\AnswerTranslation;
 use App\Features\Answers\Models\ResponseMethodologyStep;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Answer
  */
-class AnswerResource extends JsonResource
+class AnswerResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
-
     /**
      * Transform the dual-tier answer and ordered methodology steps into an array.
      *
@@ -26,7 +23,7 @@ class AnswerResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($request);
+        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
         $answerTranslation = $translation instanceof AnswerTranslation ? $translation : null;
 
         return [
@@ -46,14 +43,15 @@ class AnswerResource extends JsonResource
                 'citation_anchors' => $this->extractCitationAnchors($answerTranslation->detailed_answer),
                 'reviewed_at' => $answerTranslation->reviewed_at?->toIso8601ZuluString(),
             ] : null,
-            'methodology_steps' => MethodologyStepResource::collection(
-                $this->whenLoaded('methodologySteps', function (): Collection {
-                    /** @var Collection<int, ResponseMethodologyStep> $steps */
-                    $steps = $this->resource->getRelation('methodologySteps');
+            'methodology_steps' => $this->whenLoaded('methodologySteps', function () {
+                /** @var Collection<int, ResponseMethodologyStep> $steps */
+                $steps = $this->resource->getRelation('methodologySteps');
 
-                    return $steps->sortBy('step_order')->values();
-                }),
-            ),
+                return MethodologyStepResource::collectionForLanguage(
+                    $steps->sortBy('step_order')->values(),
+                    $this->activeLanguageId,
+                );
+            }),
         ];
     }
 

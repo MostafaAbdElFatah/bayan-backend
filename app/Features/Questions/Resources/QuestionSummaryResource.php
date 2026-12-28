@@ -6,17 +6,14 @@ namespace App\Features\Questions\Resources;
 
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Question
  */
-class QuestionSummaryResource extends JsonResource
+class QuestionSummaryResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
-
     /**
      * Transform the question summary into an array.
      *
@@ -24,7 +21,7 @@ class QuestionSummaryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($request);
+        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
         $questionTranslation = $translation instanceof QuestionTranslation ? $translation : null;
         $matchedVectors = $this->resource->getAttribute('matched_vectors');
 

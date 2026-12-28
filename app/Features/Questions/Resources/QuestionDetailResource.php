@@ -16,19 +16,33 @@ use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\Tag;
 use App\Features\Tags\Models\TagTranslation;
 use App\Shared\Enums\ContentStatus;
-use App\Shared\Middleware\ResolveActiveLanguage;
-use App\Shared\Resources\Concerns\ResolvesApprovedTranslations;
+use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Question
  */
-class QuestionDetailResource extends JsonResource
+class QuestionDetailResource extends LocalizedJsonResource
 {
-    use ResolvesApprovedTranslations;
+    /**
+     * @var array{id: int, code: string, name: string, direction: string, is_default: bool}|null
+     */
+    private ?array $activeLanguage = null;
+
+    /**
+     * Supply the active language payload explicitly without reading Request attributes.
+     *
+     * @param  array{id: int, code: string, name: string, direction: string, is_default: bool}|null  $activeLanguage
+     */
+    public function withActiveLanguagePayload(?array $activeLanguage): static
+    {
+        $this->activeLanguage = $activeLanguage;
+        $this->activeLanguageId = $activeLanguage['id'] ?? null;
+
+        return $this;
+    }
 
     /**
      * Transform the full question detail, answers, steps, taxonomy, related links, and comments.
@@ -37,7 +51,7 @@ class QuestionDetailResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $displayedTranslation = $this->resolveDisplayedQuestionTranslation($request);
+        $displayedTranslation = $this->resolveDisplayedQuestionTranslation();
         $displayedLanguageId = $displayedTranslation?->language_id;
 
         return [
@@ -73,8 +87,8 @@ class QuestionDetailResource extends JsonResource
      */
     public function with(Request $request): array
     {
-        $activeLanguage = $this->resolveActiveLanguage($request);
-        $displayedTranslation = $this->resolveDisplayedQuestionTranslation($request);
+        $activeLanguage = $this->activeLanguage;
+        $displayedTranslation = $this->resolveDisplayedQuestionTranslation();
         $requestedCode = $activeLanguage['code'] ?? null;
         $displayedCode = $displayedTranslation !== null && $displayedTranslation->relationLoaded('language')
             ? $displayedTranslation->language->code
@@ -100,9 +114,9 @@ class QuestionDetailResource extends JsonResource
     /**
      * Resolve the approved question translation for the active language, falling back to the default language (Q3).
      */
-    private function resolveDisplayedQuestionTranslation(Request $request): ?QuestionTranslation
+    private function resolveDisplayedQuestionTranslation(): ?QuestionTranslation
     {
-        $activeTranslation = $this->resolveApprovedTranslation($request);
+        $activeTranslation = $this->resolveApprovedTranslation($this->activeLanguageId);
 
         if ($activeTranslation instanceof QuestionTranslation) {
             return $activeTranslation;
@@ -392,34 +406,6 @@ class QuestionDetailResource extends JsonResource
         }
 
         return $fallback;
-    }
-
-    /**
-     * @return array{id: int, code: string, name: string, direction: string, is_default: bool}|null
-     */
-    private function resolveActiveLanguage(Request $request): ?array
-    {
-        $active = $request->attributes->get(ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE);
-
-        if (
-            ! is_array($active)
-            || ! isset($active['id'], $active['code'], $active['name'], $active['direction'], $active['is_default'])
-            || ! is_int($active['id'])
-            || ! is_string($active['code'])
-            || ! is_string($active['name'])
-            || ! is_string($active['direction'])
-            || ! is_bool($active['is_default'])
-        ) {
-            return null;
-        }
-
-        return [
-            'id' => $active['id'],
-            'code' => $active['code'],
-            'name' => $active['name'],
-            'direction' => $active['direction'],
-            'is_default' => $active['is_default'],
-        ];
     }
 
     /**
