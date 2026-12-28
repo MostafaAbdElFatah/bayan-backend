@@ -487,7 +487,7 @@ describe('PublicQuestionController Inertia discovery, taxonomy hierarchy, and de
 
         $response->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/index')
+                ->component('questions/pages/index')
                 ->has('questions.data', 1)
                 ->where('questions.data.0.id', $question->id)
                 ->where('questions.data.0.matched_vectors', ['question'])

@@ -15,7 +15,7 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())->group(function ()
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('dashboard', 'dashboard/pages/index')->name('dashboard');
 });
 
 require __DIR__.'/settings.php';

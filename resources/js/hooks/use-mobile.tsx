@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
-
-const MOBILE_BREAKPOINT = 768;
+import { MOBILE_BREAKPOINT } from '@/lib/navigation';
 
 const mql =
     typeof window === 'undefined'

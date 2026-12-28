@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { APPEARANCE_STORAGE_KEY } from '@/lib/navigation';
 
 export type ResolvedAppearance = 'light' | 'dark';
 export type Appearance = ResolvedAppearance | 'system';
@@ -34,7 +35,13 @@ const getStoredAppearance = (): Appearance => {
         return 'system';
     }
 
-    return (localStorage.getItem('appearance') as Appearance) || 'system';
+    const stored = localStorage.getItem(APPEARANCE_STORAGE_KEY);
+
+    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+        return stored;
+    }
+
+    return 'system';
 };
 
 const isDarkMode = (appearance: Appearance): boolean => {
@@ -75,15 +82,14 @@ export function initializeTheme(): void {
         return;
     }
 
-    if (!localStorage.getItem('appearance')) {
-        localStorage.setItem('appearance', 'system');
-        setCookie('appearance', 'system');
+    if (!localStorage.getItem(APPEARANCE_STORAGE_KEY)) {
+        localStorage.setItem(APPEARANCE_STORAGE_KEY, 'system');
+        setCookie(APPEARANCE_STORAGE_KEY, 'system');
     }
 
     currentAppearance = getStoredAppearance();
     applyTheme(currentAppearance);
 
-    // Set up system theme change listener
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 }
 
@@ -101,11 +107,8 @@ export function useAppearance(): UseAppearanceReturn {
     const updateAppearance = (mode: Appearance): void => {
         currentAppearance = mode;
 
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', mode);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', mode);
+        localStorage.setItem(APPEARANCE_STORAGE_KEY, mode);
+        setCookie(APPEARANCE_STORAGE_KEY, mode);
 
         applyTheme(mode);
         notify();

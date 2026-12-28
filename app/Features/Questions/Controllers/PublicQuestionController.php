@@ -40,7 +40,7 @@ class PublicQuestionController
 
         $questions = $this->searchKnowledgeBaseService->search($filters);
 
-        return Inertia::render('questions/index', [
+        return Inertia::render('questions/pages/index', [
             'questions' => QuestionSummaryResource::collectionForLanguage($questions, $activeLanguageId),
             'categories' => $this->publishedQuestionDetailService->getQuestionCategoryTree($activeLanguageId),
             'tags' => $this->publishedQuestionDetailService->getTagFilterOptions($activeLanguageId),
@@ -76,7 +76,7 @@ class PublicQuestionController
         $resolvedDetail = $detailResource->resolve($request);
         $resolvedMeta = $detailResource->with($request)['meta'];
 
-        return Inertia::render('questions/show', [
+        return Inertia::render('questions/pages/show', [
             'question' => [
                 'id' => $resolvedDetail['id'],
                 'status' => $resolvedDetail['status'],
