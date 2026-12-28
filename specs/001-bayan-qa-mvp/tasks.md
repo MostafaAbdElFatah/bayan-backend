@@ -117,7 +117,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 3B: US1 DTO, Search Service & Eloquent API Resources (6 Small Tasks)
 
-- [ ] T051 [P] [US1] Create `readonly` `SearchFilterData` DTO (`q`, `languageId`, `categorySlug`, `tagSlug`, `sort`, `perPage`) in `app/Features/Questions/DTOs/SearchFilterData.php`
+- [X] T051 [P] [US1] Create `readonly` `SearchFilterData` DTO (`q`, `languageId`, `categorySlug`, `tagSlug`, `sort`, `perPage`) in `app/Features/Questions/DTOs/SearchFilterData.php`
 - [ ] T052 [P] [US1] Create `LanguageResource`, `CategoryResource` (hierarchical), and `TagResource` in `app/Features/Languages/Resources/LanguageResource.php`, `app/Features/Categories/Resources/CategoryResource.php`, and `app/Features/Tags/Resources/TagResource.php`
 - [ ] T053 [P] [US1] Create `MethodologyStepResource`, `AnswerResource` (`short_answer`, `detailed_answer`, ordered steps, citation anchors `FR-019`), and `CommentResource` in `app/Features/Answers/Resources/MethodologyStepResource.php`, `app/Features/Answers/Resources/AnswerResource.php`, and `app/Features/Comments/Resources/CommentResource.php`
 - [ ] T054 [P] [US1] Create `QuestionSummaryResource` and `QuestionDetailResource` (with `meta.fallback_applied` and `available_languages`) in `app/Features/Questions/Resources/QuestionSummaryResource.php` and `app/Features/Questions/Resources/QuestionDetailResource.php`
