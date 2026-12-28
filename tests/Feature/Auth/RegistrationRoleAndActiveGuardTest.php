@@ -132,12 +132,14 @@ describe('Deactivated and anonymized account login guard', function (): void {
         ]);
 
         $response->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors([
+                'email' => __('auth.account_inactive'),
+            ]);
 
         $this->assertGuest();
     });
 
-    it('returns 422 and blocks JSON login for anonymized accounts', function (): void {
+    it('returns 422 with the localized inactive message and blocks JSON login for anonymized accounts', function (): void {
         $anonymizedUser = User::factory()->anonymized()->create();
 
         $response = $this->postJson(route('login.store'), [
@@ -146,7 +148,25 @@ describe('Deactivated and anonymized account login guard', function (): void {
         ]);
 
         $response->assertUnprocessable()
-            ->assertJsonValidationErrors(['email']);
+            ->assertJsonValidationErrors(['email'])
+            ->assertJsonPath('errors.email.0', __('auth.account_inactive'));
+
+        $this->assertGuest();
+    });
+
+    it('does not disclose deactivation status when an invalid password is submitted for a deactivated account', function (): void {
+        $inactiveUser = User::factory()->inactive()->create([
+            'email' => 'hidden-status@example.com',
+        ]);
+
+        $response = $this->postJson(route('login.store'), [
+            'email' => $inactiveUser->email,
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['email'])
+            ->assertJsonPath('errors.email.0', __('auth.failed'));
 
         $this->assertGuest();
     });
@@ -169,7 +189,9 @@ describe('Deactivated and anonymized account login guard', function (): void {
         ]);
 
         $response->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email')
+            ->assertSessionHasErrors([
+                'email' => __('auth.account_inactive'),
+            ])
             ->assertSessionMissing('login.id');
 
         $this->assertGuest();

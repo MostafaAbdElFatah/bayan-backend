@@ -157,7 +157,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 4B: US2 Auth Guards, Policies, Custom Rules & FormRequests (5 Small Tasks)
 
-- [ ] T069 [US2] Update Fortify `CreateNewUser` to assign `RoleName::User->value` inside `DB::transaction` (ignoring any client role/permission input) and update `FortifyServiceProvider` to block `is_active === false` sign-ins in `app/Features/Auth/Actions/CreateNewUser.php` and `app/Providers/FortifyServiceProvider.php`
+- [X] T069 [US2] Update Fortify `CreateNewUser` to assign `RoleName::User->value` inside `DB::transaction` (ignoring any client role/permission input) and update `FortifyServiceProvider` to block `is_active === false` sign-ins in `app/Features/Auth/Actions/CreateNewUser.php` and `app/Providers/FortifyServiceProvider.php`
 - [ ] T070 [P] [US2] Create `MatchingCategoryType` validation rule (`CategoryType::Question` vs `CategoryType::Answer`, `FR-005`) in `app/Features/Categories/Rules/MatchingCategoryType.php` and unit test in `tests/Unit/Rules/MatchingCategoryTypeTest.php`
 - [ ] T071 [P] [US2] Create `QuestionPolicy` and `CommentPolicy` checking Spatie `PermissionName` capabilities (`questions.submit`, `questions.publish`, `questions.moderate`, `comments.create`, `comments.moderate`) and ownership/answered-deletion rules in `app/Features/Questions/Policies/QuestionPolicy.php` and `app/Features/Comments/Policies/CommentPolicy.php`
 - [ ] T072 [P] [US2] Create `StoreQuestionRequest` (stripping/prohibiting client `user_id`/`roles`/`permissions`/`status`) in `app/Features/Questions/Requests/StoreQuestionRequest.php`
