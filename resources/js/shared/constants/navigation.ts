@@ -1,10 +1,4 @@
-import {
-    BookOpen,
-    BookOpenText,
-    Folder,
-    FolderGit2,
-    LayoutGrid,
-} from 'lucide-react';
+import { BookOpen, BookOpenText, Folder, LayoutGrid } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
@@ -18,11 +12,13 @@ export const APPEARANCE_STORAGE_KEY = 'appearance';
 export const MAIN_NAV_ITEMS: NavItem[] = [
     {
         title: 'Questions',
+        titleKey: 'navigation.questions',
         href: questionsIndex(),
         icon: BookOpenText,
     },
     {
         title: 'Dashboard',
+        titleKey: 'navigation.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
@@ -31,24 +27,13 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
 export const HEADER_EXTERNAL_NAV_ITEMS: NavItem[] = [
     {
         title: 'Repository',
+        titleKey: 'navigation.repository',
         href: 'https://github.com/laravel/react-starter-kit',
         icon: Folder,
     },
     {
         title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
-export const SIDEBAR_FOOTER_NAV_ITEMS: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
+        titleKey: 'navigation.documentation',
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
@@ -57,16 +42,19 @@ export const SIDEBAR_FOOTER_NAV_ITEMS: NavItem[] = [
 export const SETTINGS_NAV_ITEMS: NavItem[] = [
     {
         title: 'Profile',
+        titleKey: 'navigation.profile',
         href: editProfile(),
         icon: null,
     },
     {
         title: 'Security',
+        titleKey: 'navigation.security',
         href: editSecurity(),
         icon: null,
     },
     {
         title: 'Appearance',
+        titleKey: 'navigation.appearance',
         href: editAppearance(),
         icon: null,
     },

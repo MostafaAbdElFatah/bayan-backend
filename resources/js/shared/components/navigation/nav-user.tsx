@@ -14,11 +14,16 @@ import {
     useSidebar,
 } from '@/shared/components/ui/sidebar/sidebar';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { DEFAULT_LOCALE, isRtlLocale } from '@/shared/lib/localization';
 
 export function NavUser() {
-    const { auth } = usePage().props;
+    const { auth, locale } = usePage().props;
     const { state } = useSidebar();
     const isMobile = useIsMobile();
+    const isRtl = isRtlLocale(
+        locale?.active.code ?? DEFAULT_LOCALE,
+        locale?.active.direction,
+    );
 
     if (!auth.user) {
         return null;
@@ -35,7 +40,7 @@ export function NavUser() {
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            <ChevronsUpDown className="ms-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -45,7 +50,9 @@ export function NavUser() {
                             isMobile
                                 ? 'bottom'
                                 : state === 'collapsed'
-                                  ? 'left'
+                                  ? isRtl
+                                      ? 'left'
+                                      : 'right'
                                   : 'bottom'
                         }
                     >

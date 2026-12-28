@@ -94,38 +94,56 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <div className="flex h-full flex-1 flex-col gap-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">
                                         <div className="flex flex-col gap-4">
-                                            {MAIN_NAV_ITEMS.map((item) => (
-                                                <Link
-                                                    key={item.title}
-                                                    href={item.href}
-                                                    className="flex items-center gap-2 font-medium"
-                                                >
-                                                    {item.icon && (
-                                                        <item.icon className="size-5" />
-                                                    )}
-                                                    <span>{item.title}</span>
-                                                </Link>
-                                            ))}
-                                        </div>
+                                            {MAIN_NAV_ITEMS.map((item) => {
+                                                const label = item.titleKey
+                                                    ? t(item.titleKey)
+                                                    : item.title;
 
-                                        <div className="flex flex-col gap-4">
-                                            {HEADER_EXTERNAL_NAV_ITEMS.map(
-                                                (item) => (
-                                                    <a
-                                                        key={item.title}
-                                                        href={toUrl(item.href)}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
+                                                return (
+                                                    <Link
+                                                        key={
+                                                            item.titleKey ??
+                                                            item.title
+                                                        }
+                                                        href={item.href}
                                                         className="flex items-center gap-2 font-medium"
                                                     >
                                                         {item.icon && (
                                                             <item.icon className="size-5" />
                                                         )}
-                                                        <span>
-                                                            {item.title}
-                                                        </span>
-                                                    </a>
-                                                ),
+                                                        <span>{label}</span>
+                                                    </Link>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div className="flex flex-col gap-4">
+                                            {HEADER_EXTERNAL_NAV_ITEMS.map(
+                                                (item) => {
+                                                    const label = item.titleKey
+                                                        ? t(item.titleKey)
+                                                        : item.title;
+
+                                                    return (
+                                                        <a
+                                                            key={
+                                                                item.titleKey ??
+                                                                item.title
+                                                            }
+                                                            href={toUrl(
+                                                                item.href,
+                                                            )}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="flex items-center gap-2 font-medium"
+                                                        >
+                                                            {item.icon && (
+                                                                <item.icon className="size-5" />
+                                                            )}
+                                                            <span>{label}</span>
+                                                        </a>
+                                                    );
+                                                },
                                             )}
                                         </div>
                                     </div>
@@ -146,32 +164,38 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     <div className="ms-6 hidden h-full items-center gap-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch gap-2">
-                                {MAIN_NAV_ITEMS.map((item, index) => (
-                                    <NavigationMenuItem
-                                        key={index}
-                                        className="relative flex h-full items-center"
-                                    >
-                                        <Link
-                                            href={item.href}
-                                            className={cn(
-                                                navigationMenuTriggerStyle(),
-                                                whenCurrentUrl(
-                                                    item.href,
-                                                    'nav-item--active',
-                                                ),
-                                                'h-9 cursor-pointer px-3',
-                                            )}
+                                {MAIN_NAV_ITEMS.map((item, index) => {
+                                    const label = item.titleKey
+                                        ? t(item.titleKey)
+                                        : item.title;
+
+                                    return (
+                                        <NavigationMenuItem
+                                            key={index}
+                                            className="relative flex h-full items-center"
                                         >
-                                            {item.icon && (
-                                                <item.icon className="me-2 size-4" />
+                                            <Link
+                                                href={item.href}
+                                                className={cn(
+                                                    navigationMenuTriggerStyle(),
+                                                    whenCurrentUrl(
+                                                        item.href,
+                                                        'nav-item--active',
+                                                    ),
+                                                    'h-9 cursor-pointer px-3',
+                                                )}
+                                            >
+                                                {item.icon && (
+                                                    <item.icon className="me-2 size-4" />
+                                                )}
+                                                {label}
+                                            </Link>
+                                            {isCurrentUrl(item.href) && (
+                                                <div className="nav-active-indicator" />
                                             )}
-                                            {item.title}
-                                        </Link>
-                                        {isCurrentUrl(item.href) && (
-                                            <div className="nav-active-indicator" />
-                                        )}
-                                    </NavigationMenuItem>
-                                ))}
+                                        </NavigationMenuItem>
+                                    );
+                                })}
                             </NavigationMenuList>
                         </NavigationMenu>
                     </div>
@@ -186,28 +210,36 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <Search className="size-5 opacity-80 group-hover:opacity-100" />
                             </Button>
                             <div className="ms-1 hidden gap-1 lg:flex">
-                                {HEADER_EXTERNAL_NAV_ITEMS.map((item) => (
-                                    <Tooltip key={item.title}>
-                                        <TooltipTrigger>
-                                            <a
-                                                href={toUrl(item.href)}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="header-icon-link"
-                                            >
-                                                <span className="sr-only">
-                                                    {item.title}
-                                                </span>
-                                                {item.icon && (
-                                                    <item.icon className="header-icon-link__icon" />
-                                                )}
-                                            </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{item.title}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ))}
+                                {HEADER_EXTERNAL_NAV_ITEMS.map((item) => {
+                                    const label = item.titleKey
+                                        ? t(item.titleKey)
+                                        : item.title;
+
+                                    return (
+                                        <Tooltip
+                                            key={item.titleKey ?? item.title}
+                                        >
+                                            <TooltipTrigger>
+                                                <a
+                                                    href={toUrl(item.href)}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="header-icon-link"
+                                                >
+                                                    <span className="sr-only">
+                                                        {label}
+                                                    </span>
+                                                    {item.icon && (
+                                                        <item.icon className="header-icon-link__icon" />
+                                                    )}
+                                                </a>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>{label}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    );
+                                })}
                             </div>
                         </div>
 

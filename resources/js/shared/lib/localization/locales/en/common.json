@@ -21,8 +21,23 @@
         "logIn": "Log in"
     },
     "navigation": {
+        "platform": "Platform",
         "menuTitle": "Navigation menu",
         "paginationAriaLabel": "Pagination",
-        "questions": "Questions"
+        "questions": "Questions",
+        "dashboard": "Dashboard",
+        "profile": "Profile",
+        "security": "Security",
+        "appearance": "Appearance",
+        "repository": "Repository",
+        "documentation": "Documentation"
+    },
+    "userMenu": {
+        "settings": "Settings",
+        "logOut": "Log out"
+    },
+    "settings": {
+        "title": "Settings",
+        "description": "Manage your profile and account settings"
     }
 }

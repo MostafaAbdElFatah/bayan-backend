@@ -21,8 +21,23 @@
         "logIn": "تسجيل الدخول"
     },
     "navigation": {
+        "platform": "المنصة",
         "menuTitle": "قائمة التنقل",
         "paginationAriaLabel": "التنقل بين الصفحات",
-        "questions": "الأسئلة"
+        "questions": "الأسئلة",
+        "dashboard": "لوحة التحكم",
+        "profile": "الملف الشخصي",
+        "security": "الأمان",
+        "appearance": "المظهر",
+        "repository": "المستودع",
+        "documentation": "التوثيق"
+    },
+    "userMenu": {
+        "settings": "الإعدادات",
+        "logOut": "تسجيل الخروج"
+    },
+    "settings": {
+        "title": "الإعدادات",
+        "description": "إدارة ملفك الشخصي وإعدادات حسابك"
     }
 }
