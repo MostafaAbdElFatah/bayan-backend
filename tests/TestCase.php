@@ -12,6 +12,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+        config()->set('inertia.ssr.enabled', false);
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void

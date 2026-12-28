@@ -216,3 +216,16 @@ it('delivers parent Inertia validation errors on redirected Inertia responses', 
             ->hasAll(['name', 'auth', 'locale', 'sidebarOpen']),
         );
 });
+
+it('renders matching root html lang and dir attributes for RTL and LTR active languages', function (): void {
+    Language::factory()->arabic()->create();
+    Language::factory()->english()->create();
+
+    $arabicResponse = $this->get(route('home', ['lang' => 'ar']));
+    $arabicResponse->assertOk()
+        ->assertSee('<html lang="ar" dir="rtl"', false);
+
+    $englishResponse = $this->get(route('home', ['lang' => 'en']));
+    $englishResponse->assertOk()
+        ->assertSee('<html lang="en" dir="ltr"', false);
+});

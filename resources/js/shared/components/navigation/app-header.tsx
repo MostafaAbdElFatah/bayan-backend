@@ -1,8 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, Search } from 'lucide-react';
+import { dashboard, home, login } from '@/routes';
 import AppLogo from '@/shared/components/branding/app-logo';
 import AppLogoIcon from '@/shared/components/branding/app-logo-icon';
 import { Breadcrumbs } from '@/shared/components/navigation/breadcrumbs';
+import { LanguageSwitcher } from '@/shared/components/navigation/language-switcher';
+import { UserMenuContent } from '@/shared/components/navigation/user-menu-content';
 import {
     Avatar,
     AvatarFallback,
@@ -32,17 +35,15 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/shared/components/ui/tooltip/tooltip';
-import { UserMenuContent } from '@/shared/components/navigation/user-menu-content';
-import { useCurrentUrl } from '@/shared/hooks/use-current-url';
-import { useInitials } from '@/shared/hooks/use-initials';
 import {
     HEADER_EXTERNAL_NAV_ITEMS,
     MAIN_NAV_ITEMS,
 } from '@/shared/constants/navigation';
+import { useCurrentUrl } from '@/shared/hooks/use-current-url';
+import { useInitials } from '@/shared/hooks/use-initials';
 import { cn } from '@/shared/lib/utils';
-import { toUrl } from '@/shared/utils/url';
-import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/shared/types';
+import { toUrl } from '@/shared/utils/url';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -50,9 +51,11 @@ type Props = {
 
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
-    const { auth } = page.props;
+    const { auth, locale } = page.props;
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
+    const sheetSide = locale?.active.direction === 'rtl' ? 'right' : 'left';
+    const brandHref = auth.user ? dashboard() : home();
 
     return (
         <>
@@ -65,19 +68,19 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="mr-2 h-[34px] w-[34px]"
+                                    className="me-2 h-[34px] w-[34px]"
                                 >
                                     <Menu className="size-5" />
                                 </Button>
                             </SheetTrigger>
                             <SheetContent
-                                side="left"
+                                side={sheetSide}
                                 className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar"
                             >
                                 <SheetTitle className="sr-only">
                                     Navigation menu
                                 </SheetTitle>
-                                <SheetHeader className="flex justify-start text-left">
+                                <SheetHeader className="flex justify-start text-start">
                                     <AppLogoIcon className="auth-brand-mark size-6" />
                                 </SheetHeader>
                                 <div className="flex h-full flex-1 flex-col gap-4 p-4">
@@ -124,7 +127,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </div>
 
                     <Link
-                        href={dashboard()}
+                        href={brandHref}
                         prefetch
                         className="flex items-center gap-2"
                     >
@@ -132,7 +135,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <div className="ml-6 hidden h-full items-center gap-6 lg:flex">
+                    <div className="ms-6 hidden h-full items-center gap-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch gap-2">
                                 {MAIN_NAV_ITEMS.map((item, index) => (
@@ -152,7 +155,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             )}
                                         >
                                             {item.icon && (
-                                                <item.icon className="mr-2 size-4" />
+                                                <item.icon className="me-2 size-4" />
                                             )}
                                             {item.title}
                                         </Link>
@@ -165,7 +168,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         </NavigationMenu>
                     </div>
 
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ms-auto flex items-center gap-2">
                         <div className="relative flex items-center gap-1">
                             <Button
                                 variant="ghost"
@@ -174,7 +177,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             >
                                 <Search className="size-5 opacity-80 group-hover:opacity-100" />
                             </Button>
-                            <div className="ml-1 hidden gap-1 lg:flex">
+                            <div className="ms-1 hidden gap-1 lg:flex">
                                 {HEADER_EXTERNAL_NAV_ITEMS.map((item) => (
                                     <Tooltip key={item.title}>
                                         <TooltipTrigger>
@@ -199,29 +202,43 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 ))}
                             </div>
                         </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    className="size-10 rounded-full p-1"
+
+                        <LanguageSwitcher />
+
+                        {auth.user ? (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        className="size-10 rounded-full p-1"
+                                    >
+                                        <Avatar className="size-8 overflow-hidden rounded-full">
+                                            <AvatarImage
+                                                src={auth.user.avatar}
+                                                alt={auth.user.name}
+                                            />
+                                            <AvatarFallback className="avatar-initials">
+                                                {getInitials(auth.user.name)}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    className="w-56"
+                                    align="end"
                                 >
-                                    <Avatar className="size-8 overflow-hidden rounded-full">
-                                        <AvatarImage
-                                            src={auth.user?.avatar}
-                                            alt={auth.user?.name}
-                                        />
-                                        <AvatarFallback className="avatar-initials">
-                                            {getInitials(auth.user?.name ?? '')}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56" align="end">
-                                {auth.user && (
                                     <UserMenuContent user={auth.user} />
-                                )}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        ) : (
+                            <Button variant="ghost" size="sm" asChild>
+                                <Link href={login()}>
+                                    {locale?.active.code === 'ar'
+                                        ? 'تسجيل الدخول'
+                                        : 'Log in'}
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
             </div>

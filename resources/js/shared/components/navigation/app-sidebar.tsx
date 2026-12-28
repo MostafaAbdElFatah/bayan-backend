@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { dashboard } from '@/routes';
+import { Link, usePage } from '@inertiajs/react';
+import { dashboard, home } from '@/routes';
 import AppLogo from '@/shared/components/branding/app-logo';
 import { NavFooter } from '@/shared/components/navigation/nav-footer';
 import { NavMain } from '@/shared/components/navigation/nav-main';
@@ -19,13 +19,17 @@ import {
 } from '@/shared/constants/navigation';
 
 export function AppSidebar() {
+    const { auth, locale } = usePage().props;
+    const sidebarSide = locale?.active.direction === 'rtl' ? 'right' : 'left';
+    const brandHref = auth.user ? dashboard() : home();
+
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar side={sidebarSide} collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href={brandHref} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

@@ -443,8 +443,6 @@ describe('SearchController::index', function (): void {
 
 describe('PublicQuestionController Inertia discovery, taxonomy hierarchy, and deferred query isolation', function (): void {
     it('renders hierarchical question categories, active tags, 4-vector matched_vectors, and normalized filters on GET /questions', function (): void {
-        config()->set('inertia.testing.ensure_pages_exist', false);
-
         Language::factory()->arabic()->create();
         $english = Language::factory()->english()->create();
 
@@ -502,8 +500,6 @@ describe('PublicQuestionController Inertia discovery, taxonomy hierarchy, and de
     });
 
     it('defers related_questions and comments SQL queries until deferred reload and returns 404 for unapproved questions on GET /questions/{question}', function (): void {
-        config()->set('inertia.testing.ensure_pages_exist', false);
-
         $arabic = Language::factory()->arabic()->create();
 
         $approvedQuestion = Question::factory()->approved()->create();

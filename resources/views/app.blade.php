@@ -1,5 +1,14 @@
+@php
+    $activeLanguage = request()->attributes->get(\App\Shared\Middleware\ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE);
+    $htmlLang = is_array($activeLanguage) && isset($activeLanguage['code']) && is_string($activeLanguage['code'])
+        ? $activeLanguage['code']
+        : app()->getLocale();
+    $htmlDir = is_array($activeLanguage) && ($activeLanguage['direction'] ?? null) === 'rtl'
+        ? 'rtl'
+        : ($htmlLang === 'ar' ? 'rtl' : 'ltr');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', $htmlLang) }}" dir="{{ $htmlDir }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

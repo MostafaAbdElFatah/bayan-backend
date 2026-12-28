@@ -1,7 +1,14 @@
-import { BookOpen, Folder, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    BookOpen,
+    BookOpenText,
+    Folder,
+    FolderGit2,
+    LayoutGrid,
+} from 'lucide-react';
 import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
+import { index as questionsIndex } from '@/routes/questions';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/shared/types/navigation';
 
@@ -9,6 +16,11 @@ export const MOBILE_BREAKPOINT = 768;
 export const APPEARANCE_STORAGE_KEY = 'appearance';
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
+    {
+        title: 'Questions',
+        href: questionsIndex(),
+        icon: BookOpenText,
+    },
     {
         title: 'Dashboard',
         href: dashboard(),

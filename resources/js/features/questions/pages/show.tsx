@@ -1,0 +1,468 @@
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    BookMarked,
+    Link2,
+    MessageSquare,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Badge } from '@/shared/components/ui/badge/badge';
+import { Button } from '@/shared/components/ui/button/button';
+import { Skeleton } from '@/shared/components/ui/skeleton/skeleton';
+import { cn } from '@/shared/lib/utils';
+import type { BreadcrumbItem } from '@/shared/types';
+import { questionsRoutes } from '../api/questions-api';
+import { FallbackTranslationBanner } from '../components/fallback-translation-banner';
+import { MethodologyStepsTimeline } from '../components/methodology-steps-timeline';
+import type {
+    PublishedAnswerItem,
+    QuestionShowPageProps,
+} from '../types/question.types';
+import { getQuestionsCopy } from '../utils/questions-copy';
+
+type AnswerTierMode = 'short' | 'detailed';
+
+function AnswerTierArticle({
+    answer,
+    localeCode,
+    defaultDirection,
+}: {
+    answer: PublishedAnswerItem;
+    localeCode: string;
+    defaultDirection: 'rtl' | 'ltr';
+}) {
+    const [activeTier, setActiveTier] = useState<AnswerTierMode>('short');
+    const copy = getQuestionsCopy(localeCode);
+    const translation = answer.translation;
+    const answerLang = translation?.language?.code ?? localeCode;
+    const answerDir = translation?.language?.direction ?? defaultDirection;
+    const shortTabId = `answer-${answer.id}-tab-short`;
+    const detailedTabId = `answer-${answer.id}-tab-detailed`;
+    const panelId = `answer-${answer.id}-tier-panel`;
+    const citations = translation?.citation_anchors ?? [];
+
+    return (
+        <article
+            className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6"
+            data-test={`published-answer-${answer.id}`}
+        >
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {answer.author && (
+                        <span className="font-medium text-foreground">
+                            {copy.byAuthor(answer.author.name)}
+                        </span>
+                    )}
+                    {translation?.language && (
+                        <Badge
+                            variant="secondary"
+                            className="font-mono text-[10px] uppercase"
+                        >
+                            {translation.language.code}
+                        </Badge>
+                    )}
+                </div>
+
+                {/* Dual-tier Short / Detailed Answer Tabs */}
+                <div
+                    role="tablist"
+                    aria-label={`${copy.shortAnswerTab} / ${copy.detailedAnswerTab}`}
+                    className="inline-flex rounded-lg border border-border bg-muted/50 p-1"
+                >
+                    <button
+                        id={shortTabId}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTier === 'short'}
+                        aria-controls={panelId}
+                        onClick={() => setActiveTier('short')}
+                        className={cn(
+                            'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            activeTier === 'short'
+                                ? 'bg-background text-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
+                        data-test={`answer-${answer.id}-short-tab`}
+                    >
+                        {copy.shortAnswerTab}
+                    </button>
+                    <button
+                        id={detailedTabId}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTier === 'detailed'}
+                        aria-controls={panelId}
+                        onClick={() => setActiveTier('detailed')}
+                        className={cn(
+                            'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            activeTier === 'detailed'
+                                ? 'bg-background text-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
+                        data-test={`answer-${answer.id}-detailed-tab`}
+                    >
+                        {copy.detailedAnswerTab}
+                    </button>
+                </div>
+            </header>
+
+            <div
+                id={panelId}
+                role="tabpanel"
+                aria-labelledby={
+                    activeTier === 'short' ? shortTabId : detailedTabId
+                }
+                lang={answerLang}
+                dir={answerDir}
+                className="max-w-prose text-sm leading-relaxed whitespace-pre-line text-foreground sm:text-base"
+            >
+                {activeTier === 'short'
+                    ? translation?.short_answer
+                    : translation?.detailed_answer}
+            </div>
+
+            {citations.length > 0 && (
+                <div
+                    className="flex flex-col gap-2 border-t border-border pt-4"
+                    data-test={`answer-${answer.id}-citations`}
+                >
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <BookMarked
+                            className="size-3.5 text-muted-foreground"
+                            aria-hidden="true"
+                        />
+                        <span>{copy.citationsHeading}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {citations.map((anchor, index) => (
+                            <Badge
+                                key={`${anchor}-${index}`}
+                                variant="outline"
+                                className="text-xs font-normal"
+                            >
+                                {anchor}
+                            </Badge>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {answer.methodology_steps.length > 0 && (
+                <div className="border-t border-border pt-4">
+                    <MethodologyStepsTimeline
+                        steps={answer.methodology_steps}
+                        localeCode={localeCode}
+                    />
+                </div>
+            )}
+        </article>
+    );
+}
+
+function DeferredPanelSkeleton({ rows = 3 }: { rows?: number }) {
+    return (
+        <div
+            className="flex flex-col gap-3"
+            aria-busy="true"
+            data-test="deferred-panel-skeleton"
+        >
+            {Array.from({ length: rows }, (_, index) => (
+                <div key={index} className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-3 w-1/2" />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default function QuestionShowPage({
+    question,
+    fallbackNotice,
+    answers,
+    relatedQuestions,
+    comments,
+}: QuestionShowPageProps) {
+    const { locale } = usePage().props;
+    const activeCode = locale?.active.code ?? 'ar';
+    const activeDirection = locale?.active.direction ?? 'rtl';
+    const isRtl = activeDirection === 'rtl';
+    const copy = getQuestionsCopy(activeCode);
+
+    const translation = question.translation;
+    const questionTitle = translation?.title ?? `#${question.id}`;
+    const questionLang = translation?.language?.code ?? activeCode;
+    const questionDir = translation?.language?.direction ?? activeDirection;
+    const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+    useEffect(() => {
+        setLayoutProps<{ breadcrumbs: BreadcrumbItem[] }>({
+            breadcrumbs: [
+                {
+                    title: copy.pageTitle,
+                    href: questionsRoutes.index(),
+                },
+                {
+                    title: questionTitle,
+                    href: questionsRoutes.show(question.id),
+                },
+            ],
+        });
+    }, [copy.pageTitle, question.id, questionTitle]);
+
+    return (
+        <>
+            <Head title={questionTitle} />
+
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+                <div>
+                    <Button variant="ghost" size="sm" className="-ms-2" asChild>
+                        <Link
+                            href={questionsRoutes.browseUrl({
+                                lang: activeCode,
+                            })}
+                        >
+                            <BackIcon className="size-4" aria-hidden="true" />
+                            <span>{copy.backToQuestions}</span>
+                        </Link>
+                    </Button>
+                </div>
+
+                {/* Clarification Q3 Missing-Translation Fallback Notice */}
+                <FallbackTranslationBanner
+                    fallbackNotice={fallbackNotice}
+                    availableLanguages={question.available_languages}
+                    localeCode={activeCode}
+                />
+
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    {/* Primary Question & Dual-Tier Answers Column */}
+                    <div className="flex flex-col gap-8 lg:col-span-8">
+                        <section
+                            className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6"
+                            data-test="question-detail-section"
+                        >
+                            <div
+                                className="flex flex-col gap-4"
+                                lang={questionLang}
+                                dir={questionDir}
+                            >
+                                <h1 className="text-2xl leading-snug font-semibold tracking-tight text-foreground sm:text-3xl">
+                                    {questionTitle}
+                                </h1>
+
+                                {translation?.body && (
+                                    <p className="max-w-prose text-sm leading-relaxed whitespace-pre-line text-foreground/90 sm:text-base">
+                                        {translation.body}
+                                    </p>
+                                )}
+                            </div>
+
+                            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {question.author && (
+                                        <span className="font-medium text-foreground">
+                                            {copy.byAuthor(
+                                                question.author.name,
+                                            )}
+                                        </span>
+                                    )}
+                                    {question.available_languages.map(
+                                        (langCode) => (
+                                            <Badge
+                                                key={langCode}
+                                                variant="secondary"
+                                                className="font-mono text-[10px] uppercase"
+                                            >
+                                                {langCode}
+                                            </Badge>
+                                        ),
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    {question.categories.map((category) => (
+                                        <Badge
+                                            key={`cat-${category.id}`}
+                                            variant="outline"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={questionsRoutes.browseUrl(
+                                                    {
+                                                        category_slug:
+                                                            category.slug,
+                                                        lang: activeCode,
+                                                    },
+                                                )}
+                                            >
+                                                {category.name ?? category.slug}
+                                            </Link>
+                                        </Badge>
+                                    ))}
+                                    {question.tags.map((tag) => (
+                                        <Badge
+                                            key={`tag-${tag.id}`}
+                                            variant="outline"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={questionsRoutes.browseUrl(
+                                                    {
+                                                        tag_slug: tag.slug,
+                                                        lang: activeCode,
+                                                    },
+                                                )}
+                                            >
+                                                #{tag.name ?? tag.slug}
+                                            </Link>
+                                        </Badge>
+                                    ))}
+                                </div>
+                            </footer>
+                        </section>
+
+                        {/* Approved Answers + Ordered Methodology Steps */}
+                        <section
+                            className="flex flex-col gap-4"
+                            aria-labelledby="published-answers-heading"
+                        >
+                            <h2
+                                id="published-answers-heading"
+                                className="text-lg font-semibold text-foreground"
+                            >
+                                {copy.answersHeading(answers.length)}
+                            </h2>
+
+                            {answers.length === 0 ? (
+                                <p className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-sm text-muted-foreground">
+                                    {copy.noAnswersYet}
+                                </p>
+                            ) : (
+                                answers.map((answer) => (
+                                    <AnswerTierArticle
+                                        key={answer.id}
+                                        answer={answer}
+                                        localeCode={activeCode}
+                                        defaultDirection={activeDirection}
+                                    />
+                                ))
+                            )}
+                        </section>
+
+                        {/* Deferred Reader Comments */}
+                        <section
+                            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
+                            aria-labelledby="question-comments-heading"
+                            data-test="deferred-comments-section"
+                        >
+                            <div className="flex items-center gap-2">
+                                <MessageSquare
+                                    className="size-4 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <h2
+                                    id="question-comments-heading"
+                                    className="text-base font-semibold text-foreground"
+                                >
+                                    {copy.commentsHeading}
+                                </h2>
+                            </div>
+
+                            {comments === undefined ? (
+                                <DeferredPanelSkeleton rows={3} />
+                            ) : comments.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    {copy.noComments}
+                                </p>
+                            ) : (
+                                <ul className="flex flex-col divide-y divide-border">
+                                    {comments.map((comment) => (
+                                        <li
+                                            key={comment.id}
+                                            className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
+                                            lang={comment.language_code}
+                                            dir={
+                                                comment.language_code === 'ar'
+                                                    ? 'rtl'
+                                                    : 'ltr'
+                                            }
+                                        >
+                                            <p className="text-sm leading-relaxed text-foreground">
+                                                {comment.body}
+                                            </p>
+                                            {comment.author && (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {copy.byAuthor(
+                                                        comment.author.name,
+                                                    )}
+                                                </span>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    </div>
+
+                    {/* Secondary Deferred Related Questions Rail */}
+                    <aside className="flex flex-col gap-6 lg:col-span-4">
+                        <section
+                            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+                            aria-labelledby="related-questions-heading"
+                            data-test="deferred-related-questions-section"
+                        >
+                            <div className="flex items-center gap-2">
+                                <Link2
+                                    className="size-4 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <h2
+                                    id="related-questions-heading"
+                                    className="text-sm font-semibold text-foreground"
+                                >
+                                    {copy.relatedQuestionsHeading}
+                                </h2>
+                            </div>
+
+                            {relatedQuestions === undefined ? (
+                                <DeferredPanelSkeleton rows={3} />
+                            ) : relatedQuestions.length === 0 ? (
+                                <p className="text-xs leading-relaxed text-muted-foreground">
+                                    {copy.noRelatedQuestions}
+                                </p>
+                            ) : (
+                                <ul className="flex flex-col gap-2.5">
+                                    {relatedQuestions.map((related) => (
+                                        <li key={related.id}>
+                                            <Link
+                                                href={questionsRoutes.detailUrl(
+                                                    related.id,
+                                                    activeCode,
+                                                )}
+                                                className="block rounded-md px-2.5 py-2 text-sm font-medium text-foreground/90 transition-colors hover:bg-accent hover:text-accent-foreground"
+                                            >
+                                                {related.title ??
+                                                    `#${related.id}`}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    </aside>
+                </div>
+            </div>
+        </>
+    );
+}
+
+QuestionShowPage.layout = {
+    breadcrumbs: [
+        {
+            title: 'Questions',
+            href: questionsRoutes.index(),
+        },
+    ],
+};

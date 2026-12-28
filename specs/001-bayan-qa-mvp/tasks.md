@@ -133,10 +133,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 3D: US1 RTL/LTR Inertia Reader Pages & Components (4 Small Tasks)
 
-- [ ] T061 [P] [US1] Update root HTML `<html lang dir>` directionality binding and header language switcher in `resources/js/layouts/app-layout.tsx` and `resources/js/components/language-switcher.tsx`
-- [ ] T062 [P] [US1] Create reusable `FallbackTranslationBanner` and `MethodologyStepsTimeline` (`1..7` epistemic badges) components in `resources/js/components/fallback-translation-banner.tsx` and `resources/js/components/methodology-steps-timeline.tsx`
-- [ ] T063 [US1] Implement public discovery & 4-vector search page (`questions/index.tsx`) using Wayfinder imports in `resources/js/pages/questions/index.tsx`
-- [ ] T064 [US1] Implement question detail page (`questions/show.tsx`) with dual-tier short/detailed answer tabs, methodology steps, fallback notice, and pulsing skeletons for deferred related questions/comments in `resources/js/pages/questions/show.tsx`
+- [X] T061 [P] [US1] Update root HTML `<html lang dir>` directionality binding and header language switcher in `resources/js/shared/layouts/app-layout.tsx` and `resources/js/shared/components/navigation/language-switcher.tsx`
+- [X] T062 [P] [US1] Create reusable `FallbackTranslationBanner` and `MethodologyStepsTimeline` (`1..7` epistemic badges) components in `resources/js/features/questions/components/fallback-translation-banner.tsx` and `resources/js/features/questions/components/methodology-steps-timeline.tsx`
+- [X] T063 [US1] Implement public discovery & 4-vector search page (`questions/index`) using Wayfinder imports in `resources/js/features/questions/pages/index.tsx`
+- [X] T064 [US1] Implement question detail page (`questions/show`) with dual-tier short/detailed answer tabs, methodology steps, fallback notice, and pulsing skeletons for deferred related questions/comments in `resources/js/features/questions/pages/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 1 (MVP Reader & 4-Vector Search) is 100% functional, refactored, and independently tested across API v1 and Inertia RTL/LTR UI.
 
