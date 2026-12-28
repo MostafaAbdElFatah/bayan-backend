@@ -168,7 +168,7 @@ export default function QuestionsIndexPage({
 
                                 <div className="relative flex-1">
                                     <Search
-                                        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                                        className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                                         aria-hidden="true"
                                     />
                                     <Input
