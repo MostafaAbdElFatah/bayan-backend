@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Features\Answers\Exceptions\UnpublishableAnswerException;
+use App\Features\Auth\Controllers\SecurityController;
 use App\Features\Auth\Exceptions\LastSuperAdminProtectedException;
 use App\Features\Auth\Exceptions\SystemRoleProtectedException;
 use App\Features\Languages\Exceptions\DefaultLanguageProtectedException;
 use App\Features\Languages\Models\Language;
 use App\Features\Questions\Exceptions\QuestionHasAnswersDeletionException;
+use App\Features\Users\Controllers\ProfileController;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Enums\VersionCommentType;
 use App\Features\Versioning\Exceptions\StaleBaseVersionConflictException;
@@ -15,7 +17,10 @@ use App\Features\Versioning\Notifications\SubmissionQueuedForReviewNotification;
 use App\Features\Versioning\Notifications\SubmissionReviewedNotification;
 use App\Shared\Enums\VersionStatus;
 use App\Shared\Localization\TranslationService;
+use App\Shared\Middleware\EnsureUserIsActive;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
 
 it('resolves existing English and Arabic translation keys via container dependency resolution', function (): void {
     $translator = app(TranslationService::class);
@@ -277,5 +282,169 @@ it('supports constructor dependency injection and explicit message overrides on 
         static fn (TranslationService $translator): RuntimeException => new StaleBaseVersionConflictException(translator: $translator),
         static fn (TranslationService $translator): RuntimeException => new StaleBaseVersionConflictException(message: 'Custom override message', translator: $translator),
         StaleBaseVersionConflictException::TRANSLATION_KEY,
+    ],
+]);
+
+it('resolves EnsureUserIsActive, ProfileController, and SecurityController via both direct new injection and container resolution', function (): void {
+    Language::factory()->english()->create();
+    $inactiveUser = User::factory()->inactive()->create();
+
+    $directMiddleware = new EnsureUserIsActive(new class extends TranslationService
+    {
+        public function translate(string $key, array $replace = []): string
+        {
+            return "[direct-new:{$key}]";
+        }
+    });
+    $directProfileController = new ProfileController(new TranslationService);
+    $directSecurityController = new SecurityController(new TranslationService);
+
+    $directRequest = Request::create('/api/v1/check', 'GET');
+    $directRequest->setUserResolver(static fn (): User => $inactiveUser);
+    $directResponse = $directMiddleware->handle($directRequest, static fn () => response()->json(['ok' => true]));
+
+    app()->bind(TranslationService::class, static fn (): TranslationService => new class extends TranslationService
+    {
+        public function translate(string $key, array $replace = []): string
+        {
+            return "[container-bound:{$key}]";
+        }
+    });
+
+    $containerMiddleware = app()->make(EnsureUserIsActive::class);
+    $containerProfileController = app()->make(ProfileController::class);
+    $containerSecurityController = app()->make(SecurityController::class);
+    $containerRequest = Request::create('/api/v1/check', 'GET');
+    $containerRequest->setUserResolver(static fn (): User => $inactiveUser);
+    $containerResponse = $containerMiddleware->handle($containerRequest, static fn () => response()->json(['ok' => true]));
+
+    expect($directProfileController)->toBeInstanceOf(ProfileController::class);
+    expect($directSecurityController)->toBeInstanceOf(SecurityController::class);
+    expect($directResponse->getStatusCode())->toBe(Response::HTTP_FORBIDDEN);
+    expect(json_decode((string) $directResponse->getContent(), true))->toBe([
+        'message' => '[direct-new:auth.account_inactive]',
+        'code' => 'ACCOUNT_INACTIVE',
+    ]);
+    expect($containerProfileController)->toBeInstanceOf(ProfileController::class);
+    expect($containerSecurityController)->toBeInstanceOf(SecurityController::class);
+    expect($containerResponse->getStatusCode())->toBe(Response::HTTP_FORBIDDEN);
+    expect(json_decode((string) $containerResponse->getContent(), true))->toBe([
+        'message' => '[container-bound:auth.account_inactive]',
+        'code' => 'ACCOUNT_INACTIVE',
+    ]);
+});
+
+it('instantiates queued notifications via default new, manual constructor DI, and Laravel container makeWith resolution', function (): void {
+    app()->setLocale('en');
+    $recipient = User::factory()->make();
+
+    $defaultQueued = new SubmissionQueuedForReviewNotification(
+        versionableType: 'question',
+        versionableId: 5,
+        versionNumber: 1,
+        submittedByName: 'Author',
+    );
+    $defaultReviewed = new SubmissionReviewedNotification(
+        versionableType: 'answer',
+        versionableId: 9,
+        versionNumber: 2,
+        decision: VersionStatus::Approved,
+        reviewerName: 'Reviewer',
+    );
+
+    app()->bind(TranslationService::class, static fn (): TranslationService => new class extends TranslationService
+    {
+        public function translate(string $key, array $replace = []): string
+        {
+            return "[container-notification:{$key}]";
+        }
+    });
+
+    $containerQueued = app()->makeWith(SubmissionQueuedForReviewNotification::class, [
+        'versionableType' => 'question',
+        'versionableId' => 5,
+        'versionNumber' => 1,
+        'submittedByName' => 'Author',
+    ]);
+    $containerReviewed = app()->makeWith(SubmissionReviewedNotification::class, [
+        'versionableType' => 'answer',
+        'versionableId' => 9,
+        'versionNumber' => 2,
+        'decision' => VersionStatus::Approved,
+        'reviewerName' => 'Reviewer',
+    ]);
+
+    expect($defaultQueued->toMail($recipient)->subject)->toBe('Pending review: question #5 (v1)');
+    expect($defaultReviewed->toMail($recipient)->subject)->toBe('Submission approved: answer #9 (v2)');
+    expect($containerQueued->toMail($recipient)->subject)->toBe('[container-notification:common.notifications.queued_subject]');
+    expect($containerReviewed->toMail($recipient)->subject)->toBe('[container-notification:common.notifications.reviewed_subject]');
+});
+
+it('instantiates domain exceptions via default new, manual DI, and container resolution with and without bindings', function (
+    string $exceptionClass,
+    string $translationKey,
+    string $expectedEnglishMessage,
+): void {
+    app()->setLocale('en');
+
+    /** @var RuntimeException $defaultNewException */
+    $defaultNewException = new $exceptionClass;
+    /** @var RuntimeException $unboundContainerException */
+    $unboundContainerException = app()->make($exceptionClass);
+
+    $manualTranslator = new class extends TranslationService
+    {
+        public function translate(string $key, array $replace = []): string
+        {
+            return "[manual-new:{$key}]";
+        }
+    };
+    /** @var RuntimeException $manualNewException */
+    $manualNewException = new $exceptionClass(translator: $manualTranslator);
+
+    app()->bind(TranslationService::class, static fn (): TranslationService => new class extends TranslationService
+    {
+        public function translate(string $key, array $replace = []): string
+        {
+            return "[bound-container:{$key}]";
+        }
+    });
+    /** @var RuntimeException $boundContainerException */
+    $boundContainerException = app()->make($exceptionClass);
+
+    expect($defaultNewException->getMessage())->toBe($expectedEnglishMessage);
+    expect($unboundContainerException->getMessage())->toBe($expectedEnglishMessage);
+    expect($manualNewException->getMessage())->toBe("[manual-new:{$translationKey}]");
+    expect($boundContainerException->getMessage())->toBe("[bound-container:{$translationKey}]");
+})->with([
+    'UnpublishableAnswerException' => [
+        UnpublishableAnswerException::class,
+        UnpublishableAnswerException::TRANSLATION_KEY,
+        'This answer does not meet publication completeness requirements.',
+    ],
+    'LastSuperAdminProtectedException' => [
+        LastSuperAdminProtectedException::class,
+        LastSuperAdminProtectedException::TRANSLATION_KEY,
+        'The last active super-admin cannot be deactivated, anonymized, or stripped of the super-admin role.',
+    ],
+    'SystemRoleProtectedException' => [
+        SystemRoleProtectedException::class,
+        SystemRoleProtectedException::TRANSLATION_KEY,
+        'System roles cannot be renamed or deleted.',
+    ],
+    'DefaultLanguageProtectedException' => [
+        DefaultLanguageProtectedException::class,
+        DefaultLanguageProtectedException::TRANSLATION_KEY,
+        'The default platform language cannot be deactivated or deleted.',
+    ],
+    'QuestionHasAnswersDeletionException' => [
+        QuestionHasAnswersDeletionException::class,
+        QuestionHasAnswersDeletionException::TRANSLATION_KEY,
+        'Questions with existing answers cannot be deleted by their author.',
+    ],
+    'StaleBaseVersionConflictException' => [
+        StaleBaseVersionConflictException::class,
+        StaleBaseVersionConflictException::TRANSLATION_KEY,
+        'The proposed version is based on an outdated approved version.',
     ],
 ]);

@@ -190,3 +190,19 @@ arch('service providers live exclusively in App\Providers')
     ->expect(['App\Features', 'App\Shared'])
     ->not->toExtend(ServiceProvider::class)
     ->group('architecture');
+
+arch('translation service and its consumers do not use service locator helpers')
+    ->expect(['app', 'resolve'])
+    ->not->toBeUsedIn([
+        'App\Shared\Localization\TranslationService',
+        'App\Shared\Middleware\EnsureUserIsActive',
+        'App\Features\Auth\Controllers\SecurityController',
+        'App\Features\Users\Controllers\ProfileController',
+        'App\Features\Versioning\Notifications',
+        'App\Features\Answers\Exceptions',
+        'App\Features\Auth\Exceptions',
+        'App\Features\Languages\Exceptions',
+        'App\Features\Questions\Exceptions',
+        'App\Features\Versioning\Exceptions',
+    ])
+    ->group('architecture');

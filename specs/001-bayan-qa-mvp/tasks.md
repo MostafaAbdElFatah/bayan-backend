@@ -111,9 +111,9 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 3A: US1 Automated Pest Tests (3 Small Tasks)
 
-- [ ] T048 [P] [US1] Write public listing, category/tag filtering, language switching, and draft-isolation feature tests in `tests/Feature/Questions/PublicQuestionBrowseTest.php`
-- [ ] T049 [P] [US1] Write 4-vector search (`question`, `answer`, `tag`, `category`) and `< 200ms` query-plan/N+1 regression feature tests in `tests/Feature/Search/FourVectorSearchTest.php`
-- [ ] T050 [P] [US1] Write question detail, dual-tier answer, ordered `1..7` methodology steps, related questions, and Q3 missing-translation fallback feature tests in `tests/Feature/Questions/PublicQuestionDetailAndFallbackTest.php`
+- [X] T048 [P] [US1] Write public listing, category/tag filtering, language switching, and draft-isolation feature tests in `tests/Feature/Questions/PublicQuestionBrowseTest.php`
+- [X] T049 [P] [US1] Write 4-vector search (`question`, `answer`, `tag`, `category`) and `< 200ms` query-plan/N+1 regression feature tests in `tests/Feature/Search/FourVectorSearchTest.php`
+- [X] T050 [P] [US1] Write question detail, dual-tier answer, ordered `1..7` methodology steps, related questions, and Q3 missing-translation fallback feature tests in `tests/Feature/Questions/PublicQuestionDetailAndFallbackTest.php`
 
 ### Sub-Phase 3B: US1 DTO, Search Service & Eloquent API Resources (6 Small Tasks)
 
