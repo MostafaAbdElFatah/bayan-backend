@@ -96,8 +96,8 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [X] T043 [P] Create repeatable `LanguageSeeder` (`ar` default `rtl`, `en` `ltr`) and `TaxonomySeeder` in `database/seeders/LanguageSeeder.php` and `database/seeders/TaxonomySeeder.php`
 - [X] T044 Register `Gate::before` active `super-admin` universal bypass in `app/Providers/AppServiceProvider.php`
 - [X] T045 [P] Create queued `afterCommit` notifications `SubmissionQueuedForReviewNotification` (targeting active users holding matching moderation permissions) and `SubmissionReviewedNotification` (`database` + `mail` channels, `FR-017`) in `app/Features/Versioning/Notifications/SubmissionQueuedForReviewNotification.php` and `app/Features/Versioning/Notifications/SubmissionReviewedNotification.php`
-- [ ] T046 Create `ResolveActiveLanguage` and `EnsureUserIsActive` middleware in `app/Shared/Middleware/`, register them in `bootstrap/app.php`, and share `locale` (`active`, `available`) plus `auth.user` `roles: string[]` and `permissions: string[]` in `app/Shared/Middleware/HandleInertiaRequests.php`
-- [ ] T047 Write foundational feature tests covering all 18 domain models, 5 seeded Spatie roles, 19 permissions, `Gate::before`, factories, seeders, and locale/active middleware in `tests/Feature/Foundation/CoreModelsAndSpatieRbacTest.php`
+- [X] T046 Create `ResolveActiveLanguage` and `EnsureUserIsActive` middleware in `app/Shared/Middleware/`, register them in `bootstrap/app.php`, and share `locale` (`active`, `available`) plus `auth.user` `roles: string[]` and `permissions: string[]` in `app/Shared/Middleware/HandleInertiaRequests.php`
+- [X] T047 Write foundational feature tests covering all 18 domain models, 5 seeded Spatie roles, 19 permissions, `Gate::before`, factories, seeders, and locale/active middleware in `tests/Feature/Foundation/CoreModelsAndSpatieRbacTest.php`
 
 **Checkpoint (STOP & Review)**: All 24 tables, 8 Enums, morph maps, 5 Spatie roles, 19 permissions, queued notifications, and foundational middleware pass green.
 

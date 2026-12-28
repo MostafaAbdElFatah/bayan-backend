@@ -1,7 +1,9 @@
 <?php
 
+use App\Shared\Middleware\EnsureUserIsActive;
 use App\Shared\Middleware\HandleAppearance;
 use App\Shared\Middleware\HandleInertiaRequests;
+use App\Shared\Middleware\ResolveActiveLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,9 +25,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
+            EnsureUserIsActive::class,
+            ResolveActiveLanguage::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+        ]);
+
+        $middleware->api(append: [
+            EnsureUserIsActive::class,
+            ResolveActiveLanguage::class,
         ]);
 
         $middleware->alias([
