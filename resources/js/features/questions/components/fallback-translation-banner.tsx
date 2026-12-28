@@ -1,25 +1,29 @@
 import { Languages } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     AlertDescription,
     AlertTitle,
 } from '@/shared/components/ui/alert/alert';
 import { Badge } from '@/shared/components/ui/badge/badge';
+import { DEFAULT_LOCALE, FALLBACK_LOCALE } from '@/shared/lib/localization';
 import type { FallbackTranslationBannerProps } from '../types/question.types';
-import { getQuestionsCopy } from '../utils/questions-copy';
 
 export function FallbackTranslationBanner({
     fallbackNotice,
     availableLanguages = [],
     localeCode,
 }: FallbackTranslationBannerProps) {
+    const requestedCode =
+        fallbackNotice.requestedCode ?? localeCode ?? FALLBACK_LOCALE;
+    const displayedCode = fallbackNotice.displayedCode ?? DEFAULT_LOCALE;
+    const { t } = useTranslation(['questions', 'common'], {
+        lng: localeCode,
+    });
+
     if (!fallbackNotice.applied) {
         return null;
     }
-
-    const requestedCode = fallbackNotice.requestedCode ?? localeCode ?? 'en';
-    const displayedCode = fallbackNotice.displayedCode ?? 'ar';
-    const copy = getQuestionsCopy(localeCode ?? requestedCode);
 
     return (
         <Alert
@@ -31,7 +35,7 @@ export function FallbackTranslationBanner({
                 aria-hidden="true"
             />
             <AlertTitle className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
-                <span>{copy.fallbackTitle}</span>
+                <span>{t('questions:fallback.title')}</span>
                 <Badge
                     variant="outline"
                     className="border-amber-500/40 font-mono text-[11px] uppercase"
@@ -40,11 +44,16 @@ export function FallbackTranslationBanner({
                 </Badge>
             </AlertTitle>
             <AlertDescription className="text-foreground/85">
-                <p>{copy.fallbackBody(requestedCode, displayedCode)}</p>
+                <p>
+                    {t('questions:fallback.body', {
+                        requested: requestedCode,
+                        displayed: displayedCode,
+                    })}
+                </p>
                 {availableLanguages.length > 0 && (
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                         <span className="font-medium">
-                            {copy.availableInLabel}
+                            {t('common:attribution.availableLanguages')}
                         </span>
                         {availableLanguages.map((code) => (
                             <Badge

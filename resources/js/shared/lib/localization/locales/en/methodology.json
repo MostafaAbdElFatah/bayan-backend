@@ -1,0 +1,11 @@
+{
+    "heading": "Response Methodology Steps",
+    "stepLabel": "Step {{order}}",
+    "descriptive": "Descriptive",
+    "experimental": "Experimental",
+    "analytical": "Analytical",
+    "comparative": "Comparative",
+    "historical": "Historical",
+    "inductive": "Inductive",
+    "deductive": "Deductive"
+}

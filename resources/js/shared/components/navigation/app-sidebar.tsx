@@ -17,10 +17,16 @@ import {
     MAIN_NAV_ITEMS,
     SIDEBAR_FOOTER_NAV_ITEMS,
 } from '@/shared/constants/navigation';
+import { DEFAULT_LOCALE, isRtlLocale } from '@/shared/lib/localization';
 
 export function AppSidebar() {
     const { auth, locale } = usePage().props;
-    const sidebarSide = locale?.active.direction === 'rtl' ? 'right' : 'left';
+    const sidebarSide = isRtlLocale(
+        locale?.active.code ?? DEFAULT_LOCALE,
+        locale?.active.direction,
+    )
+        ? 'right'
+        : 'left';
     const brandHref = auth.user ? dashboard() : home();
 
     return (

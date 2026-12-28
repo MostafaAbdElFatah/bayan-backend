@@ -1,0 +1,28 @@
+{
+    "actions": {
+        "search": "بحث",
+        "clearFilters": "مسح عوامل التصفية",
+        "previous": "السابق",
+        "next": "التالي"
+    },
+    "sort": {
+        "label": "الترتيب",
+        "latest": "الأحدث أولاً",
+        "oldest": "الأقدم أولاً"
+    },
+    "attribution": {
+        "byAuthor": "بواسطة {{name}}",
+        "availableLanguages": "اللغات المعتمدة:"
+    },
+    "languageSwitcher": {
+        "ariaLabel": "تغيير لغة العرض"
+    },
+    "auth": {
+        "logIn": "تسجيل الدخول"
+    },
+    "navigation": {
+        "menuTitle": "قائمة التنقل",
+        "paginationAriaLabel": "التنقل بين الصفحات",
+        "questions": "الأسئلة"
+    }
+}

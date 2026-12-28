@@ -7,9 +7,15 @@ import {
     MessageSquare,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
 import { Skeleton } from '@/shared/components/ui/skeleton/skeleton';
+import {
+    DEFAULT_LOCALE,
+    getLocaleDirection,
+    type LocaleDirection,
+} from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
@@ -19,7 +25,6 @@ import type {
     PublishedAnswerItem,
     QuestionShowPageProps,
 } from '../types/question.types';
-import { getQuestionsCopy } from '../utils/questions-copy';
 
 type AnswerTierMode = 'short' | 'detailed';
 
@@ -30,17 +35,22 @@ function AnswerTierArticle({
 }: {
     answer: PublishedAnswerItem;
     localeCode: string;
-    defaultDirection: 'rtl' | 'ltr';
+    defaultDirection: LocaleDirection;
 }) {
     const [activeTier, setActiveTier] = useState<AnswerTierMode>('short');
-    const copy = getQuestionsCopy(localeCode);
+    const { t } = useTranslation(['answers', 'common']);
     const translation = answer.translation;
     const answerLang = translation?.language?.code ?? localeCode;
-    const answerDir = translation?.language?.direction ?? defaultDirection;
+    const answerDir = getLocaleDirection(
+        answerLang,
+        translation?.language?.direction ?? defaultDirection,
+    );
     const shortTabId = `answer-${answer.id}-tab-short`;
     const detailedTabId = `answer-${answer.id}-tab-detailed`;
     const panelId = `answer-${answer.id}-tier-panel`;
     const citations = translation?.citation_anchors ?? [];
+    const shortTabLabel = t('answers:tabs.short');
+    const detailedTabLabel = t('answers:tabs.detailed');
 
     return (
         <article
@@ -51,7 +61,9 @@ function AnswerTierArticle({
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {answer.author && (
                         <span className="font-medium text-foreground">
-                            {copy.byAuthor(answer.author.name)}
+                            {t('common:attribution.byAuthor', {
+                                name: answer.author.name,
+                            })}
                         </span>
                     )}
                     {translation?.language && (
@@ -67,7 +79,10 @@ function AnswerTierArticle({
                 {/* Dual-tier Short / Detailed Answer Tabs */}
                 <div
                     role="tablist"
-                    aria-label={`${copy.shortAnswerTab} / ${copy.detailedAnswerTab}`}
+                    aria-label={t('answers:tabs.ariaLabel', {
+                        short: shortTabLabel,
+                        detailed: detailedTabLabel,
+                    })}
                     className="inline-flex rounded-lg border border-border bg-muted/50 p-1"
                 >
                     <button
@@ -85,7 +100,7 @@ function AnswerTierArticle({
                         )}
                         data-test={`answer-${answer.id}-short-tab`}
                     >
-                        {copy.shortAnswerTab}
+                        {shortTabLabel}
                     </button>
                     <button
                         id={detailedTabId}
@@ -102,7 +117,7 @@ function AnswerTierArticle({
                         )}
                         data-test={`answer-${answer.id}-detailed-tab`}
                     >
-                        {copy.detailedAnswerTab}
+                        {detailedTabLabel}
                     </button>
                 </div>
             </header>
@@ -132,7 +147,7 @@ function AnswerTierArticle({
                             className="size-3.5 text-muted-foreground"
                             aria-hidden="true"
                         />
-                        <span>{copy.citationsHeading}</span>
+                        <span>{t('answers:citationsHeading')}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                         {citations.map((anchor, index) => (
@@ -152,7 +167,6 @@ function AnswerTierArticle({
                 <div className="border-t border-border pt-4">
                     <MethodologyStepsTimeline
                         steps={answer.methodology_steps}
-                        localeCode={localeCode}
                     />
                 </div>
             )}
@@ -185,22 +199,36 @@ export default function QuestionShowPage({
     comments,
 }: QuestionShowPageProps) {
     const { locale } = usePage().props;
-    const activeCode = locale?.active.code ?? 'ar';
-    const activeDirection = locale?.active.direction ?? 'rtl';
-    const isRtl = activeDirection === 'rtl';
-    const copy = getQuestionsCopy(activeCode);
+    const { t, i18n: activeI18n } = useTranslation([
+        'questions',
+        'answers',
+        'comments',
+        'common',
+    ]);
 
+    const activeCode =
+        locale?.active.code ?? activeI18n.resolvedLanguage ?? DEFAULT_LOCALE;
+    const activeDirection = getLocaleDirection(
+        activeCode,
+        locale?.active.direction,
+    );
+    const isRtl = activeDirection === 'rtl';
+
+    const pageTitle = t('questions:page.title');
     const translation = question.translation;
     const questionTitle = translation?.title ?? `#${question.id}`;
     const questionLang = translation?.language?.code ?? activeCode;
-    const questionDir = translation?.language?.direction ?? activeDirection;
+    const questionDir = getLocaleDirection(
+        questionLang,
+        translation?.language?.direction ?? activeDirection,
+    );
     const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
     useEffect(() => {
         setLayoutProps<{ breadcrumbs: BreadcrumbItem[] }>({
             breadcrumbs: [
                 {
-                    title: copy.pageTitle,
+                    title: pageTitle,
                     href: questionsRoutes.index(),
                 },
                 {
@@ -209,7 +237,7 @@ export default function QuestionShowPage({
                 },
             ],
         });
-    }, [copy.pageTitle, question.id, questionTitle]);
+    }, [pageTitle, question.id, questionTitle]);
 
     return (
         <>
@@ -224,7 +252,9 @@ export default function QuestionShowPage({
                             })}
                         >
                             <BackIcon className="size-4" aria-hidden="true" />
-                            <span>{copy.backToQuestions}</span>
+                            <span>
+                                {t('questions:navigation.backToQuestions')}
+                            </span>
                         </Link>
                     </Button>
                 </div>
@@ -233,7 +263,6 @@ export default function QuestionShowPage({
                 <FallbackTranslationBanner
                     fallbackNotice={fallbackNotice}
                     availableLanguages={question.available_languages}
-                    localeCode={activeCode}
                 />
 
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -263,9 +292,9 @@ export default function QuestionShowPage({
                                 <div className="flex flex-wrap items-center gap-2">
                                     {question.author && (
                                         <span className="font-medium text-foreground">
-                                            {copy.byAuthor(
-                                                question.author.name,
-                                            )}
+                                            {t('common:attribution.byAuthor', {
+                                                name: question.author.name,
+                                            })}
                                         </span>
                                     )}
                                     {question.available_languages.map(
@@ -332,12 +361,14 @@ export default function QuestionShowPage({
                                 id="published-answers-heading"
                                 className="text-lg font-semibold text-foreground"
                             >
-                                {copy.answersHeading(answers.length)}
+                                {t('answers:heading', {
+                                    count: answers.length,
+                                })}
                             </h2>
 
                             {answers.length === 0 ? (
                                 <p className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-sm text-muted-foreground">
-                                    {copy.noAnswersYet}
+                                    {t('answers:empty')}
                                 </p>
                             ) : (
                                 answers.map((answer) => (
@@ -366,7 +397,7 @@ export default function QuestionShowPage({
                                     id="question-comments-heading"
                                     className="text-base font-semibold text-foreground"
                                 >
-                                    {copy.commentsHeading}
+                                    {t('comments:heading')}
                                 </h2>
                             </div>
 
@@ -374,7 +405,7 @@ export default function QuestionShowPage({
                                 <DeferredPanelSkeleton rows={3} />
                             ) : comments.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    {copy.noComments}
+                                    {t('comments:empty')}
                                 </p>
                             ) : (
                                 <ul className="flex flex-col divide-y divide-border">
@@ -383,19 +414,21 @@ export default function QuestionShowPage({
                                             key={comment.id}
                                             className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
                                             lang={comment.language_code}
-                                            dir={
-                                                comment.language_code === 'ar'
-                                                    ? 'rtl'
-                                                    : 'ltr'
-                                            }
+                                            dir={getLocaleDirection(
+                                                comment.language_code,
+                                            )}
                                         >
                                             <p className="text-sm leading-relaxed text-foreground">
                                                 {comment.body}
                                             </p>
                                             {comment.author && (
                                                 <span className="text-xs text-muted-foreground">
-                                                    {copy.byAuthor(
-                                                        comment.author.name,
+                                                    {t(
+                                                        'common:attribution.byAuthor',
+                                                        {
+                                                            name: comment.author
+                                                                .name,
+                                                        },
                                                     )}
                                                 </span>
                                             )}
@@ -422,7 +455,7 @@ export default function QuestionShowPage({
                                     id="related-questions-heading"
                                     className="text-sm font-semibold text-foreground"
                                 >
-                                    {copy.relatedQuestionsHeading}
+                                    {t('questions:related.heading')}
                                 </h2>
                             </div>
 
@@ -430,7 +463,7 @@ export default function QuestionShowPage({
                                 <DeferredPanelSkeleton rows={3} />
                             ) : relatedQuestions.length === 0 ? (
                                 <p className="text-xs leading-relaxed text-muted-foreground">
-                                    {copy.noRelatedQuestions}
+                                    {t('questions:related.empty')}
                                 </p>
                             ) : (
                                 <ul className="flex flex-col gap-2.5">

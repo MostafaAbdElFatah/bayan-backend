@@ -1,0 +1,7 @@
+{
+    "required": "حقل {{field}} مطلوب.",
+    "invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",
+    "minLength": "يجب ألا يقل حقل {{field}} عن {{min}} أحرف.",
+    "maxLength": "يجب ألا يتجاوز حقل {{field}} {{max}} حرفاً.",
+    "invalidSelection": "القيمة المختارة غير صالحة."
+}

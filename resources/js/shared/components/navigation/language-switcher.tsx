@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Check, Languages } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/components/ui/button/button';
 import {
     DropdownMenu,
@@ -7,24 +9,18 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu/dropdown-menu';
+import {
+    buildLanguageSwitchUrl,
+    changeAppLanguage,
+    getLocaleDirection,
+} from '@/shared/lib/localization';
+import type { SharedLanguage } from '@/shared/types';
 
-/**
- * Build a locale-switched URL preserving the current pathname and active filters
- * while resetting stale pagination page offsets.
- */
-export function buildLanguageSwitchUrl(
-    currentUrl: string,
-    languageCode: string,
-): string {
-    const parsed = new URL(currentUrl, 'http://localhost');
-    parsed.searchParams.set('lang', languageCode);
-    parsed.searchParams.delete('page');
-
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-}
+export { buildLanguageSwitchUrl };
 
 export function LanguageSwitcher() {
     const page = usePage();
+    const { t } = useTranslation('common');
     const locale = page.props.locale;
 
     if (!locale) {
@@ -32,21 +28,47 @@ export function LanguageSwitcher() {
     }
 
     const { active, available } = locale;
-    const switcherLabel =
-        active.code === 'ar' ? 'تغيير لغة العرض' : 'Switch display language';
+    const activeDirection = getLocaleDirection(active.code, active.direction);
+    const switcherLabel = t('languageSwitcher.ariaLabel');
 
     if (available.length <= 1) {
         return (
             <span
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground"
                 lang={active.code}
-                dir={active.direction}
+                dir={activeDirection}
             >
                 <Languages className="size-3.5" aria-hidden="true" />
                 <span>{active.name}</span>
             </span>
         );
     }
+
+    const handleLanguageSelect = (
+        event: MouseEvent<Element>,
+        language: SharedLanguage,
+        href: string,
+    ): void => {
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        void changeAppLanguage(language.code, {
+            availableLanguages: available,
+            direction: language.direction,
+            visitUrl: href,
+            preserveScroll: true,
+        });
+    };
 
     return (
         <DropdownMenu>
@@ -62,7 +84,7 @@ export function LanguageSwitcher() {
                         className="size-3.5 text-muted-foreground"
                         aria-hidden="true"
                     />
-                    <span lang={active.code} dir={active.direction}>
+                    <span lang={active.code} dir={activeDirection}>
                         {active.name}
                     </span>
                     <span className="rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
@@ -73,6 +95,10 @@ export function LanguageSwitcher() {
             <DropdownMenuContent align="end" className="min-w-44">
                 {available.map((language) => {
                     const isActive = language.code === active.code;
+                    const languageDirection = getLocaleDirection(
+                        language.code,
+                        language.direction,
+                    );
                     const href = buildLanguageSwitchUrl(
                         page.url,
                         language.code,
@@ -87,19 +113,22 @@ export function LanguageSwitcher() {
                             <Link
                                 href={href}
                                 preserveScroll
+                                onClick={(event) =>
+                                    handleLanguageSelect(event, language, href)
+                                }
                                 className="flex w-full items-center justify-between gap-3"
                                 data-test={`language-option-${language.code}`}
                             >
                                 <span
                                     className="flex items-center gap-2"
                                     lang={language.code}
-                                    dir={language.direction}
+                                    dir={languageDirection}
                                 >
                                     <span className="font-medium">
                                         {language.name}
                                     </span>
                                     <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                                        {language.direction}
+                                        {languageDirection}
                                     </span>
                                 </span>
                                 {isActive && (

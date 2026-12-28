@@ -1,0 +1,28 @@
+{
+    "actions": {
+        "search": "Search",
+        "clearFilters": "Clear filters",
+        "previous": "Previous",
+        "next": "Next"
+    },
+    "sort": {
+        "label": "Sort",
+        "latest": "Newest first",
+        "oldest": "Oldest first"
+    },
+    "attribution": {
+        "byAuthor": "By {{name}}",
+        "availableLanguages": "Available languages:"
+    },
+    "languageSwitcher": {
+        "ariaLabel": "Switch display language"
+    },
+    "auth": {
+        "logIn": "Log in"
+    },
+    "navigation": {
+        "menuTitle": "Navigation menu",
+        "paginationAriaLabel": "Pagination",
+        "questions": "Questions"
+    }
+}

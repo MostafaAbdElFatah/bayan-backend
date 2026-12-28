@@ -102,7 +102,14 @@ export type MethodologyTypeKey =
     | 'Comparative'
     | 'Historical'
     | 'Inductive'
-    | 'Deductive';
+    | 'Deductive'
+    | 'DESCRIPTIVE'
+    | 'EXPERIMENTAL'
+    | 'ANALYTICAL'
+    | 'COMPARATIVE'
+    | 'HISTORICAL'
+    | 'INDUCTIVE'
+    | 'DEDUCTIVE';
 
 export type MethodologyTypePayload = {
     value: MethodologyTypeValue;

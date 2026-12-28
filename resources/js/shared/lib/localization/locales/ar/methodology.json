@@ -1,0 +1,11 @@
+{
+    "heading": "خطوات منهجية الاستدلال",
+    "stepLabel": "الخطوة {{order}}",
+    "descriptive": "المنهج الوصفي",
+    "experimental": "المنهج التجريبي",
+    "analytical": "المنهج التحليلي",
+    "comparative": "المنهج المقارن",
+    "historical": "المنهج التاريخي",
+    "inductive": "المنهج الاستقرائي",
+    "deductive": "المنهج الاستنباطي"
+}

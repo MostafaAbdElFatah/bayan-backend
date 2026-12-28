@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { dashboard, home, login } from '@/routes';
 import AppLogo from '@/shared/components/branding/app-logo';
 import AppLogoIcon from '@/shared/components/branding/app-logo-icon';
@@ -41,6 +42,7 @@ import {
 } from '@/shared/constants/navigation';
 import { useCurrentUrl } from '@/shared/hooks/use-current-url';
 import { useInitials } from '@/shared/hooks/use-initials';
+import { DEFAULT_LOCALE, isRtlLocale } from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
 import { toUrl } from '@/shared/utils/url';
@@ -52,9 +54,15 @@ type Props = {
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
     const { auth, locale } = page.props;
+    const { t } = useTranslation('common');
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
-    const sheetSide = locale?.active.direction === 'rtl' ? 'right' : 'left';
+    const sheetSide = isRtlLocale(
+        locale?.active.code ?? DEFAULT_LOCALE,
+        locale?.active.direction,
+    )
+        ? 'right'
+        : 'left';
     const brandHref = auth.user ? dashboard() : home();
 
     return (
@@ -78,7 +86,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar"
                             >
                                 <SheetTitle className="sr-only">
-                                    Navigation menu
+                                    {t('navigation.menuTitle')}
                                 </SheetTitle>
                                 <SheetHeader className="flex justify-start text-start">
                                     <AppLogoIcon className="auth-brand-mark size-6" />
@@ -232,11 +240,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             </DropdownMenu>
                         ) : (
                             <Button variant="ghost" size="sm" asChild>
-                                <Link href={login()}>
-                                    {locale?.active.code === 'ar'
-                                        ? 'تسجيل الدخول'
-                                        : 'Log in'}
-                                </Link>
+                                <Link href={login()}>{t('auth.logIn')}</Link>
                             </Button>
                         )}
                     </div>

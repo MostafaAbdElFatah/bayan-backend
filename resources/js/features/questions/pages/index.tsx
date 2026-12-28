@@ -10,17 +10,35 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
 import { Input } from '@/shared/components/ui/input/input';
+import { DEFAULT_LOCALE, getLocaleDirection } from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
 import type {
     QuestionSortOrder,
     QuestionsIndexPageProps,
+    SearchVectorKey,
 } from '../types/question.types';
-import { formatExcerpt, getQuestionsCopy } from '../utils/questions-copy';
+import { formatExcerpt } from '../utils/format-excerpt';
+
+const VECTOR_TRANSLATION_KEYS: Readonly<
+    Record<
+        SearchVectorKey,
+        | 'search.vectors.question'
+        | 'search.vectors.answer'
+        | 'search.vectors.tag'
+        | 'search.vectors.category'
+    >
+> = {
+    question: 'search.vectors.question',
+    answer: 'search.vectors.answer',
+    tag: 'search.vectors.tag',
+    category: 'search.vectors.category',
+};
 
 export default function QuestionsIndexPage({
     questions,
@@ -29,9 +47,23 @@ export default function QuestionsIndexPage({
     filters,
 }: QuestionsIndexPageProps) {
     const { locale } = usePage().props;
-    const activeCode = locale?.active.code ?? 'ar';
-    const isRtl = (locale?.active.direction ?? 'rtl') === 'rtl';
-    const copy = getQuestionsCopy(activeCode);
+    const { t, i18n: activeI18n } = useTranslation([
+        'questions',
+        'categories',
+        'common',
+    ]);
+
+    const activeCode =
+        locale?.active.code ?? activeI18n.resolvedLanguage ?? DEFAULT_LOCALE;
+    const activeDirection = getLocaleDirection(
+        activeCode,
+        locale?.active.direction,
+    );
+    const isRtl = activeDirection === 'rtl';
+
+    const pageTitle = t('questions:page.title');
+    const pageSubtitle = t('questions:page.subtitle');
+    const searchPlaceholder = t('questions:search.placeholder');
 
     const activeCategorySlug =
         filters.category_slug ?? filters.category ?? null;
@@ -49,12 +81,12 @@ export default function QuestionsIndexPage({
         setLayoutProps<{ breadcrumbs: BreadcrumbItem[] }>({
             breadcrumbs: [
                 {
-                    title: copy.pageTitle,
+                    title: pageTitle,
                     href: questionsRoutes.index(),
                 },
             ],
         });
-    }, [copy.pageTitle]);
+    }, [pageTitle]);
 
     const buildFilterHref = (overrides: {
         q?: string | null;
@@ -85,17 +117,17 @@ export default function QuestionsIndexPage({
 
     return (
         <>
-            <Head title={copy.pageTitle} />
+            <Head title={pageTitle} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
                 {/* Page Header & 4-Vector Search Bar */}
                 <header className="flex flex-col gap-5 border-b border-border pb-6">
                     <div className="flex flex-col gap-2">
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                            {copy.pageTitle}
+                            {pageTitle}
                         </h1>
                         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            {copy.pageSubtitle}
+                            {pageSubtitle}
                         </p>
                     </div>
 
@@ -143,8 +175,8 @@ export default function QuestionsIndexPage({
                                         type="search"
                                         name="q"
                                         defaultValue={filters.q ?? ''}
-                                        placeholder={copy.searchPlaceholder}
-                                        aria-label={copy.searchPlaceholder}
+                                        placeholder={searchPlaceholder}
+                                        aria-label={searchPlaceholder}
                                         className="h-10 ps-9"
                                         data-test="questions-search-input"
                                     />
@@ -156,7 +188,7 @@ export default function QuestionsIndexPage({
                                         disabled={processing}
                                         className="h-10 px-5"
                                     >
-                                        {copy.searchButton}
+                                        {t('questions:search.button')}
                                     </Button>
 
                                     {hasActiveFilters && (
@@ -176,7 +208,11 @@ export default function QuestionsIndexPage({
                                                     className="size-3.5"
                                                     aria-hidden="true"
                                                 />
-                                                <span>{copy.clearFilters}</span>
+                                                <span>
+                                                    {t(
+                                                        'questions:search.clearFilters',
+                                                    )}
+                                                </span>
                                             </Link>
                                         </Button>
                                     )}
@@ -202,7 +238,7 @@ export default function QuestionsIndexPage({
                                     id="categories-filter-heading"
                                     className="text-sm font-semibold text-foreground"
                                 >
-                                    {copy.categoriesHeading}
+                                    {t('categories:heading')}
                                 </h2>
                             </div>
 
@@ -219,7 +255,7 @@ export default function QuestionsIndexPage({
                                             : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                                     )}
                                 >
-                                    {copy.allCategories}
+                                    {t('categories:allCategories')}
                                 </Link>
 
                                 {categories.map((category) => {
@@ -308,7 +344,7 @@ export default function QuestionsIndexPage({
                                         id="tags-filter-heading"
                                         className="text-sm font-semibold text-foreground"
                                     >
-                                        {copy.tagsHeading}
+                                        {t('questions:tags.heading')}
                                     </h2>
                                 </div>
 
@@ -350,7 +386,9 @@ export default function QuestionsIndexPage({
                     <section className="flex flex-col gap-5 lg:col-span-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm font-medium text-muted-foreground">
-                                {copy.resultsSummary(questions.meta.total)}
+                                {t('questions:results.summary', {
+                                    count: questions.meta.total,
+                                })}
                             </p>
 
                             <div className="flex items-center gap-1.5">
@@ -359,7 +397,7 @@ export default function QuestionsIndexPage({
                                     aria-hidden="true"
                                 />
                                 <span className="text-xs text-muted-foreground">
-                                    {copy.sortLabel}:
+                                    {t('common:sort.label')}:
                                 </span>
                                 <div className="inline-flex rounded-md border border-border p-0.5">
                                     <Link
@@ -374,7 +412,7 @@ export default function QuestionsIndexPage({
                                                 : 'text-muted-foreground hover:text-foreground',
                                         )}
                                     >
-                                        {copy.sortLatest}
+                                        {t('common:sort.latest')}
                                     </Link>
                                     <Link
                                         href={buildFilterHref({
@@ -388,7 +426,7 @@ export default function QuestionsIndexPage({
                                                 : 'text-muted-foreground hover:text-foreground',
                                         )}
                                     >
-                                        {copy.sortOldest}
+                                        {t('common:sort.oldest')}
                                     </Link>
                                 </div>
                             </div>
@@ -404,10 +442,10 @@ export default function QuestionsIndexPage({
                                     aria-hidden="true"
                                 />
                                 <h3 className="text-base font-semibold text-foreground">
-                                    {copy.emptyTitle}
+                                    {t('questions:empty.title')}
                                 </h3>
                                 <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-                                    {copy.emptyDescription}
+                                    {t('questions:empty.description')}
                                 </p>
                             </div>
                         ) : (
@@ -417,9 +455,11 @@ export default function QuestionsIndexPage({
                                     const itemLang =
                                         translation?.language?.code ??
                                         activeCode;
-                                    const itemDir =
+                                    const itemDir = getLocaleDirection(
+                                        itemLang,
                                         translation?.language?.direction ??
-                                        (isRtl ? 'rtl' : 'ltr');
+                                            activeDirection,
+                                    );
                                     const matchedVectors =
                                         question.matched_vectors ?? [];
 
@@ -461,9 +501,13 @@ export default function QuestionsIndexPage({
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     {question.author && (
                                                         <span>
-                                                            {copy.byAuthor(
-                                                                question.author
-                                                                    .name,
+                                                            {t(
+                                                                'common:attribution.byAuthor',
+                                                                {
+                                                                    name: question
+                                                                        .author
+                                                                        .name,
+                                                                },
                                                             )}
                                                         </span>
                                                     )}
@@ -487,9 +531,9 @@ export default function QuestionsIndexPage({
                                                         data-test={`matched-vectors-${question.id}`}
                                                     >
                                                         <span>
-                                                            {
-                                                                copy.matchedInLabel
-                                                            }
+                                                            {t(
+                                                                'questions:search.matchedIn',
+                                                            )}
                                                         </span>
                                                         {matchedVectors.map(
                                                             (vector) => (
@@ -498,10 +542,9 @@ export default function QuestionsIndexPage({
                                                                     variant="outline"
                                                                     className="text-[11px]"
                                                                 >
-                                                                    {copy
-                                                                        .vectorLabels[
-                                                                        vector
-                                                                    ] ?? vector}
+                                                                    {t(
+                                                                        `questions:${VECTOR_TRANSLATION_KEYS[vector]}`,
+                                                                    )}
                                                                 </Badge>
                                                             ),
                                                         )}
@@ -517,7 +560,9 @@ export default function QuestionsIndexPage({
                         {lastPage > 1 && (
                             <nav
                                 className="flex items-center justify-between gap-4 border-t border-border pt-4"
-                                aria-label="Pagination"
+                                aria-label={t(
+                                    'common:navigation.paginationAriaLabel',
+                                )}
                                 data-test="questions-pagination"
                             >
                                 {currentPage > 1 ? (
@@ -532,7 +577,11 @@ export default function QuestionsIndexPage({
                                                 className="size-4"
                                                 aria-hidden="true"
                                             />
-                                            <span>{copy.previousPage}</span>
+                                            <span>
+                                                {t(
+                                                    'questions:pagination.previous',
+                                                )}
+                                            </span>
                                         </Link>
                                     </Button>
                                 ) : (
@@ -545,12 +594,17 @@ export default function QuestionsIndexPage({
                                             className="size-4"
                                             aria-hidden="true"
                                         />
-                                        <span>{copy.previousPage}</span>
+                                        <span>
+                                            {t('questions:pagination.previous')}
+                                        </span>
                                     </Button>
                                 )}
 
                                 <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                                    {copy.pageIndicator(currentPage, lastPage)}
+                                    {t('questions:pagination.pageIndicator', {
+                                        current: currentPage,
+                                        last: lastPage,
+                                    })}
                                 </span>
 
                                 {currentPage < lastPage ? (
@@ -561,7 +615,9 @@ export default function QuestionsIndexPage({
                                             })}
                                             preserveScroll
                                         >
-                                            <span>{copy.nextPage}</span>
+                                            <span>
+                                                {t('questions:pagination.next')}
+                                            </span>
                                             <NextIcon
                                                 className="size-4"
                                                 aria-hidden="true"
@@ -574,7 +630,9 @@ export default function QuestionsIndexPage({
                                         size="sm"
                                         disabled
                                     >
-                                        <span>{copy.nextPage}</span>
+                                        <span>
+                                            {t('questions:pagination.next')}
+                                        </span>
                                         <NextIcon
                                             className="size-4"
                                             aria-hidden="true"

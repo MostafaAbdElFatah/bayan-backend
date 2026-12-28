@@ -1,0 +1,12 @@
+{
+    "heading_zero": "Peer-Reviewed Answers ({{count}})",
+    "heading_one": "Peer-Reviewed Answers ({{count}})",
+    "heading_other": "Peer-Reviewed Answers ({{count}})",
+    "empty": "No approved answers have been published for this question yet.",
+    "tabs": {
+        "short": "Short Answer",
+        "detailed": "Detailed Analysis",
+        "ariaLabel": "{{short}} / {{detailed}}"
+    },
+    "citationsHeading": "Verified Citations & References"
+}

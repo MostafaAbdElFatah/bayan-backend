@@ -1,0 +1,7 @@
+{
+    "required": "The {{field}} field is required.",
+    "invalidEmail": "Please enter a valid email address.",
+    "minLength": "The {{field}} field must be at least {{min}} characters.",
+    "maxLength": "The {{field}} field must not exceed {{max}} characters.",
+    "invalidSelection": "The selected value is invalid."
+}

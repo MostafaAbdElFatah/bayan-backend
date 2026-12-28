@@ -1,0 +1,46 @@
+{
+    "page": {
+        "title": "Published Questions & Knowledge Base",
+        "subtitle": "Browse peer-reviewed questions and search across questions, answers, tags, and categories in your selected language."
+    },
+    "search": {
+        "placeholder": "Search questions, answers, tags, or categories...",
+        "button": "Search",
+        "clearFilters": "Clear filters",
+        "matchedIn": "Matched in:",
+        "vectors": {
+            "question": "Question",
+            "answer": "Answer",
+            "tag": "Tag",
+            "category": "Category"
+        }
+    },
+    "tags": {
+        "heading": "Tags"
+    },
+    "results": {
+        "summary_zero": "0 published questions",
+        "summary_one": "{{count}} published question",
+        "summary_other": "{{count}} published questions"
+    },
+    "empty": {
+        "title": "No published questions match your current filters",
+        "description": "Try broadening your search terms or clearing active category and tag filters for this language."
+    },
+    "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "pageIndicator": "Page {{current}} of {{last}}"
+    },
+    "navigation": {
+        "backToQuestions": "Back to Questions"
+    },
+    "related": {
+        "heading": "Related Questions",
+        "empty": "No published related questions are linked yet."
+    },
+    "fallback": {
+        "title": "Translation not yet available in your requested language",
+        "body": "An approved {{requested, uppercase}} translation is not available yet. Showing the approved default-language ({{displayed, uppercase}}) edition instead."
+    }
+}

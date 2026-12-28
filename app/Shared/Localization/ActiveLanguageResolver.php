@@ -17,7 +17,27 @@ class ActiveLanguageResolver
 
     public const string HEADER_NAME = 'X-Locale';
 
+    public const string ACCEPT_LANGUAGE_HEADER = 'Accept-Language';
+
     public const string LOCALE_STORAGE_KEY = 'locale';
+
+    /**
+     * Right-to-left ISO language codes used when resolving configuration-only fallback locales.
+     *
+     * @var list<string>
+     */
+    private const array RTL_LANGUAGE_CODES = [
+        'ar',
+        'fa',
+        'ur',
+        'he',
+        'ps',
+        'sd',
+        'ug',
+        'yi',
+        'ckb',
+        'dv',
+    ];
 
     public function __construct(
         private readonly AvailableLanguageProvider $availableLanguageProvider,
@@ -85,13 +105,15 @@ class ActiveLanguageResolver
             'id' => 0,
             'code' => $code,
             'name' => mb_strtoupper($code, 'UTF-8'),
-            'direction' => $code === 'ar' ? 'rtl' : 'ltr',
+            'direction' => in_array($code, self::RTL_LANGUAGE_CODES, true) ? 'rtl' : 'ltr',
             'is_default' => true,
         ];
     }
 
     /**
-     * Extract ordered locale candidates from request query, header, session, and cookie sources.
+     * Extract ordered locale candidates from request query, headers, session, and cookie sources.
+     * `Accept-Language` is evaluated strictly on stateless `api/*` routes so browser language
+     * headers never hijack the platform default language on initial web document visits.
      *
      * @return list<string|null>
      */
@@ -100,11 +122,71 @@ class ActiveLanguageResolver
         return [
             $this->normalizeCode($request->query(self::QUERY_PARAMETER)),
             $this->normalizeCode($request->header(self::HEADER_NAME)),
+            ...$this->extractApiAcceptLanguageCandidates($request),
             $request->hasSession()
                 ? $this->normalizeCode($request->session()->get(self::LOCALE_STORAGE_KEY))
                 : null,
             $this->normalizeCode($request->cookie(self::LOCALE_STORAGE_KEY)),
         ];
+    }
+
+    /**
+     * Symfony's `Request::create()` populates a synthetic `en-us,en;q=0.5` header alongside
+     * the `Symfony` user-agent whenever no explicit `Accept-Language` header was supplied.
+     */
+    private const string SYMFONY_DEFAULT_ACCEPT_LANGUAGE = 'en-us,en;q=0.5';
+
+    private const string SYMFONY_DEFAULT_USER_AGENT = 'Symfony';
+
+    /**
+     * Parse quality-weighted `Accept-Language` candidates for `api/*` requests.
+     *
+     * @return list<string>
+     */
+    private function extractApiAcceptLanguageCandidates(Request $request): array
+    {
+        if (! $request->is('api/*')) {
+            return [];
+        }
+
+        $rawHeader = $request->header(self::ACCEPT_LANGUAGE_HEADER);
+
+        if (! is_string($rawHeader) || trim($rawHeader) === '') {
+            return [];
+        }
+
+        if (
+            mb_strtolower(trim($rawHeader), 'UTF-8') === self::SYMFONY_DEFAULT_ACCEPT_LANGUAGE
+            && $request->userAgent() === self::SYMFONY_DEFAULT_USER_AGENT
+        ) {
+            return [];
+        }
+
+        $candidates = [];
+
+        foreach ($request->getLanguages() as $languageTag) {
+            $normalizedTag = $this->normalizeCode(str_replace('_', '-', $languageTag));
+
+            if ($normalizedTag === null || $normalizedTag === '*') {
+                continue;
+            }
+
+            if (! in_array($normalizedTag, $candidates, true)) {
+                $candidates[] = $normalizedTag;
+            }
+
+            $primarySubtag = explode('-', $normalizedTag)[0];
+
+            if (
+                $primarySubtag !== $normalizedTag
+                && preg_match('/^[a-z]{2,3}$/', $primarySubtag) === 1
+                && ! in_array($primarySubtag, $candidates, true)
+            ) {
+                $candidates[] = $primarySubtag;
+            }
+        }
+
+        return $candidates;
     }
 
     /**
