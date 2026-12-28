@@ -356,3 +356,98 @@ test('handwritten React frontend modules contain zero circular dependencies', fu
 
     expect($cycles)->toBe([]);
 })->group('architecture');
+
+test('resources/css/styles contains only allowed modular CSS layer directories and zero empty stylesheets', function () use ($projectRoot, $cssRoot, $collectFiles): void {
+    $stylesRoot = "{$cssRoot}/styles";
+    expect(is_dir($stylesRoot))->toBeTrue();
+
+    $allowedLayerDirs = ['base', 'components', 'layout', 'pages', 'tokens', 'utilities', 'vendor'];
+    $entries = scandir($stylesRoot);
+    expect($entries)->not->toBeFalse();
+
+    $actualLayerDirs = array_values(array_filter(
+        $entries,
+        static fn (string $entry): bool => $entry !== '.' && $entry !== '..' && is_dir("{$stylesRoot}/{$entry}"),
+    ));
+
+    sort($actualLayerDirs);
+
+    expect(array_diff($actualLayerDirs, $allowedLayerDirs))->toBe([]);
+
+    $cssFiles = $collectFiles($cssRoot, ['css']);
+    expect($cssFiles)->not->toBeEmpty();
+
+    $emptyCssFiles = [];
+
+    foreach ($cssFiles as $cssFile) {
+        $stripped = trim((string) preg_replace('/\/\*[\s\S]*?\*\//u', '', (string) file_get_contents($cssFile)));
+
+        if ($stripped === '') {
+            $emptyCssFiles[] = str_replace("{$projectRoot}/", '', $cssFile);
+        }
+    }
+
+    expect($emptyCssFiles)->toBe([]);
+})->group('architecture');
+
+test('resources/css/app.css declares deterministic cascade layer order and imports every modular stylesheet', function () use ($projectRoot, $cssRoot, $collectFiles): void {
+    $entryPath = "{$cssRoot}/app.css";
+    expect(is_file($entryPath))->toBeTrue();
+
+    $entryContents = (string) file_get_contents($entryPath);
+
+    expect($entryContents)->toMatch(
+        '/@layer\s+reset,\s*theme,\s*tokens,(?:\s*vendor,)?\s*base,\s*layout,\s*components,\s*pages,\s*utilities\s*;/u',
+    );
+
+    preg_match_all('/@import\s+[\'"]\.\/([^\'"]+\.css)[\'"]/u', $entryContents, $importMatches);
+    $importedRelativePaths = array_map(
+        static fn (string $rel): string => "resources/css/{$rel}",
+        $importMatches[1],
+    );
+    sort($importedRelativePaths);
+
+    $modularCssFiles = array_map(
+        static fn (string $abs): string => str_replace("{$projectRoot}/", '', $abs),
+        $collectFiles("{$cssRoot}/styles", ['css']),
+    );
+    sort($modularCssFiles);
+
+    expect($importedRelativePaths)->toBe($modularCssFiles);
+})->group('architecture');
+
+test('primitive CSS color tokens are strictly encapsulated within primitive and semantic token files', function () use ($projectRoot, $cssRoot, $jsRoot, $collectFiles): void {
+    $allowedPrimitiveFiles = [
+        'resources/css/styles/tokens/primitives.css',
+        'resources/css/styles/tokens/semantic-light.css',
+        'resources/css/styles/tokens/semantic-dark.css',
+    ];
+
+    $filesToScan = [
+        ...$collectFiles($cssRoot, ['css']),
+        ...$collectFiles("{$jsRoot}/app", ['ts', 'tsx']),
+        ...$collectFiles("{$jsRoot}/components", ['ts', 'tsx']),
+        ...$collectFiles("{$jsRoot}/features", ['ts', 'tsx']),
+        ...$collectFiles("{$jsRoot}/hooks", ['ts', 'tsx']),
+        ...$collectFiles("{$jsRoot}/layouts", ['ts', 'tsx']),
+        ...$collectFiles("{$jsRoot}/lib", ['ts', 'tsx']),
+    ];
+
+    $violations = [];
+
+    foreach ($filesToScan as $filePath) {
+        $relativePath = str_replace("{$projectRoot}/", '', $filePath);
+
+        if (in_array($relativePath, $allowedPrimitiveFiles, true)) {
+            continue;
+        }
+
+        $strippedComments = (string) preg_replace('/\/\*[\s\S]*?\*\//u', '', (string) file_get_contents($filePath));
+
+        if (str_contains($strippedComments, '--primitive-')) {
+            $violations[] = $relativePath;
+        }
+    }
+
+    expect($violations)->toBe([]);
+})->group('architecture');

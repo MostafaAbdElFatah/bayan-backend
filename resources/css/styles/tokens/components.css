@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Component Design Tokens (styles/tokens/components.css)
+   Shared shape, border, control, surface, and scrollbar aliases.
+   Declared on :root, .dark, and [data-theme] so nested theme scopes re-resolve.
+   Depends on: styles/tokens/semantic-light.css, styles/tokens/semantic-dark.css
+   ========================================================================== */
+
+:root,
+.dark,
+[data-theme] {
+    /* ---------- Border radii (preserves existing 0.625rem base radius) ---------- */
+    --radius: 0.625rem;
+    --radius-subtle: calc(var(--radius) - 4px);
+    --radius-control: calc(var(--radius) - 2px);
+    --radius-surface: var(--radius);
+    --radius-panel: calc(var(--radius) + 2px); /* 0.75rem / 12px */
+    --radius-feature: calc(var(--radius) + 6px); /* 1rem / 16px */
+    --radius-pill: 9999px;
+
+    /* ---------- Border widths ---------- */
+    --border-width-thin: 1px;
+    --border-width-medium: 2px;
+
+    /* ---------- Card & panel surfaces ---------- */
+    --card-bg: var(--surface-card);
+    --card-fg: var(--text-primary);
+    --card-border: var(--border-default);
+    --card-shadow: var(--elevation-xs);
+    --card-shadow-hover: var(--elevation-md);
+
+    /* ---------- Segmented control (AppearanceTabs, view switchers) ---------- */
+    --segmented-bg: var(--surface-subtle);
+    --segmented-active-bg: var(--surface-elevated);
+    --segmented-active-fg: var(--text-primary);
+    --segmented-active-shadow: var(--elevation-xs);
+    --segmented-inactive-fg: var(--text-muted);
+    --segmented-hover-bg: var(--surface-hover);
+    --segmented-hover-fg: var(--text-primary);
+
+    /* ---------- Form controls ---------- */
+    --control-bg: transparent;
+    --control-fg: var(--text-primary);
+    --control-border: var(--border-control);
+    --control-placeholder: var(--text-muted);
+
+    /* ---------- Document scrollbar ---------- */
+    --scrollbar-width: 10px;
+    --scrollbar-track: var(--surface-page);
+    --scrollbar-thumb: var(--border-strong);
+    --scrollbar-thumb-hover: var(--text-muted);
+    --scrollbar-thumb-border-width: 2px;
+    --scrollbar-thumb-radius: var(--radius-pill);
+}

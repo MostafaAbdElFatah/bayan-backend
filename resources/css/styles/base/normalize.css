@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Browser Normalization Floor (styles/base/normalize.css)
+   Supplemental cross-browser normalizations placed in @layer reset (below
+   Tailwind v4 Preflight) so element resets never override Preflight or utilities.
+   Depends on: nothing
+   ========================================================================== */
+
+/* Render structural disclosure and template elements consistently */
+main,
+details {
+    display: block;
+}
+
+summary {
+    display: list-item;
+}
+
+template,
+[hidden] {
+    display: none;
+}
+
+/* Normalize search input appearance and cancel decoration on WebKit/macOS */
+[type='search'] {
+    -webkit-appearance: textfield;
+    appearance: textfield;
+    outline-offset: -2px;
+}
+
+[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+}
+
+/* Normalize numeric spin button height in Chromium/Safari */
+[type='number']::-webkit-inner-spin-button,
+[type='number']::-webkit-outer-spin-button {
+    height: auto;
+}
+
+/* Remove legacy inner focus border/padding in Firefox */
+button::-moz-focus-inner,
+[type='button']::-moz-focus-inner,
+[type='reset']::-moz-focus-inner,
+[type='submit']::-moz-focus-inner {
+    padding: 0;
+    border-style: none;
+}

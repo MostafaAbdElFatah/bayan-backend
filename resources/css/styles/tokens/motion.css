@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Motion & Animation Tokens (styles/tokens/motion.css)
+   Centralized durations, easings, and composite transition shorthands.
+   Depends on: nothing
+   ========================================================================== */
+
+:root {
+    /* ---------- Durations ---------- */
+    --duration-instant: 75ms;
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-moderate: 300ms;
+    --duration-slow: 500ms;
+    --duration-entrance: 750ms;
+
+    /* ---------- Timing functions ---------- */
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+    --ease-linear: linear;
+
+    /* ---------- Ready-to-use transition shorthands ---------- */
+    --transition-fast: var(--duration-fast) var(--ease-standard);
+    --transition-normal: var(--duration-normal) var(--ease-standard);
+    --transition-moderate: var(--duration-moderate) var(--ease-decelerate);
+    --transition-layout: var(--duration-fast) var(--ease-linear);
+}

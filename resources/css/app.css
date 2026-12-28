@@ -1,22 +1,65 @@
+/* ==========================================================================
+   Main CSS Entry Point (resources/css/app.css)
+   Declares cascade layer priority once upfront, imports Tailwind CSS v4,
+   and bundles all modular design tokens, base rules, layouts, components,
+   page styles, and utilities in a deterministic cascade order.
+   ========================================================================== */
+
+@layer reset, theme, tokens, base, layout, components, pages, utilities;
+
+/* ---------- 1. Tailwind CSS v4 & Animation Engine ---------- */
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import './styles/tokens/theme.css';
-@import './styles/base/base.css';
 
+/* ---------- 2. Base Browser Normalization Floor ---------- */
+@import './styles/base/normalize.css' layer(reset);
+
+/* ---------- 3. Design System Tokens ---------- */
+@import './styles/tokens/primitives.css' layer(tokens);
+@import './styles/tokens/semantic-light.css' layer(tokens);
+@import './styles/tokens/semantic-dark.css' layer(tokens);
+@import './styles/tokens/typography.css' layer(tokens);
+@import './styles/tokens/spacing.css' layer(tokens);
+@import './styles/tokens/components.css' layer(tokens);
+@import './styles/tokens/motion.css' layer(tokens);
+
+/* ---------- 4. Base Document Globals ---------- */
+@import './styles/base/globals.css' layer(base);
+
+/* ---------- 5. Application Layout Structure ---------- */
+@import './styles/layout/container.css' layer(layout);
+@import './styles/layout/header.css' layer(layout);
+@import './styles/layout/sidebar.css' layer(layout);
+
+/* ---------- 6. Reusable Visual Components ---------- */
+@import './styles/components/navigation.css' layer(components);
+@import './styles/components/section-heading.css' layer(components);
+@import './styles/components/surface-card.css' layer(components);
+
+/* ---------- 7. Page-Specific Styles ---------- */
+@import './styles/pages/home/welcome.css' layer(pages);
+@import './styles/pages/dashboard/overview.css' layer(pages);
+@import './styles/pages/auth/auth.css' layer(pages);
+@import './styles/pages/settings/settings.css' layer(pages);
+
+/* ---------- 8. Custom Single-Purpose Utilities ---------- */
+@import './styles/utilities/visually-hidden.css' layer(utilities);
+
+/* ---------- Tailwind Template Sources ---------- */
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
-@custom-variant dark (&:is(.dark *));
+/* ---------- Dark Mode Variant ---------- */
+@custom-variant dark (&:is(.dark *, [data-theme='dark'] *));
 
+/* ---------- Tailwind v4 Theme Token Bridge ---------- */
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --font-sans: var(--font-family-sans);
+    --font-mono: var(--font-family-mono);
 
     --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: var(--radius-control);
+    --radius-sm: var(--radius-subtle);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -45,6 +88,11 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+
+    --color-status-success: var(--status-success-fg);
+    --color-status-warning: var(--status-warning-fg);
+    --color-status-danger: var(--status-danger-fg);
+    --color-status-info: var(--status-info-fg);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);

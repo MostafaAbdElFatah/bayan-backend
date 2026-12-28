@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Surface Cards, Status Banners & Callout Boxes (styles/components/surface-card.css)
+   Reusable status feedback messages and semantic callout containers.
+   Depends on: styles/tokens/semantic-*.css, styles/tokens/components.css,
+               styles/tokens/typography.css, styles/tokens/spacing.css
+   ========================================================================== */
+
+/* ---------- Generic bordered surface panel ---------- */
+.surface-panel {
+    --panel-bg: var(--card-bg);
+    --panel-border: var(--card-border);
+    --panel-radius: var(--radius-surface);
+
+    background-color: var(--panel-bg);
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--panel-radius);
+}
+
+.surface-panel--subtle {
+    --panel-bg: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+/* ---------- Inline status feedback text (auth status, field errors) ---------- */
+.status-banner {
+    --status-fg: var(--text-primary);
+
+    color: var(--status-fg);
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-medium);
+    line-height: var(--line-height-base);
+}
+
+.status-banner--centered {
+    text-align: center;
+}
+
+.status-banner--success {
+    --status-fg: var(--status-success-fg);
+}
+
+.status-banner--danger {
+    --status-fg: var(--status-danger-fg);
+    font-weight: var(--weight-regular);
+}
+
+.status-banner--warning {
+    --status-fg: var(--status-warning-fg);
+}
+
+.status-banner--info {
+    --status-fg: var(--status-info-fg);
+}
+
+/* ---------- Semantic callout box (e.g. DeleteUser danger zone) ---------- */
+.callout-box {
+    --callout-bg: var(--surface-subtle);
+    --callout-border: var(--border-default);
+    --callout-fg: var(--text-primary);
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-16px);
+    padding: var(--space-16px);
+    border-radius: var(--radius-surface);
+    border: var(--border-width-thin) solid var(--callout-border);
+    background-color: var(--callout-bg);
+}
+
+.callout-box--danger {
+    --callout-bg: var(--status-danger-bg);
+    --callout-border: var(--status-danger-border);
+    --callout-fg: var(--status-danger-fg);
+}
+
+.callout-box__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2px);
+    color: var(--callout-fg);
+}
+
+.callout-box__title {
+    font-weight: var(--weight-medium);
+}
+
+.callout-box__description {
+    font-size: var(--font-size-sm);
+}

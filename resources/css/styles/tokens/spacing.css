@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Spacing & Layout Dimension Tokens (styles/tokens/spacing.css)
+   Theme-independent static/fluid spacing scale and structural dimensions.
+   Depends on: nothing
+   ========================================================================== */
+
+:root {
+    /* ---------- Static spacing scale (rem, named after 4px increments / px) ---------- */
+    --space-2px: 0.125rem; /* 2px */
+    --space-4px: 0.25rem; /* 4px */
+    --space-6px: 0.375rem; /* 6px */
+    --space-8px: 0.5rem; /* 8px */
+    --space-10px: 0.625rem; /* 10px */
+    --space-12px: 0.75rem; /* 12px */
+    --space-14px: 0.875rem; /* 14px */
+    --space-16px: 1rem; /* 16px */
+    --space-20px: 1.25rem; /* 20px */
+    --space-24px: 1.5rem; /* 24px */
+    --space-32px: 2rem; /* 32px */
+    --space-40px: 2.5rem; /* 40px */
+    --space-48px: 3rem; /* 48px */
+    --space-64px: 4rem; /* 64px */
+    --space-80px: 5rem; /* 80px */
+
+    /* ---------- Fluid spacing scale ---------- */
+    --space-fluid-xs: clamp(0.75rem, 1.5vw, 1rem);
+    --space-fluid-sm: clamp(1rem, 2vw, 1.5rem);
+    --space-fluid-md: clamp(1.5rem, 3vw, 2.5rem);
+    --space-fluid-lg: clamp(2rem, 5vw, 4rem);
+
+    /* ---------- Application container & shell dimensions ---------- */
+    --container-max-width: 80rem; /* 1280px — matches max-w-7xl */
+    --container-narrow-width: 24rem; /* 384px — auth forms */
+    --container-card-width: 28rem; /* 448px — auth cards */
+    --container-padding-inline: 1rem;
+    --container-padding-inline-md: 1.5rem;
+
+    /* ---------- Header & navigation bars ---------- */
+    --header-height: 4rem; /* 64px (h-16) */
+    --header-height-compact: 3rem; /* 48px (h-12, collapsed icon sidebar) */
+    --breadcrumb-bar-height: 3rem; /* 48px (h-12) */
+
+    /* ---------- Sidebar & settings layout dimensions ---------- */
+    --sidebar-width: 16rem;
+    --sidebar-width-mobile: 18rem;
+    --sidebar-width-icon: 3rem;
+    --settings-sidebar-width: 12rem;
+    --settings-content-max-width: 36rem;
+    --settings-column-max-width: 42rem;
+
+    /* ---------- Keyboard focus ring geometry ---------- */
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+}

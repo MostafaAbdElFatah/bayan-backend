@@ -1,18 +1,18 @@
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
+import Heading from '@/components/heading';
 import { deletePasskeyById } from '@/features/auth/api/auth-api';
 import PasskeyItem from '@/features/auth/components/passkey-item';
 import PasskeyRegistration from '@/features/auth/components/passkey-register';
 import type { ManagePasskeysProps } from '@/features/auth/types/auth.types';
-import Heading from '@/components/heading';
 
 export type Props = ManagePasskeysProps;
 
 function EmptyState() {
     return (
-        <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                <KeyRound className="h-7 w-7 text-muted-foreground" />
+        <div className="passkey-empty-state">
+            <div className="passkey-empty-state__icon">
+                <KeyRound className="size-7" />
             </div>
             <p className="font-medium">No passkeys yet</p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -45,7 +45,7 @@ export default function ManagePasskeys(props: Props) {
                 description="Manage your passkeys for passwordless sign-in"
             />
 
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="passkey-list">
                 {passkeys.length > 0 ? (
                     passkeys.map((passkey) => (
                         <PasskeyItem

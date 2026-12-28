@@ -1,7 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { authRoutes } from '@/features/auth/api/auth-api';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +10,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { authRoutes } from '@/features/auth/api/auth-api';
+import { cn } from '@/lib/utils';
 
 type Props = {
     recoveryCodesList: string[];
@@ -100,7 +101,12 @@ export default function TwoFactorRecoveryCodes({
                 </div>
                 <div
                     id="recovery-codes-section"
-                    className={`relative overflow-hidden transition-all duration-300 ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
+                    className={cn(
+                        'relative overflow-hidden transition-all duration-300',
+                        codesAreVisible
+                            ? 'h-auto opacity-100'
+                            : 'h-0 opacity-0',
+                    )}
                     aria-hidden={!codesAreVisible}
                 >
                     <div className="mt-3 space-y-3">
@@ -110,7 +116,7 @@ export default function TwoFactorRecoveryCodes({
                             <>
                                 <div
                                     ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                                    className="auth-recovery-box"
                                     role="list"
                                     aria-label="Recovery codes"
                                 >

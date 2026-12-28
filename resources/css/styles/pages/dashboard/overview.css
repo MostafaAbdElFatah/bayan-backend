@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Dashboard Overview Page (styles/pages/dashboard/overview.css)
+   Dashboard workspace grid and placeholder metric/content slots.
+   Depends on: styles/tokens/semantic-*.css, styles/tokens/spacing.css,
+               styles/tokens/components.css
+   ========================================================================== */
+
+.dashboard-overview {
+    display: flex;
+    height: 100%;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-16px);
+    overflow-x: auto;
+    border-radius: var(--radius-panel);
+    padding: var(--space-16px);
+}
+
+.dashboard-overview__metrics {
+    display: grid;
+    grid-auto-rows: min-content;
+    gap: var(--space-16px);
+}
+
+.dashboard-placeholder-slot {
+    --slot-border: color-mix(in oklab, var(--sidebar-border) 70%, transparent);
+
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    border: var(--border-width-thin) solid var(--slot-border);
+}
+
+.dark .dashboard-placeholder-slot {
+    --slot-border: var(--sidebar-border);
+}
+
+.dashboard-placeholder-slot--metric {
+    aspect-ratio: 16 / 9;
+}
+
+.dashboard-placeholder-slot--main {
+    min-height: 100vh;
+    flex: 1;
+}
+
+.dashboard-placeholder-pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: color-mix(in oklab, var(--text-primary) 20%, transparent);
+}
+
+@media (min-width: 48rem) {
+    .dashboard-overview__metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard-placeholder-slot--main {
+        min-height: min-content;
+    }
+}

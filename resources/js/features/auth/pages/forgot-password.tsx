@@ -1,11 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
-import { authRoutes } from '@/features/auth/api/auth-api';
 import InputError from '@/components/input-error';
+import StatusBanner from '@/components/status-banner';
+import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/text-link';
+import { authRoutes } from '@/features/auth/api/auth-api';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
@@ -13,9 +14,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title="Forgot password" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <StatusBanner variant="success" centered className="mb-4">
                     {status}
-                </div>
+                </StatusBanner>
             )}
 
             <div className="space-y-6">

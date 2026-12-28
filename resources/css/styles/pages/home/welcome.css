@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Welcome Page (styles/pages/home/welcome.css)
+   Editorial showcase page layout, timeline connectors, CTA buttons, and
+   layered SVG artwork animations driven entirely by semantic welcome tokens.
+   Depends on: styles/tokens/*
+   ========================================================================== */
+
+.welcome-page {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-24px);
+    background-color: var(--welcome-bg);
+    color: var(--welcome-fg);
+}
+
+.welcome-header {
+    width: 100%;
+    max-width: 20.9375rem; /* 335px */
+    margin-bottom: var(--space-24px);
+    font-size: var(--font-size-sm);
+}
+
+.welcome-header:not(:has(nav)) {
+    display: none;
+}
+
+.welcome-nav-btn {
+    display: inline-block;
+    padding: 0.375rem 1.25rem;
+    border-radius: var(--radius-subtle);
+    border: var(--border-width-thin) solid var(--welcome-border);
+    color: var(--welcome-fg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    transition: border-color var(--transition-fast);
+}
+
+.welcome-nav-btn:hover {
+    border-color: var(--welcome-border-hover);
+}
+
+.welcome-nav-btn--ghost {
+    border-color: transparent;
+}
+
+.welcome-nav-btn--ghost:hover {
+    border-color: var(--welcome-border);
+}
+
+.welcome-stage {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity var(--duration-entrance) var(--ease-standard);
+}
+
+@starting-style {
+    .welcome-stage {
+        opacity: 0;
+    }
+}
+
+.welcome-card {
+    display: flex;
+    width: 100%;
+    max-width: 20.9375rem;
+    flex-direction: column-reverse;
+}
+
+.welcome-card__body {
+    flex: 1;
+    padding: var(--space-24px) var(--space-24px) var(--space-48px);
+    border-bottom-right-radius: var(--radius-surface);
+    border-bottom-left-radius: var(--radius-surface);
+    background-color: var(--welcome-surface);
+    color: var(--welcome-fg);
+    font-size: var(--font-size-caption);
+    line-height: 1.25rem;
+    box-shadow: var(--elevation-inset-hairline);
+}
+
+.welcome-card__lead {
+    margin-bottom: var(--space-8px);
+    color: var(--welcome-muted);
+}
+
+/* ---------- Timeline checklist ---------- */
+.welcome-timeline {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--space-16px);
+}
+
+.welcome-timeline__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-16px);
+    padding-block: var(--space-8px);
+}
+
+.welcome-timeline__item::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0.4rem;
+    border-inline-start: var(--border-width-thin) solid
+        var(--welcome-timeline-line);
+}
+
+.welcome-timeline__item--first::before {
+    top: 50%;
+    bottom: 0;
+}
+
+.welcome-timeline__item--last::before {
+    top: 0;
+    bottom: 50%;
+}
+
+.welcome-timeline__node-wrap {
+    position: relative;
+    padding-block: var(--space-4px);
+    background-color: var(--welcome-surface);
+}
+
+.welcome-timeline__node {
+    display: flex;
+    width: 0.875rem;
+    height: 0.875rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    border: var(--border-width-thin) solid var(--welcome-timeline-line);
+    background-color: var(--welcome-bg);
+    box-shadow: var(--elevation-xs);
+}
+
+.welcome-timeline__dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--welcome-timeline-dot);
+}
+
+.welcome-inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4px);
+    margin-inline-start: var(--space-4px);
+    color: var(--welcome-accent);
+    font-weight: var(--weight-medium);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+}
+
+.welcome-cta {
+    display: inline-block;
+    padding: 0.375rem 1.25rem;
+    border-radius: var(--radius-subtle);
+    border: var(--border-width-thin) solid var(--welcome-cta-border);
+    background-color: var(--welcome-cta-bg);
+    color: var(--welcome-cta-fg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.welcome-cta:hover {
+    background-color: var(--welcome-cta-hover-bg);
+    border-color: var(--welcome-cta-hover-bg);
+}
+
+/* ---------- Artwork panel & SVG entrance animations ---------- */
+.welcome-artwork {
+    --stroke-color: var(--welcome-artwork-stroke);
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 335 / 364;
+    margin-bottom: -1px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-top-left-radius: var(--radius-surface);
+    border-top-right-radius: var(--radius-surface);
+    background-color: var(--welcome-artwork-bg);
+}
+
+.welcome-artwork__logo {
+    width: 100%;
+    max-width: none;
+    color: var(--welcome-artwork-logo);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity var(--duration-entrance) var(--ease-standard),
+        translate var(--duration-entrance) var(--ease-standard);
+}
+
+.welcome-artwork__number {
+    position: relative;
+    width: 27.375rem; /* 438px */
+    max-width: none;
+    margin-top: -6.6rem;
+    margin-inline-start: -2rem;
+}
+
+.welcome-artwork__layer {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity var(--duration-entrance) var(--ease-standard) 400ms,
+        translate var(--duration-entrance) var(--ease-standard) 400ms;
+}
+
+.welcome-artwork__layer--1 {
+    color: var(--welcome-artwork-layer-1);
+    mix-blend-mode: darken;
+    transition-delay: 300ms;
+}
+
+.welcome-artwork__layer--2 {
+    color: var(--welcome-artwork-layer-2);
+}
+
+.welcome-artwork__layer--3 {
+    color: var(--welcome-artwork-layer-3);
+    mix-blend-mode: color;
+}
+
+.welcome-artwork__layer--4 {
+    color: var(--welcome-artwork-layer-4);
+    mix-blend-mode: multiply;
+}
+
+.welcome-artwork__layer--5 {
+    color: var(--welcome-artwork-layer-2);
+    mix-blend-mode: hard-light;
+}
+
+.dark .welcome-artwork__layer--1,
+.dark .welcome-artwork__layer--4 {
+    mix-blend-mode: normal;
+}
+
+.dark .welcome-artwork__layer--3 {
+    mix-blend-mode: hard-light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+        .welcome-artwork__logo {
+            opacity: 0;
+            translate: 0 1.5rem;
+        }
+
+        .welcome-artwork__layer--1 {
+            opacity: 0;
+        }
+
+        .welcome-artwork__layer--2 {
+            opacity: 0;
+            translate: -26px 0;
+        }
+
+        .welcome-artwork__layer--3 {
+            opacity: 0;
+            translate: -51px 0;
+        }
+
+        .welcome-artwork__layer--4 {
+            opacity: 0;
+            translate: -78px 0;
+        }
+
+        .welcome-artwork__layer--5 {
+            opacity: 0;
+            translate: -102px 0;
+        }
+    }
+}
+
+.welcome-artwork__frame {
+    position: absolute;
+    inset: 0;
+    border-top-left-radius: var(--radius-surface);
+    border-top-right-radius: var(--radius-surface);
+    box-shadow: var(--elevation-inset-hairline);
+    pointer-events: none;
+}
+
+/* ---------- Desktop breakpoint (lg >= 64rem) ---------- */
+@media (min-width: 64rem) {
+    .welcome-page {
+        justify-content: center;
+        padding: var(--space-32px);
+    }
+
+    .welcome-header,
+    .welcome-card {
+        max-width: 56rem; /* max-w-4xl */
+    }
+
+    .welcome-stage {
+        flex-grow: 1;
+    }
+
+    .welcome-card {
+        flex-direction: row;
+    }
+
+    .welcome-card__body {
+        padding: var(--space-80px);
+        border-top-left-radius: var(--radius-surface);
+        border-bottom-right-radius: 0;
+    }
+
+    .welcome-timeline {
+        margin-bottom: var(--space-24px);
+    }
+
+    .welcome-artwork {
+        width: 27.375rem; /* 438px */
+        aspect-ratio: auto;
+        margin-bottom: 0;
+        margin-inline-start: -1px;
+        border-top-left-radius: 0;
+        border-top-right-radius: var(--radius-surface);
+        border-bottom-right-radius: var(--radius-surface);
+    }
+
+    .welcome-artwork__number {
+        margin-inline-start: 0;
+    }
+
+    .welcome-artwork__frame {
+        border-top-left-radius: 0;
+        border-top-right-radius: var(--radius-surface);
+        border-bottom-right-radius: var(--radius-surface);
+    }
+}

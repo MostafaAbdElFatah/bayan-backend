@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Sidebar & Secondary Navigation Layout (styles/layout/sidebar.css)
+   Two-column settings shell and sidebar footer navigation link rules.
+   Depends on: styles/tokens/semantic-*.css, styles/tokens/spacing.css,
+               styles/tokens/motion.css
+   ========================================================================== */
+
+.app-settings-layout {
+    padding: var(--space-24px) var(--space-16px);
+}
+
+.app-settings-layout__grid {
+    display: flex;
+    flex-direction: column;
+}
+
+.app-settings-layout__aside {
+    width: 100%;
+    max-width: var(--settings-content-max-width);
+}
+
+.app-settings-layout__nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4px);
+}
+
+.app-settings-layout__content {
+    flex: 1;
+}
+
+.app-settings-layout__sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48px);
+    max-width: var(--settings-content-max-width);
+}
+
+.sidebar-external-link {
+    color: var(--text-secondary);
+    transition: color var(--transition-fast);
+}
+
+.sidebar-external-link:hover {
+    color: var(--text-primary);
+}
+
+@media (min-width: 48rem) {
+    .app-settings-layout__content {
+        max-width: var(--settings-column-max-width);
+    }
+}
+
+@media (min-width: 64rem) {
+    .app-settings-layout__grid {
+        flex-direction: row;
+        column-gap: var(--space-48px);
+    }
+
+    .app-settings-layout__aside {
+        width: var(--settings-sidebar-width);
+        flex-shrink: 0;
+    }
+}

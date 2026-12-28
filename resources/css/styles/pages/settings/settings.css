@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Settings & Account Management Pages (styles/pages/settings/settings.css)
+   Passkey list items, authenticator badges, and empty-state presentation.
+   Depends on: styles/tokens/*
+   ========================================================================== */
+
+.passkey-list {
+    overflow: hidden;
+    border-radius: var(--radius-surface);
+    border: var(--border-width-thin) solid var(--border-default);
+}
+
+.passkey-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16px);
+    padding: var(--space-16px);
+    border-bottom: var(--border-width-thin) solid var(--border-default);
+}
+
+.passkey-item:last-child {
+    border-bottom: 0;
+}
+
+.passkey-item__icon {
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-panel);
+    background-color: var(--muted);
+    color: var(--text-muted);
+}
+
+.passkey-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4px);
+    padding: 0.125rem var(--space-8px);
+    border-radius: var(--radius-control);
+    border: var(--border-width-thin) solid var(--border-default);
+    background-color: var(--muted);
+    color: var(--text-muted);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+}
+
+.passkey-empty-state {
+    padding: var(--space-32px);
+    text-align: center;
+}
+
+.passkey-empty-state__icon {
+    display: flex;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-inline: auto;
+    margin-bottom: var(--space-16px);
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-feature);
+    background-color: var(--muted);
+    color: var(--text-muted);
+}

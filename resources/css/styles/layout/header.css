@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Header Layout (styles/layout/header.css)
+   Structural top navigation bar, breadcrumb bar, and sidebar inset header.
+   Depends on: styles/tokens/semantic-*.css, styles/tokens/spacing.css,
+               styles/tokens/motion.css
+   ========================================================================== */
+
+.app-header {
+    --app-header-border: color-mix(
+        in oklab,
+        var(--sidebar-border) 80%,
+        transparent
+    );
+
+    border-bottom: var(--border-width-thin) solid var(--app-header-border);
+    background-color: var(--surface-page);
+}
+
+.app-header__inner {
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+    width: 100%;
+    max-width: var(--container-max-width);
+    margin-inline: auto;
+    padding-inline: var(--container-padding-inline);
+}
+
+.app-header__breadcrumbs {
+    --app-breadcrumbs-border: color-mix(
+        in oklab,
+        var(--sidebar-border) 70%,
+        transparent
+    );
+
+    display: flex;
+    width: 100%;
+    border-bottom: var(--border-width-thin) solid var(--app-breadcrumbs-border);
+}
+
+.app-header__breadcrumbs-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: var(--breadcrumb-bar-height);
+    width: 100%;
+    max-width: var(--container-max-width);
+    margin-inline: auto;
+    padding-inline: var(--container-padding-inline);
+    color: var(--text-muted);
+}
+
+.app-sidebar-header {
+    --sidebar-header-border: color-mix(
+        in oklab,
+        var(--sidebar-border) 50%,
+        transparent
+    );
+
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-8px);
+    height: var(--header-height);
+    padding-inline: var(--space-24px);
+    border-bottom: var(--border-width-thin) solid var(--sidebar-header-border);
+    transition:
+        width var(--transition-layout),
+        height var(--transition-layout);
+}
+
+.group\/sidebar-wrapper:has([data-collapsible='icon']) .app-sidebar-header {
+    height: var(--header-height-compact);
+}
+
+@media (min-width: 48rem) {
+    .app-sidebar-header {
+        padding-inline: var(--space-16px);
+    }
+}

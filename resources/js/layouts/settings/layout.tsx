@@ -1,26 +1,26 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import { Button } from '@/components/ui/button';
 import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { SETTINGS_NAV_ITEMS } from '@/lib/navigation';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { SETTINGS_NAV_ITEMS } from '@/lib/navigation';
 import { cn, toUrl } from '@/lib/utils';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-4 py-6">
+        <div className="app-settings-layout">
             <Heading
                 title="Settings"
                 description="Manage your profile and account settings"
             />
 
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
+            <div className="app-settings-layout__grid">
+                <aside className="app-settings-layout__aside">
                     <nav
-                        className="flex flex-col space-y-1 space-x-0"
+                        className="app-settings-layout__nav"
                         aria-label="Settings"
                     >
                         {SETTINGS_NAV_ITEMS.map((item, index) => (
@@ -35,7 +35,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                             >
                                 <Link href={item.href}>
                                     {item.icon && (
-                                        <item.icon className="h-4 w-4" />
+                                        <item.icon className="size-4" />
                                     )}
                                     {item.title}
                                 </Link>
@@ -46,8 +46,8 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
                 <Separator className="my-6 lg:hidden" />
 
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
+                <div className="app-settings-layout__content">
+                    <section className="app-settings-layout__sections">
                         {children}
                     </section>
                 </div>

@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Primitive Tokens (styles/tokens/primitives.css)
+   Raw color palette. The single source of truth for raw color literals.
+   Never reference --primitive-* outside styles/tokens/semantic-*.css.
+   Depends on: nothing
+   ========================================================================== */
+
+:root {
+    /* ---------- Pure extremes ---------- */
+    --primitive-white: oklch(1 0 0);
+    --primitive-black: oklch(0 0 0);
+
+    /* ---------- Neutral achromatic ramp (core Bayaan UI surfaces & text) ---------- */
+    --primitive-neutral-50: oklch(0.985 0 0);
+    --primitive-neutral-100: oklch(0.97 0 0);
+    --primitive-neutral-200: oklch(0.922 0 0);
+    --primitive-neutral-300: oklch(0.87 0 0);
+    --primitive-neutral-400: oklch(0.708 0 0);
+    --primitive-neutral-500: oklch(0.556 0 0);
+    --primitive-neutral-600: oklch(0.439 0 0);
+    --primitive-neutral-700: oklch(0.371 0 0);
+    --primitive-neutral-800: oklch(0.269 0 0);
+    --primitive-neutral-900: oklch(0.205 0 0);
+    --primitive-neutral-950: oklch(0.145 0 0);
+
+    /* ---------- Editorial warm ramp (Welcome / showcase surfaces) ---------- */
+    --primitive-warm-50: #fdfdfc;
+    --primitive-warm-100: #eeeeec;
+    --primitive-warm-200: #e3e3e0;
+    --primitive-warm-300: #dbdbd7;
+    --primitive-warm-400: #a1a09a;
+    --primitive-warm-500: #706f6c;
+    --primitive-warm-600: #62605b;
+    --primitive-warm-700: #3e3e3a;
+    --primitive-warm-800: #1c1c1a;
+    --primitive-warm-850: #1b1b18;
+    --primitive-warm-900: #161615;
+    --primitive-warm-950: #0a0a0a;
+
+    /* ---------- Status: Danger / Red ---------- */
+    --primitive-red-50: oklch(0.971 0.013 17.38);
+    --primitive-red-100: oklch(0.936 0.032 17.717);
+    --primitive-red-200: oklch(0.885 0.062 18.334);
+    --primitive-red-400: oklch(0.704 0.191 22.216);
+    --primitive-red-500: oklch(0.637 0.237 25.331);
+    --primitive-red-600: oklch(0.577 0.245 27.325);
+    --primitive-red-800: oklch(0.444 0.177 26.899);
+    --primitive-red-900: oklch(0.396 0.141 25.723);
+
+    /* ---------- Status: Success / Emerald-Green ---------- */
+    --primitive-green-50: oklch(0.982 0.018 155.826);
+    --primitive-green-200: oklch(0.925 0.084 155.995);
+    --primitive-green-400: oklch(0.792 0.209 151.711);
+    --primitive-green-500: oklch(0.696 0.17 162.48);
+    --primitive-green-600: oklch(0.627 0.194 149.214);
+    --primitive-green-700: oklch(0.527 0.154 150.069);
+    --primitive-green-900: oklch(0.393 0.095 152.535);
+
+    /* ---------- Status: Warning / Amber ---------- */
+    --primitive-amber-50: oklch(0.987 0.022 95.277);
+    --primitive-amber-200: oklch(0.924 0.12 95.746);
+    --primitive-amber-400: oklch(0.828 0.189 84.429);
+    --primitive-amber-500: oklch(0.769 0.188 70.08);
+    --primitive-amber-700: oklch(0.555 0.163 48.998);
+    --primitive-amber-900: oklch(0.414 0.112 45.904);
+
+    /* ---------- Status: Info / Sky-Blue ---------- */
+    --primitive-sky-50: oklch(0.977 0.013 236.62);
+    --primitive-sky-200: oklch(0.901 0.058 230.902);
+    --primitive-sky-400: oklch(0.746 0.16 232.661);
+    --primitive-sky-500: oklch(0.685 0.169 237.323);
+    --primitive-sky-700: oklch(0.5 0.134 242.749);
+    --primitive-sky-900: oklch(0.391 0.09 240.876);
+
+    /* ---------- Brand / Showcase accents (Welcome artwork) ---------- */
+    --primitive-brand-crimson-50: #fff2f2;
+    --primitive-brand-crimson-200: #f3bec7;
+    --primitive-brand-crimson-500: #ff4433;
+    --primitive-brand-crimson-600: #f53003;
+    --primitive-brand-crimson-650: #f61500;
+    --primitive-brand-crimson-900: #4b0600;
+    --primitive-brand-crimson-950: #1d0002;
+    --primitive-brand-gold-400: #f8b803;
+    --primitive-brand-orange-500: #ff750f;
+    --primitive-brand-amber-800: #733000;
+    --primitive-brand-amber-950: #391800;
+
+    /* ---------- Data visualization chart palette ---------- */
+    --primitive-chart-orange: oklch(0.646 0.222 41.116);
+    --primitive-chart-teal: oklch(0.6 0.118 184.704);
+    --primitive-chart-cyan-dark: oklch(0.398 0.07 227.392);
+    --primitive-chart-amber-bright: oklch(0.828 0.189 84.429);
+    --primitive-chart-amber: oklch(0.769 0.188 70.08);
+    --primitive-chart-indigo: oklch(0.488 0.243 264.376);
+    --primitive-chart-emerald: oklch(0.696 0.17 162.48);
+    --primitive-chart-purple: oklch(0.627 0.265 303.9);
+    --primitive-chart-rose: oklch(0.645 0.246 16.439);
+}

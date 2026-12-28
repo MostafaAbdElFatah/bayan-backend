@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 export default function Heading({
     title,
     description,
@@ -8,18 +10,15 @@ export default function Heading({
     variant?: 'default' | 'small';
 }) {
     return (
-        <header className={variant === 'small' ? '' : 'mb-8 space-y-0.5'}>
-            <h2
-                className={
-                    variant === 'small'
-                        ? 'mb-0.5 text-base font-medium'
-                        : 'text-xl font-semibold tracking-tight'
-                }
-            >
-                {title}
-            </h2>
+        <header
+            className={cn(
+                'section-heading',
+                variant === 'small' && 'section-heading--small',
+            )}
+        >
+            <h2 className="section-heading__title">{title}</h2>
             {description && (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="section-heading__description">{description}</p>
             )}
         </header>
     );

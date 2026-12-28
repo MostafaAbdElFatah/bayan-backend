@@ -1,8 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
-import { authRoutes } from '@/features/auth/api/auth-api';
+import StatusBanner from '@/components/status-banner';
+import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/text-link';
+import { authRoutes } from '@/features/auth/api/auth-api';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
@@ -10,10 +11,10 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Email verification" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <StatusBanner variant="success" centered className="mb-4">
                     A new verification link has been sent to the email address
                     you provided during registration.
-                </div>
+                </StatusBanner>
             )}
 
             <Form

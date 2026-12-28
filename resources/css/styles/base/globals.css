@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Global Document Defaults (styles/base/globals.css)
+   Foundational HTML element defaults, selection, scrollbars, accessible focus,
+   and reduced-motion accessibility guardrails. Loaded into @layer base.
+   Depends on: styles/tokens/*
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    border-color: var(--border-default);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
+    background-color: var(--surface-page);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+body {
+    min-height: 100%;
+    font-family: var(--font-family-sans);
+    line-height: var(--line-height-base);
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+/* ---------- Themed scrollbars (WebKit / Blink) ---------- */
+::-webkit-scrollbar {
+    width: var(--scrollbar-width);
+    height: var(--scrollbar-width);
+}
+
+::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border: var(--scrollbar-thumb-border-width) solid var(--scrollbar-track);
+    border-radius: var(--scrollbar-thumb-radius);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+/* ---------- Accessible keyboard focus default ---------- */
+/* :where() keeps zero extra specificity so Shadcn/Tailwind .outline-none + ring utilities override cleanly */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* ---------- Reduced-motion accessibility preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,15 +1,16 @@
 import { Form, Head } from '@inertiajs/react';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import PasskeyVerify from '@/features/auth/components/passkey-verify';
-import type { LoginPageProps } from '@/features/auth/types/auth.types';
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import StatusBanner from '@/components/status-banner';
+import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import PasswordInput from '@/components/password-input';
 import { Spinner } from '@/components/ui/spinner';
-import TextLink from '@/components/text-link';
+import { authRoutes } from '@/features/auth/api/auth-api';
+import PasskeyVerify from '@/features/auth/components/passkey-verify';
+import type { LoginPageProps } from '@/features/auth/types/auth.types';
 
 export default function Login({ status, canResetPassword }: LoginPageProps) {
     return (
@@ -65,7 +66,7 @@ export default function Login({ status, canResetPassword }: LoginPageProps) {
                                 <InputError message={errors.password} />
                             </div>
 
-                            <div className="flex items-center space-x-3">
+                            <div className="flex items-center gap-3">
                                 <Checkbox
                                     id="remember"
                                     name="remember"
@@ -97,9 +98,9 @@ export default function Login({ status, canResetPassword }: LoginPageProps) {
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <StatusBanner variant="success" centered className="mb-4">
                     {status}
-                </div>
+                </StatusBanner>
             )}
         </>
     );

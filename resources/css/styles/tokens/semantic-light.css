@@ -1,0 +1,145 @@
+/* ==========================================================================
+   Semantic Tokens: Light Theme (styles/tokens/semantic-light.css)
+   Maps primitive palette values to intent-based semantic tokens for light mode,
+   including full compatibility aliases for Tailwind v4 and shadcn/ui primitives.
+   Depends on: styles/tokens/primitives.css
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+    color-scheme: light;
+
+    /* ---------- Core shadcn / Tailwind v4 semantic tokens ---------- */
+    --background: var(--primitive-white);
+    --foreground: var(--primitive-neutral-950);
+
+    --card: var(--primitive-white);
+    --card-foreground: var(--primitive-neutral-950);
+
+    --popover: var(--primitive-white);
+    --popover-foreground: var(--primitive-neutral-950);
+
+    --primary: var(--primitive-neutral-900);
+    --primary-foreground: var(--primitive-neutral-50);
+
+    --secondary: var(--primitive-neutral-100);
+    --secondary-foreground: var(--primitive-neutral-900);
+
+    --muted: var(--primitive-neutral-100);
+    --muted-foreground: var(--primitive-neutral-500);
+
+    --accent: var(--primitive-neutral-100);
+    --accent-foreground: var(--primitive-neutral-900);
+
+    /* Accessible contrast fix: light foreground over red-600 destructive surface */
+    --destructive: var(--primitive-red-600);
+    --destructive-foreground: var(--primitive-neutral-50);
+
+    --border: var(--primitive-neutral-200);
+    --input: var(--primitive-neutral-200);
+    --ring: var(--primitive-neutral-300);
+
+    /* ---------- Data visualization ---------- */
+    --chart-1: var(--primitive-chart-orange);
+    --chart-2: var(--primitive-chart-teal);
+    --chart-3: var(--primitive-chart-cyan-dark);
+    --chart-4: var(--primitive-chart-amber-bright);
+    --chart-5: var(--primitive-chart-amber);
+
+    /* ---------- Sidebar surface system ---------- */
+    --sidebar: var(--primitive-neutral-50);
+    --sidebar-foreground: var(--primitive-neutral-950);
+    --sidebar-primary: var(--primitive-neutral-900);
+    --sidebar-primary-foreground: var(--primitive-neutral-50);
+    --sidebar-accent: var(--primitive-neutral-100);
+    --sidebar-accent-foreground: var(--primitive-neutral-900);
+    --sidebar-border: var(--primitive-neutral-200);
+    --sidebar-ring: var(--primitive-neutral-300);
+
+    /* ---------- Extended Bayaan surface hierarchy ---------- */
+    --surface-page: var(--background);
+    --surface-card: var(--card);
+    --surface-subtle: var(--primitive-neutral-100);
+    --surface-elevated: var(--primitive-white);
+    --surface-sunken: var(--primitive-neutral-200);
+    --surface-hover: rgb(0 0 0 / 5%);
+    --surface-active: rgb(0 0 0 / 9%);
+    --surface-inverse: var(--primitive-neutral-900);
+    --surface-hero-panel: var(--primitive-neutral-900);
+    --text-on-hero-panel: var(--primitive-white);
+    --surface-qr-canvas: var(--primitive-white);
+
+    /* ---------- Extended Bayaan text & link hierarchy ---------- */
+    --text-primary: var(--foreground);
+    --text-secondary: var(--primitive-neutral-700);
+    --text-muted: var(--muted-foreground);
+    --text-disabled: var(--primitive-neutral-400);
+    --text-inverse: var(--primitive-neutral-50);
+    --text-link: var(--foreground);
+    --text-link-decoration: var(--primitive-neutral-300);
+    --text-link-decoration-hover: currentColor;
+
+    /* ---------- Extended border & focus tokens ---------- */
+    --border-subtle: rgb(0 0 0 / 8%);
+    --border-default: var(--border);
+    --border-strong: var(--primitive-neutral-300);
+    --border-control: var(--input);
+    --focus-ring-color: var(--primitive-neutral-500);
+
+    /* ---------- Semantic status tokens (WCAG contrast-safe on light surfaces) ---------- */
+    --status-success: var(--primitive-green-600);
+    --status-success-fg: var(--primitive-green-700);
+    --status-success-bg: var(--primitive-green-50);
+    --status-success-border: var(--primitive-green-200);
+
+    --status-warning: var(--primitive-amber-500);
+    --status-warning-fg: var(--primitive-amber-700);
+    --status-warning-bg: var(--primitive-amber-50);
+    --status-warning-border: var(--primitive-amber-200);
+
+    --status-danger: var(--primitive-red-600);
+    --status-danger-fg: var(--primitive-red-600);
+    --status-danger-bg: var(--primitive-red-50);
+    --status-danger-border: var(--primitive-red-100);
+
+    --status-info: var(--primitive-sky-500);
+    --status-info-fg: var(--primitive-sky-700);
+    --status-info-bg: var(--primitive-sky-50);
+    --status-info-border: var(--primitive-sky-200);
+
+    /* ---------- Theme-aware elevations ---------- */
+    --elevation-shadow-color: rgb(0 0 0 / 8%);
+    --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 5%);
+    --elevation-sm:
+        0 1px 3px 0 var(--elevation-shadow-color),
+        0 1px 2px -1px var(--elevation-shadow-color);
+    --elevation-md:
+        0 4px 10px -2px var(--elevation-shadow-color),
+        0 2px 4px -2px var(--elevation-shadow-color);
+    --elevation-lg:
+        0 12px 28px -6px rgb(0 0 0 / 12%),
+        0 4px 10px -4px var(--elevation-shadow-color);
+    --elevation-inset-hairline: inset 0 0 0 1px rgb(26 26 0 / 16%);
+
+    /* ---------- Welcome / editorial showcase semantics ---------- */
+    --welcome-bg: var(--primitive-warm-50);
+    --welcome-surface: var(--primitive-white);
+    --welcome-fg: var(--primitive-warm-850);
+    --welcome-muted: var(--primitive-warm-500);
+    --welcome-border: rgb(25 20 0 / 21%);
+    --welcome-border-hover: rgb(25 21 1 / 29%);
+    --welcome-timeline-line: var(--primitive-warm-200);
+    --welcome-timeline-dot: var(--primitive-warm-300);
+    --welcome-accent: var(--primitive-brand-crimson-600);
+    --welcome-cta-bg: var(--primitive-warm-850);
+    --welcome-cta-fg: var(--primitive-white);
+    --welcome-cta-border: var(--primitive-black);
+    --welcome-cta-hover-bg: var(--primitive-black);
+    --welcome-artwork-bg: var(--primitive-brand-crimson-50);
+    --welcome-artwork-logo: var(--primitive-brand-crimson-600);
+    --welcome-artwork-stroke: var(--primitive-warm-850);
+    --welcome-artwork-layer-1: var(--primitive-warm-850);
+    --welcome-artwork-layer-2: var(--primitive-brand-crimson-200);
+    --welcome-artwork-layer-3: var(--primitive-brand-gold-400);
+    --welcome-artwork-layer-4: var(--primitive-brand-crimson-200);
+}

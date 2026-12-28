@@ -1,12 +1,14 @@
-import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import StatusBanner from '@/components/status-banner';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { userProfileApi } from '@/features/users/api/profile-api';
 import DeleteUser from '@/features/users/components/delete-user';
 import type { ProfilePageProps } from '@/features/users/types/user.types';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import Heading from '@/components/heading';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 export default function Profile({ mustVerifyEmail, status }: ProfilePageProps) {
     const { auth } = usePage().props;
@@ -78,22 +80,24 @@ export default function Profile({ mustVerifyEmail, status }: ProfilePageProps) {
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">
                                             Your email address is unverified.{' '}
-                                            <Link
+                                            <TextLink
                                                 href={userProfileApi.resendVerificationEmail()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                                             >
                                                 Click here to re-send the
                                                 verification email.
-                                            </Link>
+                                            </TextLink>
                                         </p>
 
                                         {status ===
                                             'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
+                                            <StatusBanner
+                                                variant="success"
+                                                className="mt-2"
+                                            >
                                                 A new verification link has been
                                                 sent to your email address.
-                                            </div>
+                                            </StatusBanner>
                                         )}
                                     </div>
                                 )}

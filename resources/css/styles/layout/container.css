@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Container & Shell Layout (styles/layout/container.css)
+   Application-wide centered width containers and main content wrappers.
+   Depends on: styles/tokens/spacing.css, styles/tokens/components.css
+   ========================================================================== */
+
+.app-shell-header {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    flex-direction: column;
+}
+
+.app-container {
+    width: 100%;
+    max-width: var(--container-max-width);
+    margin-inline: auto;
+    padding-inline: var(--container-padding-inline);
+}
+
+.app-main-content {
+    width: 100%;
+    max-width: var(--container-max-width);
+    height: 100%;
+    margin-inline: auto;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-16px);
+    border-radius: var(--radius-panel);
+}
