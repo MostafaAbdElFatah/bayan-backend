@@ -126,7 +126,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 3C: US1 Thin API v1 & Inertia Web Controllers + Routes (4 Small Tasks)
 
-- [ ] T057 [P] [US1] Implement thin `app/Features/Languages/Controllers/LanguageController.php`, `app/Features/Categories/Controllers/CategoryController.php`, and `app/Features/Tags/Controllers/TagController.php` (`index` endpoints)
+- [X] T057 [P] [US1] Implement thin `app/Features/Languages/Controllers/LanguageController.php`, `app/Features/Categories/Controllers/CategoryController.php`, and `app/Features/Tags/Controllers/TagController.php` (`index` endpoints)
 - [ ] T058 [P] [US1] Implement thin `app/Features/Questions/Controllers/QuestionController.php` (`index`, `show` with Q3 fallback) and `app/Features/Questions/Controllers/SearchController.php` (`index`)
 - [ ] T059 [US1] Implement thin Inertia `PublicQuestionController` (`index`, `show` with `Inertia::defer()` for `relatedQuestions` and `comments`) in `app/Features/Questions/Controllers/PublicQuestionController.php`
 - [ ] T060 [US1] Register public `/api/v1/{languages,categories,tags,questions,search}` routes in `routes/api.php` and public Inertia discovery routes (`/`, `/questions`, `/questions/{question}`) in `routes/web.php`, then regenerate Wayfinder types
