@@ -8,6 +8,7 @@ import type {
     UI_AUTHORED_LOCALES,
 } from './config';
 import type answersEn from './locales/en/answers.json';
+import type authEn from './locales/en/auth.json';
 import type categoriesEn from './locales/en/categories.json';
 import type commentsEn from './locales/en/comments.json';
 import type commonEn from './locales/en/common.json';
@@ -23,6 +24,7 @@ export type DefaultLocalizationNamespace = typeof DEFAULT_NAMESPACE;
 
 export type LocalizationResources = {
     common: typeof commonEn;
+    auth: typeof authEn;
     questions: typeof questionsEn;
     answers: typeof answersEn;
     categories: typeof categoriesEn;

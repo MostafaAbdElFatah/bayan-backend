@@ -76,7 +76,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="me-2 h-[34px] w-[34px]"
+                                    className="me-2 h-8.5 w-8.5"
                                 >
                                     <Menu className="size-5" />
                                 </Button>

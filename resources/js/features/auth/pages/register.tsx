@@ -1,18 +1,31 @@
-import { Form, Head } from '@inertiajs/react';
-import { authRoutes } from '../api/auth-api';
-import type { RegisterPageProps } from '../types/auth.types';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import InputError from '@/shared/components/feedback/input-error';
+import TextLink from '@/shared/components/navigation/text-link';
 import { Button } from '@/shared/components/ui/button/button';
 import { Input } from '@/shared/components/ui/input/input';
-import { Label } from '@/shared/components/ui/label/label';
 import PasswordInput from '@/shared/components/ui/input/password-input';
+import { Label } from '@/shared/components/ui/label/label';
 import { Spinner } from '@/shared/components/ui/spinner/spinner';
-import TextLink from '@/shared/components/navigation/text-link';
+import { authRoutes } from '../api/auth-api';
+import type { RegisterPageProps } from '../types/auth.types';
 
 export default function Register({ passwordRules }: RegisterPageProps) {
+    const { t } = useTranslation('auth');
+    const title = t('register.title');
+    const description = t('register.description');
+
+    useEffect(() => {
+        setLayoutProps({
+            title,
+            description,
+        });
+    }, [title, description]);
+
     return (
         <>
-            <Head title="Register" />
+            <Head title={t('register.headTitle')} />
             <Form
                 {...authRoutes.registerForm()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -23,7 +36,7 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('fields.name')}</Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -32,7 +45,7 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Full name"
+                                    placeholder={t('fields.namePlaceholder')}
                                 />
                                 <InputError
                                     message={errors.name}
@@ -41,7 +54,9 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('fields.email')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -49,20 +64,24 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder={t('fields.emailPlaceholder')}
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">
+                                    {t('fields.password')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     required
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    placeholder={t(
+                                        'fields.passwordPlaceholder',
+                                    )}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -70,7 +89,7 @@ export default function Register({ passwordRules }: RegisterPageProps) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirm password
+                                    {t('fields.confirmPassword')}
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
@@ -78,7 +97,9 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm password"
+                                    placeholder={t(
+                                        'fields.confirmPasswordPlaceholder',
+                                    )}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -93,14 +114,14 @@ export default function Register({ passwordRules }: RegisterPageProps) {
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Create account
+                                {t('register.submit')}
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
+                        <div className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
+                            <span>{t('register.hasAccount')}</span>
                             <TextLink href={authRoutes.login()} tabIndex={6}>
-                                Log in
+                                {t('register.logIn')}
                             </TextLink>
                         </div>
                     </>
@@ -109,8 +130,3 @@ export default function Register({ passwordRules }: RegisterPageProps) {
         </>
     );
 }
-
-Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
-};

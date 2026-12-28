@@ -70,7 +70,11 @@ export function resolveFeatureNamespaces(
         ];
     }
 
-    if (normalized.startsWith('auth/') || normalized.startsWith('users/')) {
+    if (normalized.startsWith('auth/')) {
+        return ['common', 'auth', 'validation'];
+    }
+
+    if (normalized.startsWith('users/')) {
         return ['common', 'validation'];
     }
 

@@ -1,4 +1,6 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import InputError from '@/shared/components/feedback/input-error';
 import StatusBanner from '@/shared/components/feedback/status-banner';
 import TextLink from '@/shared/components/navigation/text-link';
@@ -9,9 +11,20 @@ import { Spinner } from '@/shared/components/ui/spinner/spinner';
 import { authRoutes } from '../api/auth-api';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const { t } = useTranslation('auth');
+    const title = t('forgotPassword.title');
+    const description = t('forgotPassword.description');
+
+    useEffect(() => {
+        setLayoutProps({
+            title,
+            description,
+        });
+    }, [title, description]);
+
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title={t('forgotPassword.headTitle')} />
 
             {status && (
                 <StatusBanner variant="success" centered className="mb-4">
@@ -24,14 +37,16 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('fields.email')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     name="email"
                                     autoComplete="off"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder={t('fields.emailPlaceholder')}
                                 />
 
                                 <InputError message={errors.email} />
@@ -44,23 +59,20 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && <Spinner />}
-                                    Email password reset link
+                                    {t('forgotPassword.submit')}
                                 </Button>
                             </div>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={authRoutes.login()}>log in</TextLink>
+                <div className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
+                    <span>{t('forgotPassword.orReturnTo')}</span>
+                    <TextLink href={authRoutes.login()}>
+                        {t('forgotPassword.logIn')}
+                    </TextLink>
                 </div>
             </div>
         </>
     );
 }
-
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};

@@ -7,6 +7,7 @@ use Illuminate\Support\Arr;
 it('maintains identical JSON namespaces, normalized translation keys, and interpolation tokens across Arabic and English frontend locales', function (): void {
     $expectedFiles = [
         'answers.json',
+        'auth.json',
         'categories.json',
         'comments.json',
         'common.json',

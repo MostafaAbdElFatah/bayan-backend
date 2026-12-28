@@ -67,6 +67,7 @@ export const FALLBACK_LOCALE = 'en' as const;
  */
 export const LOCALIZATION_NAMESPACES = [
     'common',
+    'auth',
     'questions',
     'answers',
     'categories',

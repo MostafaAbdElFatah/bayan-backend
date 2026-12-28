@@ -2,6 +2,7 @@ import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { KeyRound } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import InputError from '@/shared/components/feedback/input-error';
 import { Button } from '@/shared/components/ui/button/button';
 import { Spinner } from '@/shared/components/ui/spinner/spinner';
@@ -22,6 +23,7 @@ export default function PasskeyVerify({
     loadingLabel,
     separator,
 }: Props = {}) {
+    const { t } = useTranslation('auth');
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {
@@ -50,8 +52,8 @@ export default function PasskeyVerify({
                 >
                     {isLoading ? <Spinner /> : <KeyRound className="size-4" />}
                     {isLoading
-                        ? (loadingLabel ?? 'Authenticating...')
-                        : (label ?? 'Sign in with a passkey')}
+                        ? (loadingLabel ?? t('passkey.authenticating'))
+                        : (label ?? t('passkey.signIn'))}
                 </Button>
                 {error && (
                     <InputError message={error} className="text-center" />
@@ -61,7 +63,7 @@ export default function PasskeyVerify({
             <div className="auth-divider my-6">
                 <div className="auth-divider__line" />
                 <span className="auth-divider__label uppercase">
-                    {separator ?? 'Or continue with email'}
+                    {separator ?? t('passkey.orContinueWithEmail')}
                 </span>
             </div>
         </>

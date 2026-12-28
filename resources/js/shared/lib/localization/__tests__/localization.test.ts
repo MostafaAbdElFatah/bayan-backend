@@ -86,6 +86,7 @@ describe('Centralized locale configuration & RTL/LTR directionality', () => {
         expect(FALLBACK_LOCALE).toBe('en');
         expect(LOCALIZATION_NAMESPACES).toEqual([
             'common',
+            'auth',
             'questions',
             'answers',
             'categories',
