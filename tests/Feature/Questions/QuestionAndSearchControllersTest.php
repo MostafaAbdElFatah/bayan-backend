@@ -22,6 +22,7 @@ use App\Shared\Middleware\ResolveActiveLanguage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -437,5 +438,98 @@ describe('SearchController::index', function (): void {
                 'direction' => 'ltr',
                 'is_default' => false,
             ]);
+    });
+});
+
+describe('PublicQuestionController Inertia discovery, taxonomy hierarchy, and deferred query isolation', function (): void {
+    it('renders hierarchical question categories, active tags, 4-vector matched_vectors, and normalized filters on GET /questions', function (): void {
+        config()->set('inertia.testing.ensure_pages_exist', false);
+
+        Language::factory()->arabic()->create();
+        $english = Language::factory()->english()->create();
+
+        $parentCategory = Category::factory()->forQuestions()->create(['slug' => 'creed']);
+        CategoryTranslation::factory()->approved()->create([
+            'category_id' => $parentCategory->id,
+            'language_id' => $english->id,
+            'name' => 'Creed',
+            'description' => 'Foundational creed topics.',
+        ]);
+
+        $childCategory = Category::factory()->forQuestions()->create([
+            'parent_id' => $parentCategory->id,
+            'slug' => 'necessity',
+        ]);
+        CategoryTranslation::factory()->approved()->create([
+            'category_id' => $childCategory->id,
+            'language_id' => $english->id,
+            'name' => 'Necessary Existence',
+            'description' => 'Proofs of necessity.',
+        ]);
+
+        $tag = Tag::factory()->create(['slug' => 'ontology']);
+        TagTranslation::factory()->approved()->create([
+            'tag_id' => $tag->id,
+            'language_id' => $english->id,
+            'name' => 'Ontology',
+        ]);
+
+        $question = Question::factory()->approved()->create();
+        QuestionTranslation::factory()->approved()->create([
+            'question_id' => $question->id,
+            'language_id' => $english->id,
+            'title' => 'Necessary being and contingency',
+        ]);
+        $question->categories()->attach($childCategory->id);
+        $question->tags()->attach($tag->id);
+
+        $response = $this->get('/questions?lang=en&q=contingency&category_slug=necessity&tag_slug=ontology&sort=oldest');
+
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('questions/index')
+                ->has('questions.data', 1)
+                ->where('questions.data.0.id', $question->id)
+                ->where('questions.data.0.matched_vectors', ['question'])
+                ->where('categories.0.slug', 'creed')
+                ->where('categories.0.children.0.slug', 'necessity')
+                ->where('tags.0.slug', 'ontology')
+                ->where('filters.q', 'contingency')
+                ->where('filters.category', 'necessity')
+                ->where('filters.tag', 'ontology')
+                ->where('filters.sort', 'oldest'),
+            );
+    });
+
+    it('defers related_questions and comments SQL queries until deferred reload and returns 404 for unapproved questions on GET /questions/{question}', function (): void {
+        config()->set('inertia.testing.ensure_pages_exist', false);
+
+        $arabic = Language::factory()->arabic()->create();
+
+        $approvedQuestion = Question::factory()->approved()->create();
+        QuestionTranslation::factory()->approved()->create([
+            'question_id' => $approvedQuestion->id,
+            'language_id' => $arabic->id,
+            'title' => 'سؤال منشور',
+        ]);
+
+        $pendingQuestion = Question::factory()->pending()->create();
+        QuestionTranslation::factory()->pending()->create([
+            'question_id' => $pendingQuestion->id,
+            'language_id' => $arabic->id,
+        ]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get("/questions/{$approvedQuestion->id}")->assertOk();
+        $initialSqlStatements = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+
+        foreach ($initialSqlStatements as $sql) {
+            expect($sql)->not->toContain('related_questions')
+                ->and($sql)->not->toContain('"comments"');
+        }
+
+        $this->get("/questions/{$pendingQuestion->id}")->assertNotFound();
     });
 });

@@ -1,8 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Features\Questions\Controllers\PublicQuestionController;
+use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::middleware(RateLimiterType::PUBLIC_READ->middleware())->group(function (): void {
+    Route::get('/', [PublicQuestionController::class, 'index'])->name('home');
+    Route::get('/questions', [PublicQuestionController::class, 'index'])->name('questions.index');
+    Route::get('/questions/{question}', [PublicQuestionController::class, 'show'])
+        ->whereNumber('question')
+        ->name('questions.show');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
