@@ -37,10 +37,10 @@ trait ResolvesApprovedTranslations
         foreach ($translations as $translation) {
             if (
                 ! $translation instanceof Model ||
-                $translation->status !== ContentStatus::Approved ||
+                $translation->getAttribute('status') !== ContentStatus::Approved ||
                 (
                     $activeLanguageId !== null &&
-                    (int) $translation->language_id !== $activeLanguageId
+                    (int) $translation->getAttribute('language_id') !== $activeLanguageId
                 )
             ) {
                 continue;
