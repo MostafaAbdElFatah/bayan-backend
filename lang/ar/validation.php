@@ -89,6 +89,8 @@ return [
         'string' => 'يجب أن يكون طول النص في حقل :attribute أقل من أو يساوي :value حرفاً.',
     ],
     'mac_address' => 'يجب أن يكون حقل :attribute عنوان MAC صالحاً.',
+    'matching_answer_category' => 'يجب أن يكون :attribute المحدد تصنيف إجابات صالحاً.',
+    'matching_question_category' => 'يجب أن يكون :attribute المحدد تصنيف أسئلة صالحاً.',
     'max' => [
         'array' => 'يجب ألا يحتوي حقل :attribute على أكثر من :max عنصر.',
         'file' => 'يجب ألا يتجاوز حجم الملف في حقل :attribute :max كيلوبايت.',
@@ -175,6 +177,7 @@ return [
         'language_id' => 'اللغة',
         'language_code' => 'رمز اللغة',
         'category_ids' => 'التصنيفات',
+        'category_ids.*' => 'التصنيف',
         'tag_ids' => 'الوسوم',
         'comment_type' => 'نوع الملاحظة',
     ],

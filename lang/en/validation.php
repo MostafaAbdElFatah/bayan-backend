@@ -89,6 +89,8 @@ return [
         'string' => 'The :attribute field must be less than or equal to :value characters.',
     ],
     'mac_address' => 'The :attribute field must be a valid MAC address.',
+    'matching_answer_category' => 'The selected :attribute must be a valid answer category.',
+    'matching_question_category' => 'The selected :attribute must be a valid question category.',
     'max' => [
         'array' => 'The :attribute field must not have more than :max items.',
         'file' => 'The :attribute field must not be greater than :max kilobytes.',
@@ -175,6 +177,7 @@ return [
         'language_id' => 'language',
         'language_code' => 'language code',
         'category_ids' => 'categories',
+        'category_ids.*' => 'category',
         'tag_ids' => 'tags',
         'comment_type' => 'comment type',
     ],
