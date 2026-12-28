@@ -121,8 +121,8 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [X] T052 [P] [US1] Create `LanguageResource`, `CategoryResource` (hierarchical), and `TagResource` in `app/Features/Languages/Resources/LanguageResource.php`, `app/Features/Categories/Resources/CategoryResource.php`, and `app/Features/Tags/Resources/TagResource.php`
 - [X] T053 [P] [US1] Create `MethodologyStepResource`, `AnswerResource` (`short_answer`, `detailed_answer`, ordered steps, citation anchors `FR-019`), and `CommentResource` in `app/Features/Answers/Resources/MethodologyStepResource.php`, `app/Features/Answers/Resources/AnswerResource.php`, and `app/Features/Comments/Resources/CommentResource.php`
 - [X] T054 [P] [US1] Create `QuestionSummaryResource` and `QuestionDetailResource` (with `meta.fallback_applied` and `available_languages`) in `app/Features/Questions/Resources/QuestionSummaryResource.php` and `app/Features/Questions/Resources/QuestionDetailResource.php`
-- [ ] T055 [US1] Implement `SearchKnowledgeBaseService` (4-vector PostgreSQL `GIN` FTS + SQLite test-parity query, eager loading, zero `N+1`, strict `approved` active-language filter `FR-003`) in `app/Features/Questions/Services/SearchKnowledgeBaseService.php`
-- [ ] T056 [US1] Create `DemoKnowledgeSeeder` with bilingual (`ar`/`en`) + single-language (`ar`-only fallback) approved Q&A fixtures in `database/seeders/DemoKnowledgeSeeder.php`
+- [X] T055 [US1] Implement `SearchKnowledgeBaseService` (4-vector PostgreSQL `GIN` FTS + SQLite test-parity query, eager loading, zero `N+1`, strict `approved` active-language filter `FR-003`) in `app/Features/Questions/Services/SearchKnowledgeBaseService.php`
+- [X] T056 [US1] Create `DemoKnowledgeSeeder` with bilingual (`ar`/`en`) + single-language (`ar`-only fallback) approved Q&A fixtures in `database/seeders/DemoKnowledgeSeeder.php`
 
 ### Sub-Phase 3C: US1 Thin API v1 & Inertia Web Controllers + Routes (4 Small Tasks)
 
