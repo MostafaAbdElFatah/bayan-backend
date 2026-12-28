@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Questions\DTOs\SearchFilterData;
+use App\Shared\Services\PaginationResolver;
 use Illuminate\Http\Request;
 
 describe('SearchFilterData', function (): void {
@@ -15,14 +16,15 @@ describe('SearchFilterData', function (): void {
             'per_page' => '200',
         ]);
 
-        $dto = SearchFilterData::fromRequest($request, languageId: 2);
+        $paginationResolver = new PaginationResolver;
+        $dto = SearchFilterData::fromRequest($request, languageId: 2, paginationResolver: $paginationResolver);
 
         expect($dto->q)->toBe('ontological')
             ->and($dto->languageId)->toBe(2)
             ->and($dto->categorySlug)->toBe('aqeedah')
             ->and($dto->tagSlug)->toBe('causality')
             ->and($dto->sort)->toBe(SearchFilterData::SORT_OLDEST)
-            ->and($dto->perPage)->toBe(SearchFilterData::MAX_PER_PAGE)
+            ->and($dto->perPage)->toBe(PaginationResolver::MAX_PER_PAGE)
             ->and($dto->hasQuery())->toBeTrue();
     });
 
@@ -35,14 +37,15 @@ describe('SearchFilterData', function (): void {
             'per_page' => '-5',
         ]);
 
-        $dto = SearchFilterData::fromRequest($request, languageId: 1);
+        $paginationResolver = new PaginationResolver;
+        $dto = SearchFilterData::fromRequest($request, languageId: 1, paginationResolver: $paginationResolver);
 
         expect($dto->q)->toBeNull()
             ->and($dto->languageId)->toBe(1)
             ->and($dto->categorySlug)->toBeNull()
             ->and($dto->tagSlug)->toBeNull()
             ->and($dto->sort)->toBe(SearchFilterData::SORT_LATEST)
-            ->and($dto->perPage)->toBe(SearchFilterData::DEFAULT_PER_PAGE)
+            ->and($dto->perPage)->toBe(PaginationResolver::DEFAULT_PER_PAGE)
             ->and($dto->hasQuery())->toBeFalse();
     });
 });

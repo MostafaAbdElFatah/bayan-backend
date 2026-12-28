@@ -8,6 +8,7 @@ use App\Features\Tags\Models\Tag;
 use App\Features\Tags\Resources\TagResource;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Services\ActiveLanguageResolver;
+use App\Shared\Services\PaginationResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -15,12 +16,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TagController
 {
-    private const int DEFAULT_PER_PAGE = 15;
-
-    private const int MAX_PER_PAGE = 50;
-
     public function __construct(
         private readonly ActiveLanguageResolver $activeLanguageResolver,
+        private readonly PaginationResolver $paginationResolver,
     ) {}
 
     /**
@@ -32,7 +30,7 @@ class TagController
         $languageFilterId = $activeLanguageId ?? 0;
         $rawQuery = $request->query('q');
         $searchTerm = is_string($rawQuery) ? trim($rawQuery) : '';
-        $perPage = $this->resolvePerPage($request->query('per_page'));
+        $perPage = $this->paginationResolver->resolvePerPage($request->query('per_page'));
 
         $likePattern = $searchTerm !== ''
             ? '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($searchTerm)).'%'
@@ -62,16 +60,5 @@ class TagController
             ->paginate($perPage);
 
         return TagResource::collectionForLanguage($tags, $activeLanguageId);
-    }
-
-    private function resolvePerPage(mixed $value): int
-    {
-        if (! is_numeric($value)) {
-            return self::DEFAULT_PER_PAGE;
-        }
-
-        $parsed = (int) $value;
-
-        return $parsed < 1 ? self::DEFAULT_PER_PAGE : min($parsed, self::MAX_PER_PAGE);
     }
 }
