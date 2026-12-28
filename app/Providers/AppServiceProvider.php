@@ -49,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureInertiaViewFinder();
         $this->configureMorphMap();
         $this->configureSuperAdminGate();
+        $this->configureApiDocsGate();
         $this->configureRateLimiting();
     }
 
@@ -81,6 +82,19 @@ class AppServiceProvider extends ServiceProvider
             && $user->hasRole(RoleName::SuperAdmin->value)
                 ? true
                 : null);
+    }
+
+    /**
+     * Restrict non-local Scramble API documentation access strictly to active super-admins.
+     */
+    protected function configureApiDocsGate(): void
+    {
+        Gate::define(
+            'viewApiDocs',
+            static fn (?User $user = null): bool => $user instanceof User
+                && $user->isActive()
+                && $user->hasRole(RoleName::SuperAdmin->value),
+        );
     }
 
     /**

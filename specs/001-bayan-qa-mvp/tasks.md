@@ -150,10 +150,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 4A: US2 Automated Pest Tests (4 Small Tasks)
 
-- [ ] T065 [P] [US2] Write registration default `user` Spatie role assignment, role-injection rejection, and deactivated-account login block (`FR-007`, `FR-018`, `FR-021`) feature tests in `tests/Feature/Auth/RegistrationRoleAndActiveGuardTest.php`
-- [ ] T066 [P] [US2] Write authenticated question submission (`pending` gate Q1 + reviewer notification `FR-017`), own unanswered deletion, and answered-question deletion lock (`409` Q4) feature tests in `tests/Feature/Questions/ContributorQuestionLifecycleTest.php`
-- [ ] T067 [P] [US2] Write comment creation, update, soft-deletion, language validation, and cross-user `403` ownership feature tests in `tests/Feature/Comments/CommentLifecycleTest.php`
-- [ ] T068 [P] [US2] Write account deletion anonymization + Spatie role/permission detachment + last-`super-admin` lockout guard feature tests (`FR-020`, `FR-021`) in `tests/Feature/Users/AccountAnonymizationTest.php`
+- [X] T065 [P] [US2] Write registration default `user` Spatie role assignment, role-injection rejection, and deactivated-account login block (`FR-007`, `FR-018`, `FR-021`) feature tests in `tests/Feature/Auth/RegistrationRoleAndActiveGuardTest.php`
+- [X] T066 [P] [US2] Write authenticated question submission (`pending` gate Q1 + reviewer notification `FR-017`), own unanswered deletion, and answered-question deletion lock (`409` Q4) feature tests in `tests/Feature/Questions/ContributorQuestionLifecycleTest.php`
+- [X] T067 [P] [US2] Write comment creation, update, soft-deletion, language validation, and cross-user `403` ownership feature tests in `tests/Feature/Comments/CommentLifecycleTest.php`
+- [X] T068 [P] [US2] Write account deletion anonymization + Spatie role/permission detachment + last-`super-admin` lockout guard feature tests (`FR-020`, `FR-021`) in `tests/Feature/Users/AccountAnonymizationTest.php`
 
 ### Sub-Phase 4B: US2 Auth Guards, Policies, Custom Rules & FormRequests (5 Small Tasks)
 
