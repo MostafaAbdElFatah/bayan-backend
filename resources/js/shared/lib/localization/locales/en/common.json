@@ -3,7 +3,9 @@
         "search": "Search",
         "clearFilters": "Clear filters",
         "previous": "Previous",
-        "next": "Next"
+        "next": "Next",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password"
     },
     "sort": {
         "label": "Sort",
@@ -21,6 +23,7 @@
         "logIn": "Log in"
     },
     "navigation": {
+        "home": "Home",
         "platform": "Platform",
         "menuTitle": "Navigation menu",
         "paginationAriaLabel": "Pagination",

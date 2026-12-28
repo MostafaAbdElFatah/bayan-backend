@@ -5,13 +5,27 @@
    Depends on: styles/tokens/*
    ========================================================================== */
 
+/* ---------- Auth top navigation header ---------- */
+.auth-nav-header {
+    width: 100%;
+    max-width: var(--container-max-width);
+    margin-inline: auto;
+}
+
+.auth-nav-header__inner {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12px);
+}
+
 /* ---------- Auth layout shells ---------- */
 .auth-shell-simple {
     display: flex;
     min-height: 100svh;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: var(--space-24px);
     padding: var(--space-24px);
     background-color: var(--surface-page);
@@ -22,7 +36,6 @@
     min-height: 100svh;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: var(--space-24px);
     padding: var(--space-24px);
     background-color: var(--muted);
@@ -31,10 +44,8 @@
 .auth-shell-split {
     position: relative;
     display: grid;
-    height: 100dvh;
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--space-32px);
+    min-height: 100dvh;
+    align-items: stretch;
 }
 
 .auth-shell-split__hero {

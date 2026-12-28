@@ -3,7 +3,9 @@
         "search": "بحث",
         "clearFilters": "مسح عوامل التصفية",
         "previous": "السابق",
-        "next": "التالي"
+        "next": "التالي",
+        "showPassword": "إظهار كلمة المرور",
+        "hidePassword": "إخفاء كلمة المرور"
     },
     "sort": {
         "label": "الترتيب",
@@ -21,6 +23,7 @@
         "logIn": "تسجيل الدخول"
     },
     "navigation": {
+        "home": "الرئيسية",
         "platform": "المنصة",
         "menuTitle": "قائمة التنقل",
         "paginationAriaLabel": "التنقل بين الصفحات",
