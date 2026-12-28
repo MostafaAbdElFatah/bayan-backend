@@ -1,13 +1,13 @@
 import { Form } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import TwoFactorRecoveryCodes from '@/features/auth/components/two-factor-recovery-codes';
-import TwoFactorSetupModal from '@/features/auth/components/two-factor-setup-modal';
-import { useTwoFactorAuth } from '@/features/auth/hooks/use-two-factor-auth';
-import type { ManageTwoFactorProps } from '@/features/auth/types/auth.types';
-import { Button } from '@/components/ui/button';
-import Heading from '@/components/heading';
+import { authRoutes } from '../api/auth-api';
+import TwoFactorRecoveryCodes from './two-factor-recovery-codes';
+import TwoFactorSetupModal from './two-factor-setup-modal';
+import { useTwoFactorAuth } from '../hooks/use-two-factor-auth';
+import type { ManageTwoFactorProps } from '../types/auth.types';
+import { Button } from '@/shared/components/ui/button';
+import Heading from '@/shared/components/heading';
 
 export type Props = ManageTwoFactorProps;
 

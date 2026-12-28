@@ -1,14 +1,14 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import StatusBanner from '@/components/status-banner';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { userProfileApi } from '@/features/users/api/profile-api';
-import DeleteUser from '@/features/users/components/delete-user';
-import type { ProfilePageProps } from '@/features/users/types/user.types';
+import Heading from '@/shared/components/heading';
+import InputError from '@/shared/components/input-error';
+import StatusBanner from '@/shared/components/status-banner';
+import TextLink from '@/shared/components/text-link';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { userProfileApi } from '../api/profile-api';
+import DeleteUser from '../components/delete-user';
+import type { ProfilePageProps } from '../types/user.types';
 
 export default function Profile({ mustVerifyEmail, status }: ProfilePageProps) {
     const { auth } = usePage().props;

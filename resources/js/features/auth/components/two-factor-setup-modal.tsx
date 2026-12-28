@@ -2,25 +2,25 @@ import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import AlertError from '@/components/alert-error';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import AlertError from '@/shared/components/alert-error';
+import InputError from '@/shared/components/input-error';
+import { Button } from '@/shared/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/shared/components/ui/dialog';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { Spinner } from '@/components/ui/spinner';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import { OTP_MAX_LENGTH } from '@/features/auth/hooks/use-two-factor-auth';
-import { useClipboard } from '@/hooks/use-clipboard';
+} from '@/shared/components/ui/input-otp';
+import { Spinner } from '@/shared/components/ui/spinner';
+import { authRoutes } from '../api/auth-api';
+import { OTP_MAX_LENGTH } from '../hooks/use-two-factor-auth';
+import { useClipboard } from '@/shared/hooks/use-clipboard';
 
 function GridScanIcon() {
     return (

@@ -1,16 +1,16 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import InputError from '@/shared/components/input-error';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import { OTP_MAX_LENGTH } from '@/features/auth/hooks/use-two-factor-auth';
+} from '@/shared/components/ui/input-otp';
+import { authRoutes } from '../api/auth-api';
+import { OTP_MAX_LENGTH } from '../hooks/use-two-factor-auth';
 
 export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);

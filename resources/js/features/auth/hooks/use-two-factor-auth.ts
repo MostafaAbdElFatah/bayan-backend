@@ -4,7 +4,7 @@ import {
     fetchTwoFactorQrCode,
     fetchTwoFactorRecoveryCodes,
     fetchTwoFactorSetupKey,
-} from '@/features/auth/api/auth-api';
+} from '../api/auth-api';
 
 export type UseTwoFactorAuthReturn = {
     qrCodeSvg: string | null;

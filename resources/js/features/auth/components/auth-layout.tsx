@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import AuthLayoutTemplate from '@/features/auth/components/auth-simple-layout';
+import AuthLayoutTemplate from './auth-simple-layout';
 
 export default function AuthLayout({
     title = '',

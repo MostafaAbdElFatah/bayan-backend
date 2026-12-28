@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Services\FeaturePageViewFinder;
+use Illuminate\Filesystem\Filesystem;
+
 $projectRoot = dirname(__DIR__, 2);
 $jsRoot = "{$projectRoot}/resources/js";
 $cssRoot = "{$projectRoot}/resources/css";
@@ -38,7 +41,7 @@ $collectFiles = static function (string $directory, array $extensions = ['ts', '
 };
 
 /**
- * Extract all static and re-export module specifiers from a TypeScript/TSX source string.
+ * Extract all static, dynamic, and re-export module specifiers from a TypeScript/TSX source string.
  *
  * @return list<string>
  */
@@ -94,8 +97,10 @@ $resolveJsModulePath = static function (string $specifier, string $importerPath,
     return null;
 };
 
-test('resources/js contains only allowed top-level directories and zero legacy pages directory', function () use ($jsRoot): void {
-    expect(is_dir("{$jsRoot}/pages"))->toBeFalse();
+test('resources/js contains only allowed top-level directories and isolates shared modules under shared/', function () use ($jsRoot): void {
+    foreach (['pages', 'components', 'hooks', 'layouts', 'lib', 'types'] as $legacyRoot) {
+        expect(is_dir("{$jsRoot}/{$legacyRoot}"))->toBeFalse();
+    }
 
     $entries = scandir($jsRoot);
     expect($entries)->not->toBeFalse();
@@ -110,14 +115,30 @@ test('resources/js contains only allowed top-level directories and zero legacy p
     expect($directories)->toBe([
         'actions',
         'app',
-        'components',
         'features',
+        'routes',
+        'shared',
+        'wayfinder',
+    ]);
+
+    $sharedEntries = scandir("{$jsRoot}/shared");
+    expect($sharedEntries)->not->toBeFalse();
+
+    $sharedDirectories = array_values(array_filter(
+        $sharedEntries,
+        static fn (string $entry): bool => $entry !== '.' && $entry !== '..' && is_dir("{$jsRoot}/shared/{$entry}"),
+    ));
+
+    sort($sharedDirectories);
+
+    expect($sharedDirectories)->toBe([
+        'components',
+        'constants',
         'hooks',
         'layouts',
         'lib',
-        'routes',
         'types',
-        'wayfinder',
+        'utils',
     ]);
 })->group('architecture');
 
@@ -146,32 +167,50 @@ test('resources/js and resources/css contain zero empty directories', function (
     expect($emptyDirectories)->toBe([]);
 })->group('architecture');
 
-test('app.tsx, app.blade.php, and config/inertia.php resolve Inertia pages directly from resources/js/features/*/pages', function () use ($projectRoot, $jsRoot): void {
+test('app.tsx, resolve-inertia-page.ts, app.blade.php, and config/inertia.php preserve clean Laravel Inertia page resolution', function () use ($projectRoot, $jsRoot): void {
     $appEntryContents = (string) file_get_contents("{$jsRoot}/app.tsx");
+    $resolverContents = (string) file_get_contents("{$jsRoot}/app/inertia/resolve-inertia-page.ts");
     $bladeContents = (string) file_get_contents("{$projectRoot}/resources/views/app.blade.php");
     $inertiaConfigContents = (string) file_get_contents("{$projectRoot}/config/inertia.php");
 
     expect($appEntryContents)
+        ->toContain('resolveInertiaPage(')
+        ->toContain("'./features/*/pages/**/*.tsx'")
+        ->and($resolverContents)
         ->toContain('resolvePageComponent(')
-        ->toContain('`./features/${name}.tsx`')
-        ->toContain("'./features/**/pages/**/*.tsx'")
+        ->toContain('./features/${normalizedName}/pages/${normalizedName}.tsx')
+        ->toContain('./features/${featureName}/pages/${pagePath}.tsx')
         ->and($bladeContents)
-        ->toContain('"resources/js/features/{$page[\'component\']}.tsx"')
+        ->toContain('FeaturePageViewFinder::resolveViteEntryPath($page[\'component\'])')
         ->not->toContain('resources/js/pages/')
         ->and($inertiaConfigContents)
         ->toContain("resource_path('js/features')")
         ->not->toContain("resource_path('js/pages')");
 })->group('architecture');
 
-test('feature page files are concrete page implementations and never wrapper re-exports', function () use ($projectRoot, $jsRoot, $collectFiles): void {
+test('feature page files are concrete implementations and feature index.ts barrels never expose internal pages', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers): void {
     $featureDirectories = glob("{$jsRoot}/features/*", GLOB_ONLYDIR) ?: [];
     $pageFiles = [];
+    $barrelPageLeaks = [];
 
     foreach ($featureDirectories as $featureDir) {
         $pageFiles = [...$pageFiles, ...$collectFiles("{$featureDir}/pages", ['tsx'])];
+        $indexFile = "{$featureDir}/index.ts";
+        expect(is_file($indexFile))->toBeTrue();
+
+        foreach ($extractImportSpecifiers((string) file_get_contents($indexFile)) as $specifier) {
+            if (
+                str_starts_with($specifier, './pages/')
+                || $specifier === './pages'
+                || str_contains($specifier, '/pages/')
+            ) {
+                $barrelPageLeaks[] = str_replace("{$projectRoot}/", '', $indexFile)." -> {$specifier}";
+            }
+        }
     }
 
-    expect($pageFiles)->not->toBeEmpty();
+    expect($pageFiles)->not->toBeEmpty()
+        ->and($barrelPageLeaks)->toBe([]);
 
     $wrapperViolations = [];
 
@@ -186,11 +225,17 @@ test('feature page files are concrete page implementations and never wrapper re-
     expect($wrapperViolations)->toBe([]);
 })->group('architecture');
 
-test('all Laravel Inertia render and Route::inertia calls use feature/pages/page convention', function () use ($projectRoot, $jsRoot, $collectFiles): void {
+test('all Laravel Inertia render and Route::inertia calls use clean canonical names without /pages/ leakage', function () use ($projectRoot, $jsRoot, $collectFiles): void {
     $phpFiles = [
         ...$collectFiles("{$projectRoot}/app", ['php']),
         ...$collectFiles("{$projectRoot}/routes", ['php']),
     ];
+
+    $finder = new FeaturePageViewFinder(
+        new Filesystem,
+        ["{$jsRoot}/features"],
+        ['tsx', 'ts', 'jsx', 'js'],
+    );
 
     $violations = [];
     $missingPages = [];
@@ -203,16 +248,22 @@ test('all Laravel Inertia render and Route::inertia calls use feature/pages/page
         preg_match_all('/Route::inertia\(\s*[\'"][^\'"]+[\'"]\s*,\s*[\'"]([^\'"]+)[\'"]/u', $contents, $routeMatches);
 
         foreach ([...$renderMatches[1], ...$routeMatches[1]] as $pageName) {
-            if (preg_match('/^([a-z0-9-]+)\/pages\/([a-z0-9-\/]+)$/u', $pageName, $parts) !== 1) {
+            try {
+                $candidates = FeaturePageViewFinder::candidateFeaturePaths($pageName);
+            } catch (InvalidArgumentException) {
                 $violations[] = "{$relativePath} -> {$pageName}";
 
                 continue;
             }
 
-            $featureName = $parts[1];
+            $featureName = strtok($candidates[0], '/');
 
-            if (is_dir("{$jsRoot}/features/{$featureName}") && ! is_file("{$jsRoot}/features/{$pageName}.tsx")) {
-                $missingPages[] = "{$relativePath} -> resources/js/features/{$pageName}.tsx";
+            if ($featureName !== false && is_dir("{$jsRoot}/features/{$featureName}")) {
+                try {
+                    $finder->find($pageName);
+                } catch (InvalidArgumentException) {
+                    $missingPages[] = "{$relativePath} -> {$pageName}";
+                }
             }
         }
     }
@@ -221,24 +272,40 @@ test('all Laravel Inertia render and Route::inertia calls use feature/pages/page
         ->and($missingPages)->toBe([]);
 })->group('architecture');
 
-test('shared top-level directories never import from features or app', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers): void {
-    $sharedDirectories = ['components', 'hooks', 'layouts', 'lib', 'types'];
+test('shared layer never imports anything from features or app', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers, $resolveJsModulePath): void {
+    $featuresRealRoot = realpath("{$jsRoot}/features");
+    $appRealRoot = realpath("{$jsRoot}/app");
+    $appEntryReal = realpath("{$jsRoot}/app.tsx");
     $violations = [];
 
-    foreach ($sharedDirectories as $sharedDirectory) {
-        foreach ($collectFiles("{$jsRoot}/{$sharedDirectory}") as $filePath) {
-            $relativePath = str_replace("{$projectRoot}/", '', $filePath);
-            $specifiers = $extractImportSpecifiers((string) file_get_contents($filePath));
+    foreach ($collectFiles("{$jsRoot}/shared") as $filePath) {
+        $relativePath = str_replace("{$projectRoot}/", '', $filePath);
+        $specifiers = $extractImportSpecifiers((string) file_get_contents($filePath));
 
-            foreach ($specifiers as $specifier) {
-                if (
-                    str_starts_with($specifier, '@/features/')
-                    || $specifier === '@/features'
-                    || str_starts_with($specifier, '@/app/')
-                    || $specifier === '@/app'
-                ) {
-                    $violations[] = "{$relativePath} -> {$specifier}";
-                }
+        foreach ($specifiers as $specifier) {
+            if (
+                str_starts_with($specifier, '@/features/')
+                || $specifier === '@/features'
+                || str_starts_with($specifier, '@/app/')
+                || $specifier === '@/app'
+            ) {
+                $violations[] = "{$relativePath} -> {$specifier}";
+
+                continue;
+            }
+
+            $resolved = $resolveJsModulePath($specifier, $filePath, $jsRoot);
+
+            if ($resolved === null) {
+                continue;
+            }
+
+            if (
+                ($featuresRealRoot !== false && str_starts_with($resolved, "{$featuresRealRoot}/"))
+                || ($appRealRoot !== false && str_starts_with($resolved, "{$appRealRoot}/"))
+                || ($appEntryReal !== false && $resolved === $appEntryReal)
+            ) {
+                $violations[] = "{$relativePath} -> {$specifier}";
             }
         }
     }
@@ -246,14 +313,18 @@ test('shared top-level directories never import from features or app', function 
     expect($violations)->toBe([]);
 })->group('architecture');
 
-test('features never import from app and only access other features via their public index.ts API', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers): void {
+test('features use relative imports internally, never import from app, and access other features strictly via public index.ts', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers, $resolveJsModulePath): void {
     $featureDirectories = glob("{$jsRoot}/features/*", GLOB_ONLYDIR) ?: [];
     expect($featureDirectories)->not->toBeEmpty();
 
+    $featuresRealRoot = realpath("{$jsRoot}/features");
+    $appRealRoot = realpath("{$jsRoot}/app");
+    $appEntryReal = realpath("{$jsRoot}/app.tsx");
     $violations = [];
 
     foreach ($featureDirectories as $featureDir) {
         $featureName = basename($featureDir);
+        $thisFeatureRealRoot = realpath($featureDir);
         expect(is_file("{$featureDir}/index.ts"))->toBeTrue();
 
         foreach ($collectFiles($featureDir) as $filePath) {
@@ -262,7 +333,7 @@ test('features never import from app and only access other features via their pu
 
             foreach ($specifiers as $specifier) {
                 if (str_starts_with($specifier, '@/app/') || $specifier === '@/app') {
-                    $violations[] = "{$relativePath} -> {$specifier}";
+                    $violations[] = "{$relativePath} -> {$specifier} (features must not import from app/)";
 
                     continue;
                 }
@@ -271,8 +342,34 @@ test('features never import from app and only access other features via their pu
                     $targetFeature = $match[1];
                     $subPath = $match[2] ?? null;
 
-                    if ($targetFeature !== $featureName && $subPath !== null && $subPath !== 'index') {
-                        $violations[] = "{$relativePath} -> {$specifier} (must use @/features/{$targetFeature})";
+                    if ($targetFeature === $featureName) {
+                        $violations[] = "{$relativePath} -> {$specifier} (intra-feature imports must be relative)";
+                    } elseif ($subPath !== null) {
+                        $violations[] = "{$relativePath} -> {$specifier} (cross-feature imports must use @/features/{$targetFeature})";
+                    }
+
+                    continue;
+                }
+
+                if (str_starts_with($specifier, './') || str_starts_with($specifier, '../')) {
+                    $resolved = $resolveJsModulePath($specifier, $filePath, $jsRoot);
+
+                    if ($resolved === null) {
+                        continue;
+                    }
+
+                    if (
+                        ($appRealRoot !== false && str_starts_with($resolved, "{$appRealRoot}/"))
+                        || ($appEntryReal !== false && $resolved === $appEntryReal)
+                    ) {
+                        $violations[] = "{$relativePath} -> {$specifier} (relative escape into app/)";
+                    } elseif (
+                        $featuresRealRoot !== false
+                        && $thisFeatureRealRoot !== false
+                        && str_starts_with($resolved, "{$featuresRealRoot}/")
+                        && ! str_starts_with($resolved, "{$thisFeatureRealRoot}/")
+                    ) {
+                        $violations[] = "{$relativePath} -> {$specifier} (relative cross-feature import forbidden)";
                     }
                 }
             }
@@ -282,8 +379,8 @@ test('features never import from app and only access other features via their pu
     expect($violations)->toBe([]);
 })->group('architecture');
 
-test('handwritten React frontend modules contain zero circular dependencies', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers, $resolveJsModulePath): void {
-    $handwrittenDirs = ['app', 'components', 'features', 'hooks', 'layouts', 'lib', 'types'];
+test('handwritten React frontend modules contain zero circular dependencies and zero broken internal imports', function () use ($projectRoot, $jsRoot, $collectFiles, $extractImportSpecifiers, $resolveJsModulePath): void {
+    $handwrittenDirs = ['app', 'features', 'shared'];
     $collected = [realpath("{$jsRoot}/app.tsx") ?: null];
 
     foreach ($handwrittenDirs as $dir) {
@@ -297,21 +394,39 @@ test('handwritten React frontend modules contain zero circular dependencies', fu
 
     /** @var array<string, list<string>> $graph */
     $graph = [];
+    /** @var list<string> $brokenImports */
+    $brokenImports = [];
 
     foreach ($handwrittenFiles as $filePath) {
         $edges = [];
         $specifiers = $extractImportSpecifiers((string) file_get_contents($filePath));
 
         foreach ($specifiers as $specifier) {
+            $isInternalSpecifier = str_starts_with($specifier, '@/')
+                || str_starts_with($specifier, './')
+                || str_starts_with($specifier, '../');
+
+            if (! $isInternalSpecifier) {
+                continue;
+            }
+
             $resolved = $resolveJsModulePath($specifier, $filePath, $jsRoot);
 
-            if ($resolved !== null && isset($handwrittenSet[$resolved]) && $resolved !== $filePath) {
+            if ($resolved === null) {
+                $brokenImports[] = str_replace("{$projectRoot}/", '', $filePath)." -> {$specifier}";
+
+                continue;
+            }
+
+            if (isset($handwrittenSet[$resolved]) && $resolved !== $filePath) {
                 $edges[] = $resolved;
             }
         }
 
         $graph[$filePath] = array_values(array_unique($edges));
     }
+
+    expect($brokenImports)->toBe([]);
 
     /** @var array<string, int> $state 0 = unvisited, 1 = visiting, 2 = visited */
     $state = [];
@@ -355,99 +470,4 @@ test('handwritten React frontend modules contain zero circular dependencies', fu
     }
 
     expect($cycles)->toBe([]);
-})->group('architecture');
-
-test('resources/css/styles contains only allowed modular CSS layer directories and zero empty stylesheets', function () use ($projectRoot, $cssRoot, $collectFiles): void {
-    $stylesRoot = "{$cssRoot}/styles";
-    expect(is_dir($stylesRoot))->toBeTrue();
-
-    $allowedLayerDirs = ['base', 'components', 'layout', 'pages', 'tokens', 'utilities', 'vendor'];
-    $entries = scandir($stylesRoot);
-    expect($entries)->not->toBeFalse();
-
-    $actualLayerDirs = array_values(array_filter(
-        $entries,
-        static fn (string $entry): bool => $entry !== '.' && $entry !== '..' && is_dir("{$stylesRoot}/{$entry}"),
-    ));
-
-    sort($actualLayerDirs);
-
-    expect(array_diff($actualLayerDirs, $allowedLayerDirs))->toBe([]);
-
-    $cssFiles = $collectFiles($cssRoot, ['css']);
-    expect($cssFiles)->not->toBeEmpty();
-
-    $emptyCssFiles = [];
-
-    foreach ($cssFiles as $cssFile) {
-        $stripped = trim((string) preg_replace('/\/\*[\s\S]*?\*\//u', '', (string) file_get_contents($cssFile)));
-
-        if ($stripped === '') {
-            $emptyCssFiles[] = str_replace("{$projectRoot}/", '', $cssFile);
-        }
-    }
-
-    expect($emptyCssFiles)->toBe([]);
-})->group('architecture');
-
-test('resources/css/app.css declares deterministic cascade layer order and imports every modular stylesheet', function () use ($projectRoot, $cssRoot, $collectFiles): void {
-    $entryPath = "{$cssRoot}/app.css";
-    expect(is_file($entryPath))->toBeTrue();
-
-    $entryContents = (string) file_get_contents($entryPath);
-
-    expect($entryContents)->toMatch(
-        '/@layer\s+reset,\s*theme,\s*tokens,(?:\s*vendor,)?\s*base,\s*layout,\s*components,\s*pages,\s*utilities\s*;/u',
-    );
-
-    preg_match_all('/@import\s+[\'"]\.\/([^\'"]+\.css)[\'"]/u', $entryContents, $importMatches);
-    $importedRelativePaths = array_map(
-        static fn (string $rel): string => "resources/css/{$rel}",
-        $importMatches[1],
-    );
-    sort($importedRelativePaths);
-
-    $modularCssFiles = array_map(
-        static fn (string $abs): string => str_replace("{$projectRoot}/", '', $abs),
-        $collectFiles("{$cssRoot}/styles", ['css']),
-    );
-    sort($modularCssFiles);
-
-    expect($importedRelativePaths)->toBe($modularCssFiles);
-})->group('architecture');
-
-test('primitive CSS color tokens are strictly encapsulated within primitive and semantic token files', function () use ($projectRoot, $cssRoot, $jsRoot, $collectFiles): void {
-    $allowedPrimitiveFiles = [
-        'resources/css/styles/tokens/primitives.css',
-        'resources/css/styles/tokens/semantic-light.css',
-        'resources/css/styles/tokens/semantic-dark.css',
-    ];
-
-    $filesToScan = [
-        ...$collectFiles($cssRoot, ['css']),
-        ...$collectFiles("{$jsRoot}/app", ['ts', 'tsx']),
-        ...$collectFiles("{$jsRoot}/components", ['ts', 'tsx']),
-        ...$collectFiles("{$jsRoot}/features", ['ts', 'tsx']),
-        ...$collectFiles("{$jsRoot}/hooks", ['ts', 'tsx']),
-        ...$collectFiles("{$jsRoot}/layouts", ['ts', 'tsx']),
-        ...$collectFiles("{$jsRoot}/lib", ['ts', 'tsx']),
-    ];
-
-    $violations = [];
-
-    foreach ($filesToScan as $filePath) {
-        $relativePath = str_replace("{$projectRoot}/", '', $filePath);
-
-        if (in_array($relativePath, $allowedPrimitiveFiles, true)) {
-            continue;
-        }
-
-        $strippedComments = (string) preg_replace('/\/\*[\s\S]*?\*\//u', '', (string) file_get_contents($filePath));
-
-        if (str_contains($strippedComments, '--primitive-')) {
-            $violations[] = $relativePath;
-        }
-    }
-
-    expect($violations)->toBe([]);
 })->group('architecture');

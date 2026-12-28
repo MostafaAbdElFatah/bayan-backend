@@ -1,9 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
-import StatusBanner from '@/components/status-banner';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-import { authRoutes } from '@/features/auth/api/auth-api';
+import StatusBanner from '@/shared/components/status-banner';
+import TextLink from '@/shared/components/text-link';
+import { Button } from '@/shared/components/ui/button';
+import { Spinner } from '@/shared/components/ui/spinner';
+import { authRoutes } from '../api/auth-api';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (

@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
-import Heading from '@/components/heading';
-import { deletePasskeyById } from '@/features/auth/api/auth-api';
-import PasskeyItem from '@/features/auth/components/passkey-item';
-import PasskeyRegistration from '@/features/auth/components/passkey-register';
-import type { ManagePasskeysProps } from '@/features/auth/types/auth.types';
+import Heading from '@/shared/components/heading';
+import { deletePasskeyById } from '../api/auth-api';
+import PasskeyItem from './passkey-item';
+import PasskeyRegistration from './passkey-register';
+import type { ManagePasskeysProps } from '../types/auth.types';
 
 export type Props = ManagePasskeysProps;
 

@@ -1,6 +1,6 @@
 import { KeyRound, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/shared/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -9,8 +9,8 @@ import {
     DialogFooter,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog';
-import type { Passkey } from '@/features/auth/types/auth.types';
+} from '@/shared/components/ui/dialog';
+import type { Passkey } from '../types/auth.types';
 
 type Props = {
     passkey: Passkey;

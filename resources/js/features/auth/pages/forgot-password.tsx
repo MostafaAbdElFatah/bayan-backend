@@ -1,12 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import StatusBanner from '@/components/status-banner';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { authRoutes } from '@/features/auth/api/auth-api';
+import InputError from '@/shared/components/input-error';
+import StatusBanner from '@/shared/components/status-banner';
+import TextLink from '@/shared/components/text-link';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Spinner } from '@/shared/components/ui/spinner';
+import { authRoutes } from '../api/auth-api';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     return (

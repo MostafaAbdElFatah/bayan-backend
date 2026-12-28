@@ -1,4 +1,4 @@
-import { initializeTheme } from '@/hooks/use-appearance';
+import { initializeTheme } from '@/shared/hooks/use-appearance';
 
 export function bootstrapApplication(): void {
     initializeTheme();

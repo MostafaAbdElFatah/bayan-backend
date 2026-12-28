@@ -6,6 +6,7 @@
 - [x] **المرحلة ١ — العرض التقديمي العربي (`FigCraft RTL Deck`):** بناء ١٢ شريحة (`1920×1080`) بتخطيط `RTL` هيكلي كامل وتصدير `BAYAN-PRD-Presentation.ar.figcraft` و`BAYAN-PRD-Presentation.ar.pdf`.
 - [x] **المرحلة ٢ — الوثيقة الهندسية العربية (`WordCraft RTL PRD`):** بناء الفصول العشرة وجداول الـ `Schema` والـ `FRs` باتجاه `RTL` وتصدير `BAYAN-PRD-Document.ar.docx` و`BAYAN-PRD-Document.ar.pdf`.
 - [x] **المرحلة ٣ — نظام التوطين المركزي (`Centralized Application Localization`):** بناء `lang/{en,ar}/{auth,users,questions,answers,comments,common,validation}.php`، وتطوير `EnsureUserIsActive` والمنظومة الخلفية والاختبارات والتوثيق.
+- [x] **المرحلة ٤ — معمارية الواجهة الأمامية المبنية على الميزات (`Frontend Feature-Based Architecture`):** عزل `resources/js/shared/`، وفرض حدود `features/{auth,dashboard,users}` والاستيراد النسبي، واستعادة اتفاقية `Inertia Page Resolution` النظيفة، وحراسة القواعد التسع آلياً وتوثيقها في `docs/architecture/frontend-architecture.md`.
 
 ---
 
@@ -20,3 +21,6 @@
 | `ADR-05` | التكامل مع `ResolveActiveLanguage` و`ActiveLanguageResolver` دون `Middleware` مكررة | خط الأنابيب الحالي يضبط `app()->setLocale(...)` قبل `EnsureUserIsActive` على مسارات `web` و`api` | معتمد ومنفَّذ |
 | `ADR-06` | تنظيم ملفات `lang/{locale}/*.php` السبعة حسب النطاق مع استقلال `ERROR_CODE` عن النصوص | قابلية التوسع إلى `+20` لغة مع ثبات عقود `API` المقروءة آلياً | معتمد ومنفَّذ |
 | `ADR-07` | استخدام `Auth::logout()` وتضييق `Model` و`is_string()` في `EnsureUserIsActive` | توافق صارم مع `Intelephense` و`Larastan Level 7` وحماية عزل `App\Shared` | معتمد ومنفَّذ |
+| `ADR-08` | عزل الوحدات المشتركة تحت `resources/js/shared/{components,constants,hooks,layouts,lib,types,utils}` مع الإبقاء على `@/* -> ./resources/js/*` | منع أي تضارب مع مجلدات `Wayfinder` (`@/actions`، `@/routes`) وضمان خلو `shared/` من أي اعتماد على `features/` | معتمد ومنفَّذ |
+| `ADR-09` | فرض الاستيراد النسبي داخل نفس الـ `Feature` والوصول العابر للميزات حصرياً عبر `features/<name>/index.ts` | تغليف تفاصيل التنفيذ الداخلية ومنع الدورات الاعتمادية (`Circular Dependencies`) | معتمد ومنفَّذ |
+| `ADR-10` | حلّ صفحات `Inertia` ثنائي الجانب (`resolve-inertia-page.ts` + `FeaturePageViewFinder.php`) مع بقاء `createInertiaApp` في جذر `app.tsx` | الحفاظ على اتفاقية `Inertia::render('auth/login')` و`('dashboard')` النظيفة مع دعم `@vite` `Preloading` و`assertInertia` و`@inertiajs/vite` `SSR` | معتمد ومنفَّذ |

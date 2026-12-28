@@ -1,16 +1,16 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import StatusBanner from '@/components/status-banner';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import PasskeyVerify from '@/features/auth/components/passkey-verify';
-import type { LoginPageProps } from '@/features/auth/types/auth.types';
+import InputError from '@/shared/components/input-error';
+import PasswordInput from '@/shared/components/password-input';
+import StatusBanner from '@/shared/components/status-banner';
+import TextLink from '@/shared/components/text-link';
+import { Button } from '@/shared/components/ui/button';
+import { Checkbox } from '@/shared/components/ui/checkbox';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Spinner } from '@/shared/components/ui/spinner';
+import { authRoutes } from '../api/auth-api';
+import PasskeyVerify from '../components/passkey-verify';
+import type { LoginPageProps } from '../types/auth.types';
 
 export default function Login({ status, canResetPassword }: LoginPageProps) {
     return (

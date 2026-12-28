@@ -1,14 +1,14 @@
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import ManagePasskeys from '@/features/auth/components/manage-passkeys';
-import ManageTwoFactor from '@/features/auth/components/manage-two-factor';
-import type { SecurityPageProps } from '@/features/auth/types/auth.types';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import Heading from '@/components/heading';
-import { Label } from '@/components/ui/label';
-import PasswordInput from '@/components/password-input';
+import { authRoutes } from '../api/auth-api';
+import ManagePasskeys from '../components/manage-passkeys';
+import ManageTwoFactor from '../components/manage-two-factor';
+import type { SecurityPageProps } from '../types/auth.types';
+import InputError from '@/shared/components/input-error';
+import { Button } from '@/shared/components/ui/button';
+import Heading from '@/shared/components/heading';
+import { Label } from '@/shared/components/ui/label';
+import PasswordInput from '@/shared/components/password-input';
 
 export default function Security(props: SecurityPageProps) {
     const passwordInput = useRef<HTMLInputElement>(null);

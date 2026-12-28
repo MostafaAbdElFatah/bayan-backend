@@ -54,7 +54,7 @@ class SecurityController extends Controller
             $props['requiresConfirmation'] = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
         }
 
-        return Inertia::render('auth/pages/security', $props);
+        return Inertia::render('auth/security', $props);
     }
 
     /**

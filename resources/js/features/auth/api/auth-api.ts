@@ -9,7 +9,7 @@ import { destroy as destroyPasskeyAction } from '@/actions/Laravel/Passkeys/Http
 import type {
     TwoFactorSecretKey,
     TwoFactorSetupData,
-} from '@/features/auth/types/auth.types';
+} from '../types/auth.types';
 import { home, login, logout, register } from '@/routes';
 import { store as loginStore } from '@/routes/login';
 import {

@@ -1,14 +1,14 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogoIcon from '@/shared/components/app-logo-icon';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { authRoutes } from '@/features/auth/api/auth-api';
+} from '@/shared/components/ui/card';
+import { authRoutes } from '../api/auth-api';
 
 export default function AuthCardLayout({
     children,

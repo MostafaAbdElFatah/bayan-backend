@@ -14,9 +14,13 @@ use App\Features\Tags\Models\TagTranslation;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\RateLimiterType;
 use App\Shared\Enums\RoleName;
+use App\Shared\Services\FeaturePageViewFinder;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -42,9 +46,29 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureInertiaViewFinder();
         $this->configureMorphMap();
         $this->configureSuperAdminGate();
         $this->configureRateLimiting();
+    }
+
+    /**
+     * Bind the feature-aware Inertia page view finder for `<feature>/<page>` and `<feature>` conventions.
+     */
+    protected function configureInertiaViewFinder(): void
+    {
+        $this->app->bind('inertia.view-finder', static function (Application $app): FeaturePageViewFinder {
+            /** @var ConfigRepository $config */
+            $config = $app->make('config');
+            /** @var Filesystem $files */
+            $files = $app->make('files');
+            /** @var array<int, string> $paths */
+            $paths = $config->get('inertia.pages.paths', [resource_path('js/features')]);
+            /** @var array<int, string> $extensions */
+            $extensions = $config->get('inertia.pages.extensions', ['tsx', 'ts', 'jsx', 'js']);
+
+            return new FeaturePageViewFinder($files, $paths, $extensions);
+        });
     }
 
     /**

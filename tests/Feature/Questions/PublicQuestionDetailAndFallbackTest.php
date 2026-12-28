@@ -398,7 +398,7 @@ describe('Inertia question detail page and deferred secondary panels', function 
 
         $response->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/pages/show')
+                ->component('questions/show')
                 ->where('question.id', $question->id)
                 ->where('fallbackNotice.applied', true)
                 ->where('fallbackNotice.requestedCode', 'en')

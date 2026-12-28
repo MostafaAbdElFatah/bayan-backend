@@ -407,7 +407,7 @@ describe('Language switching across API and Inertia discovery surfaces', functio
 
         $homeResponse->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/pages/index')
+                ->component('questions/index')
                 ->where('locale.active.code', 'ar')
                 ->where('locale.active.direction', 'rtl')
                 ->has('questions.data', 1)
@@ -421,7 +421,7 @@ describe('Language switching across API and Inertia discovery surfaces', functio
 
         $englishQuestionsResponse->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/pages/index')
+                ->component('questions/index')
                 ->where('locale.active.code', 'en')
                 ->where('locale.active.direction', 'ltr')
                 ->has('questions.data', 1)

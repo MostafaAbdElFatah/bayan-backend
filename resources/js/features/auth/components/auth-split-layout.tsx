@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import type { AuthLayoutProps } from '@/features/auth/types/auth.types';
+import AppLogoIcon from '@/shared/components/app-logo-icon';
+import { authRoutes } from '../api/auth-api';
+import type { AuthLayoutProps } from '../types/auth.types';
 
 export default function AuthSplitLayout({
     children,

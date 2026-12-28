@@ -1,15 +1,15 @@
 import { AuthLayout } from '@/features/auth';
-import AppLayout from '@/layouts/app-layout';
-import SettingsLayout from '@/layouts/settings/layout';
+import AppLayout from '@/shared/layouts/app-layout';
+import SettingsLayout from '@/shared/layouts/settings/layout';
 
 const SETTINGS_PAGES = new Set([
-    'auth/pages/security',
-    'users/pages/profile',
-    'users/pages/appearance',
+    'auth/security',
+    'users/profile',
+    'users/appearance',
 ]);
 
 export function resolvePageLayout(name: string) {
-    if (name === 'dashboard/pages/welcome') {
+    if (name === 'dashboard/welcome') {
         return null;
     }
 
@@ -17,7 +17,7 @@ export function resolvePageLayout(name: string) {
         return [AppLayout, SettingsLayout];
     }
 
-    if (name.startsWith('auth/pages/')) {
+    if (name.startsWith('auth/')) {
         return AuthLayout;
     }
 

@@ -1,17 +1,17 @@
 import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import AlertError from '@/components/alert-error';
-import { Button } from '@/components/ui/button';
+import AlertError from '@/shared/components/alert-error';
+import { Button } from '@/shared/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { authRoutes } from '@/features/auth/api/auth-api';
-import { cn } from '@/lib/utils';
+} from '@/shared/components/ui/card';
+import { authRoutes } from '../api/auth-api';
+import { cn } from '@/shared/lib/utils';
 
 type Props = {
     recoveryCodesList: string[];

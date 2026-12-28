@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
-import { userProfileApi } from '@/features/users/api/profile-api';
-import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
+import { userProfileApi } from '../api/profile-api';
+import AppearanceTabs from '@/shared/components/appearance-tabs';
+import Heading from '@/shared/components/heading';
 
 export default function Appearance() {
     return (

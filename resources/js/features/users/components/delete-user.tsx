@@ -1,9 +1,9 @@
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
+import Heading from '@/shared/components/heading';
+import InputError from '@/shared/components/input-error';
+import PasswordInput from '@/shared/components/password-input';
+import { Button } from '@/shared/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -12,9 +12,9 @@ import {
     DialogFooter,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { userProfileApi } from '@/features/users/api/profile-api';
+} from '@/shared/components/ui/dialog';
+import { Label } from '@/shared/components/ui/label';
+import { userProfileApi } from '../api/profile-api';
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
