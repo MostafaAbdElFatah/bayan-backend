@@ -3,7 +3,7 @@ import {
     Alert,
     AlertDescription,
     AlertTitle,
-} from '@/shared/components/ui/alert';
+} from '@/shared/components/ui/alert/alert';
 
 export default function AlertError({
     errors,

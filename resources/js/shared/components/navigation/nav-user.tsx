@@ -1,18 +1,18 @@
 import { usePage } from '@inertiajs/react';
 import { ChevronsUpDown } from 'lucide-react';
-import { UserInfo } from '@/shared/components/user-info';
-import { UserMenuContent } from '@/shared/components/user-menu-content';
+import { UserInfo } from '@/shared/components/navigation/user-info';
+import { UserMenuContent } from '@/shared/components/navigation/user-menu-content';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from '@/shared/components/ui/dropdown-menu/dropdown-menu';
 import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
-} from '@/shared/components/ui/sidebar';
+} from '@/shared/components/ui/sidebar/sidebar';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 
 export function NavUser() {

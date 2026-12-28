@@ -1,9 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { dashboard } from '@/routes';
-import AppLogo from '@/shared/components/app-logo';
-import { NavFooter } from '@/shared/components/nav-footer';
-import { NavMain } from '@/shared/components/nav-main';
-import { NavUser } from '@/shared/components/nav-user';
+import AppLogo from '@/shared/components/branding/app-logo';
+import { NavFooter } from '@/shared/components/navigation/nav-footer';
+import { NavMain } from '@/shared/components/navigation/nav-main';
+import { NavUser } from '@/shared/components/navigation/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -12,7 +12,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/shared/components/ui/sidebar';
+} from '@/shared/components/ui/sidebar/sidebar';
 import {
     MAIN_NAV_ITEMS,
     SIDEBAR_FOOTER_NAV_ITEMS,

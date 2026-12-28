@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
-import Heading from '@/shared/components/heading';
+import Heading from '@/shared/components/layout/heading';
 import { deletePasskeyById } from '../api/auth-api';
 import PasskeyItem from './passkey-item';
 import PasskeyRegistration from './passkey-register';

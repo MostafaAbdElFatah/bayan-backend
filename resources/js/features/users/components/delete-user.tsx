@@ -1,9 +1,9 @@
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
-import Heading from '@/shared/components/heading';
-import InputError from '@/shared/components/input-error';
-import PasswordInput from '@/shared/components/password-input';
-import { Button } from '@/shared/components/ui/button';
+import Heading from '@/shared/components/layout/heading';
+import InputError from '@/shared/components/feedback/input-error';
+import PasswordInput from '@/shared/components/ui/input/password-input';
+import { Button } from '@/shared/components/ui/button/button';
 import {
     Dialog,
     DialogClose,
@@ -12,8 +12,8 @@ import {
     DialogFooter,
     DialogTitle,
     DialogTrigger,
-} from '@/shared/components/ui/dialog';
-import { Label } from '@/shared/components/ui/label';
+} from '@/shared/components/ui/dialog/dialog';
+import { Label } from '@/shared/components/ui/label/label';
 import { userProfileApi } from '../api/profile-api';
 
 export default function DeleteUser() {

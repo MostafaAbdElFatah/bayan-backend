@@ -142,6 +142,40 @@ test('resources/js contains only allowed top-level directories and isolates shar
     ]);
 })->group('architecture');
 
+test('shared/components is organized strictly into the five component categories with zero loose root files', function () use ($jsRoot): void {
+    $componentsRoot = "{$jsRoot}/shared/components";
+    $entries = scandir($componentsRoot);
+    expect($entries)->not->toBeFalse();
+
+    $directories = [];
+    $looseFiles = [];
+
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+
+        $path = "{$componentsRoot}/{$entry}";
+
+        if (is_dir($path)) {
+            $directories[] = $entry;
+        } elseif (is_file($path)) {
+            $looseFiles[] = $entry;
+        }
+    }
+
+    sort($directories);
+
+    expect($looseFiles)->toBe([])
+        ->and($directories)->toBe([
+            'branding',
+            'feedback',
+            'layout',
+            'navigation',
+            'ui',
+        ]);
+})->group('architecture');
+
 test('resources/js and resources/css contain zero empty directories', function () use ($projectRoot, $jsRoot, $cssRoot): void {
     $emptyDirectories = [];
 

@@ -2,22 +2,22 @@ import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import AlertError from '@/shared/components/alert-error';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
+import AlertError from '@/shared/components/feedback/alert-error';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/shared/components/ui/dialog';
+} from '@/shared/components/ui/dialog/dialog';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
-} from '@/shared/components/ui/input-otp';
-import { Spinner } from '@/shared/components/ui/spinner';
+} from '@/shared/components/ui/input/input-otp';
+import { Spinner } from '@/shared/components/ui/spinner/spinner';
 import { authRoutes } from '../api/auth-api';
 import { OTP_MAX_LENGTH } from '../hooks/use-two-factor-auth';
 import { useClipboard } from '@/shared/hooks/use-clipboard';

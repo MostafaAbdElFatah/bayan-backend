@@ -5,7 +5,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/shared/components/ui/sidebar';
+} from '@/shared/components/ui/sidebar/sidebar';
 import { useCurrentUrl } from '@/shared/hooks/use-current-url';
 import type { NavItem } from '@/shared/types';
 

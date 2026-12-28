@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { SidebarInset } from '@/shared/components/ui/sidebar';
+import { SidebarInset } from '@/shared/components/ui/sidebar/sidebar';
 import { cn } from '@/shared/lib/utils';
 import type { AppVariant } from '@/shared/types';
 

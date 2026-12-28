@@ -6,8 +6,8 @@ import TwoFactorRecoveryCodes from './two-factor-recovery-codes';
 import TwoFactorSetupModal from './two-factor-setup-modal';
 import { useTwoFactorAuth } from '../hooks/use-two-factor-auth';
 import type { ManageTwoFactorProps } from '../types/auth.types';
-import { Button } from '@/shared/components/ui/button';
-import Heading from '@/shared/components/heading';
+import { Button } from '@/shared/components/ui/button/button';
+import Heading from '@/shared/components/layout/heading';
 
 export type Props = ManageTwoFactorProps;
 

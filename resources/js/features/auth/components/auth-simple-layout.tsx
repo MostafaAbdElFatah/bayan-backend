@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/shared/components/app-logo-icon';
+import AppLogoIcon from '@/shared/components/branding/app-logo-icon';
 import { authRoutes } from '../api/auth-api';
 import type { AuthLayoutProps } from '../types/auth.types';
 

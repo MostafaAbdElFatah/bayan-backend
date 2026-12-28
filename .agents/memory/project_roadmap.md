@@ -7,6 +7,7 @@
 - [x] **المرحلة ٢ — الوثيقة الهندسية العربية (`WordCraft RTL PRD`):** بناء الفصول العشرة وجداول الـ `Schema` والـ `FRs` باتجاه `RTL` وتصدير `BAYAN-PRD-Document.ar.docx` و`BAYAN-PRD-Document.ar.pdf`.
 - [x] **المرحلة ٣ — نظام التوطين المركزي (`Centralized Application Localization`):** بناء `lang/{en,ar}/{auth,users,questions,answers,comments,common,validation}.php`، وتطوير `EnsureUserIsActive` والمنظومة الخلفية والاختبارات والتوثيق.
 - [x] **المرحلة ٤ — معمارية الواجهة الأمامية المبنية على الميزات (`Frontend Feature-Based Architecture`):** عزل `resources/js/shared/`، وفرض حدود `features/{auth,dashboard,users}` والاستيراد النسبي، واستعادة اتفاقية `Inertia Page Resolution` النظيفة، وحراسة القواعد التسع آلياً وتوثيقها في `docs/architecture/frontend-architecture.md`.
+  - [x] **المرحلة ٤.١ — تصنيف طبقة المكونات المشتركة (`Shared Components Categorization`):** تنظيم `resources/js/shared/components/` في ٥ فئات (`ui/` بـ ٢٢ مجلداً فرعياً، `feedback/`، `navigation/`، `layout/`، `branding/`) وتحديث الاستيرادات والحراسة المعمارية.
 
 ---
 
@@ -24,3 +25,5 @@
 | `ADR-08` | عزل الوحدات المشتركة تحت `resources/js/shared/{components,constants,hooks,layouts,lib,types,utils}` مع الإبقاء على `@/* -> ./resources/js/*` | منع أي تضارب مع مجلدات `Wayfinder` (`@/actions`، `@/routes`) وضمان خلو `shared/` من أي اعتماد على `features/` | معتمد ومنفَّذ |
 | `ADR-09` | فرض الاستيراد النسبي داخل نفس الـ `Feature` والوصول العابر للميزات حصرياً عبر `features/<name>/index.ts` | تغليف تفاصيل التنفيذ الداخلية ومنع الدورات الاعتمادية (`Circular Dependencies`) | معتمد ومنفَّذ |
 | `ADR-10` | حلّ صفحات `Inertia` ثنائي الجانب (`resolve-inertia-page.ts` + `FeaturePageViewFinder.php`) مع بقاء `createInertiaApp` في جذر `app.tsx` | الحفاظ على اتفاقية `Inertia::render('auth/login')` و`('dashboard')` النظيفة مع دعم `@vite` `Preloading` و`assertInertia` و`@inertiajs/vite` `SSR` | معتمد ومنفَّذ |
+| `ADR-11` | تصنيف كامل لملفات `shared/components/` الـ ٤٦ ضمن ٥ فئات (`ui`, `feedback`, `navigation`, `layout`, `branding`) دون ترك أي ملف `.tsx` شارد في الجذر | فصل واضح للمسؤوليات البصرية ومنع تراكم المكونات العشوائية وضمان مخطط اعتماديات `DAG` خالٍ من الدورات | معتمد ومنفَّذ |
+| `ADR-12` | اعتماد مسارات الملفات الصريحة (`ui/<dir>/<file>`) بدون ملفات `index.ts` مع تثبيت `"ui": "@/shared/components/ui"` في `components.json` و`ui/**` في `vite.config.ts` | الامتثال لعدم إضافة `Barrel Exports` غير ضرورية مع الحفاظ على مسار توليد `shadcn/ui CLI` وتجاهل `oxlint`/`oxfmt` لمكونات `shadcn` | معتمد ومنفَّذ |

@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { ThemeProvider } from '@/app/providers/theme-provider';
-import { Toaster } from '@/shared/components/ui/sonner';
-import { TooltipProvider } from '@/shared/components/ui/tooltip';
+import { Toaster } from '@/shared/components/ui/sonner/sonner';
+import { TooltipProvider } from '@/shared/components/ui/tooltip/tooltip';
 
 export function AppProviders({ children }: PropsWithChildren) {
     return (

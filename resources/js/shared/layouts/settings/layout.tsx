@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
-import Heading from '@/shared/components/heading';
-import { Button } from '@/shared/components/ui/button';
-import { Separator } from '@/shared/components/ui/separator';
+import Heading from '@/shared/components/layout/heading';
+import { Button } from '@/shared/components/ui/button/button';
+import { Separator } from '@/shared/components/ui/separator/separator';
 import { useCurrentUrl } from '@/shared/hooks/use-current-url';
 import { SETTINGS_NAV_ITEMS } from '@/shared/constants/navigation';
 import { cn } from '@/shared/lib/utils';

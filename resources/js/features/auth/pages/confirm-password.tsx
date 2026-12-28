@@ -1,11 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
 import { authRoutes, getPasskeyConfirmationRoutes } from '../api/auth-api';
 import PasskeyVerify from '../components/passkey-verify';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import { Label } from '@/shared/components/ui/label';
-import PasswordInput from '@/shared/components/password-input';
-import { Spinner } from '@/shared/components/ui/spinner';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import { Label } from '@/shared/components/ui/label/label';
+import PasswordInput from '@/shared/components/ui/input/password-input';
+import { Spinner } from '@/shared/components/ui/spinner/spinner';
 
 export default function ConfirmPassword() {
     return (

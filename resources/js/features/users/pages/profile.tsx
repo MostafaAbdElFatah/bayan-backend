@@ -1,11 +1,11 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import Heading from '@/shared/components/heading';
-import InputError from '@/shared/components/input-error';
-import StatusBanner from '@/shared/components/status-banner';
-import TextLink from '@/shared/components/text-link';
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
+import Heading from '@/shared/components/layout/heading';
+import InputError from '@/shared/components/feedback/input-error';
+import StatusBanner from '@/shared/components/feedback/status-banner';
+import TextLink from '@/shared/components/navigation/text-link';
+import { Button } from '@/shared/components/ui/button/button';
+import { Input } from '@/shared/components/ui/input/input';
+import { Label } from '@/shared/components/ui/label/label';
 import { userProfileApi } from '../api/profile-api';
 import DeleteUser from '../components/delete-user';
 import type { ProfilePageProps } from '../types/user.types';

@@ -1,14 +1,14 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import { Input } from '@/shared/components/ui/input/input';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
-} from '@/shared/components/ui/input-otp';
+} from '@/shared/components/ui/input/input-otp';
 import { authRoutes } from '../api/auth-api';
 import { OTP_MAX_LENGTH } from '../hooks/use-two-factor-auth';
 

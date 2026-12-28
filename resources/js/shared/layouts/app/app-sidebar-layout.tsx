@@ -1,7 +1,7 @@
-import { AppContent } from '@/shared/components/app-content';
-import { AppShell } from '@/shared/components/app-shell';
-import { AppSidebar } from '@/shared/components/app-sidebar';
-import { AppSidebarHeader } from '@/shared/components/app-sidebar-header';
+import { AppContent } from '@/shared/components/layout/app-content';
+import { AppShell } from '@/shared/components/layout/app-shell';
+import { AppSidebar } from '@/shared/components/navigation/app-sidebar';
+import { AppSidebarHeader } from '@/shared/components/navigation/app-sidebar-header';
 import type { AppLayoutProps } from '@/shared/types';
 
 export default function AppSidebarLayout({

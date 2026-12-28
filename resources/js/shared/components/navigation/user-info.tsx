@@ -2,7 +2,7 @@ import {
     Avatar,
     AvatarFallback,
     AvatarImage,
-} from '@/shared/components/ui/avatar';
+} from '@/shared/components/ui/avatar/avatar';
 import { useInitials } from '@/shared/hooks/use-initials';
 import type { User } from '@/shared/types';
 

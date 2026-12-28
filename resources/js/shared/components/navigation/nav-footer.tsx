@@ -5,7 +5,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/shared/components/ui/sidebar';
+} from '@/shared/components/ui/sidebar/sidebar';
 import { cn } from '@/shared/lib/utils';
 import { toUrl } from '@/shared/utils/url';
 import type { NavItem } from '@/shared/types';

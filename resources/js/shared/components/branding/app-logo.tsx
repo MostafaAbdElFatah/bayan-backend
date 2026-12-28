@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/shared/components/app-logo-icon';
+import AppLogoIcon from '@/shared/components/branding/app-logo-icon';
 
 export default function AppLogo() {
     const { name } = usePage().props;

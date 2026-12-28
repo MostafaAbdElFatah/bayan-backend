@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 import type { ComponentProps, Ref } from 'react';
 import { useState } from 'react';
-import { Input } from '@/shared/components/ui/input';
+import { Input } from '@/shared/components/ui/input/input';
 import { cn } from '@/shared/lib/utils';
 
 export default function PasswordInput({

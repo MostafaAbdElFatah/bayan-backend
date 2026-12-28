@@ -2,9 +2,9 @@ import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { KeyRound } from 'lucide-react';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import { Spinner } from '@/shared/components/ui/spinner';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import { Spinner } from '@/shared/components/ui/spinner/spinner';
 
 type Props = {
     routes?: {

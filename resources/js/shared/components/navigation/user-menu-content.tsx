@@ -2,13 +2,13 @@ import { Link, router } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
-import { UserInfo } from '@/shared/components/user-info';
+import { UserInfo } from '@/shared/components/navigation/user-info';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
-} from '@/shared/components/ui/dropdown-menu';
+} from '@/shared/components/ui/dropdown-menu/dropdown-menu';
 import { useMobileNavigation } from '@/shared/hooks/use-mobile-navigation';
 import type { User } from '@/shared/types';
 

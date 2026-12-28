@@ -1,15 +1,15 @@
 import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import AlertError from '@/shared/components/alert-error';
-import { Button } from '@/shared/components/ui/button';
+import AlertError from '@/shared/components/feedback/alert-error';
+import { Button } from '@/shared/components/ui/button/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/shared/components/ui/card';
+} from '@/shared/components/ui/card/card';
 import { authRoutes } from '../api/auth-api';
 import { cn } from '@/shared/lib/utils';
 

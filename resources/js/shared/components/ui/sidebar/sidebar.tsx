@@ -4,22 +4,22 @@ import { cva } from "class-variance-authority"
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react"
 import * as React from "react"
 
-import { Button } from "@/shared/components/ui/button"
-import { Input } from "@/shared/components/ui/input"
-import { Separator } from "@/shared/components/ui/separator"
+import { Button } from "@/shared/components/ui/button/button"
+import { Input } from "@/shared/components/ui/input/input"
+import { Separator } from "@/shared/components/ui/separator/separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/shared/components/ui/sheet"
-import { Skeleton } from "@/shared/components/ui/skeleton"
+} from "@/shared/components/ui/sheet/sheet"
+import { Skeleton } from "@/shared/components/ui/skeleton/skeleton"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/shared/components/ui/tooltip"
+} from "@/shared/components/ui/tooltip/tooltip"
 import { useIsMobile } from "@/shared/hooks/use-mobile"
 import { cn } from "@/shared/lib/utils"
 

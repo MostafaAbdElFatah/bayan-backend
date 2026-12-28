@@ -1,38 +1,38 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, Search } from 'lucide-react';
-import AppLogo from '@/shared/components/app-logo';
-import AppLogoIcon from '@/shared/components/app-logo-icon';
-import { Breadcrumbs } from '@/shared/components/breadcrumbs';
+import AppLogo from '@/shared/components/branding/app-logo';
+import AppLogoIcon from '@/shared/components/branding/app-logo-icon';
+import { Breadcrumbs } from '@/shared/components/navigation/breadcrumbs';
 import {
     Avatar,
     AvatarFallback,
     AvatarImage,
-} from '@/shared/components/ui/avatar';
-import { Button } from '@/shared/components/ui/button';
+} from '@/shared/components/ui/avatar/avatar';
+import { Button } from '@/shared/components/ui/button/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from '@/shared/components/ui/dropdown-menu/dropdown-menu';
 import {
     NavigationMenu,
     NavigationMenuItem,
     NavigationMenuList,
     navigationMenuTriggerStyle,
-} from '@/shared/components/ui/navigation-menu';
+} from '@/shared/components/ui/navigation-menu/navigation-menu';
 import {
     Sheet,
     SheetContent,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
-} from '@/shared/components/ui/sheet';
+} from '@/shared/components/ui/sheet/sheet';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@/shared/components/ui/tooltip';
-import { UserMenuContent } from '@/shared/components/user-menu-content';
+} from '@/shared/components/ui/tooltip/tooltip';
+import { UserMenuContent } from '@/shared/components/navigation/user-menu-content';
 import { useCurrentUrl } from '@/shared/hooks/use-current-url';
 import { useInitials } from '@/shared/hooks/use-initials';
 import {

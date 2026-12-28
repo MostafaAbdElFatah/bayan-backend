@@ -4,11 +4,11 @@ import { authRoutes } from '../api/auth-api';
 import ManagePasskeys from '../components/manage-passkeys';
 import ManageTwoFactor from '../components/manage-two-factor';
 import type { SecurityPageProps } from '../types/auth.types';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import Heading from '@/shared/components/heading';
-import { Label } from '@/shared/components/ui/label';
-import PasswordInput from '@/shared/components/password-input';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import Heading from '@/shared/components/layout/heading';
+import { Label } from '@/shared/components/ui/label/label';
+import PasswordInput from '@/shared/components/ui/input/password-input';
 
 export default function Security(props: SecurityPageProps) {
     const passwordInput = useRef<HTMLInputElement>(null);

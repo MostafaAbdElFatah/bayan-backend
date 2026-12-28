@@ -25,6 +25,11 @@ resources/js/
 ├── features/                  # Business-domain modules (auth, dashboard, users, questions, ...)
 ├── shared/                    # Domain-agnostic reusable UI, hooks, layouts, constants, types, and utilities
 │   ├── components/
+│   │   ├── branding/          # Application branding components (AppLogo, AppLogoIcon)
+│   │   ├── feedback/          # Feedback and notification components (AlertError, InputError, StatusBanner)
+│   │   ├── layout/            # Application layout components (AppShell, AppContent, Heading, AppearanceTabs)
+│   │   ├── navigation/        # Navigation components (AppHeader, AppSidebar, AppSidebarHeader, Breadcrumbs, Nav*, TextLink)
+│   │   └── ui/                # Generic shadcn/Radix UI primitives organized into logical subfolders
 │   ├── constants/
 │   ├── hooks/
 │   ├── layouts/
@@ -73,15 +78,15 @@ features/<feature-name>/
 
 Code is admitted into `resources/js/shared/` **only** when it is genuinely generic and free of single-domain business rules. Reusing a domain component once is **not** sufficient reason to move it to `shared/` — expose it from its owning feature's `index.ts` instead.
 
-| Subdirectory         | Owned Responsibilities & Examples                                                                                                                                                                                                                          |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shared/components/` | `ui/*` (`shadcn/Radix` primitives: `Button`, `Dialog`, `Input`, `Select`, `Sidebar`, etc.) plus generic application shell & form primitives (`AppShell`, `AppHeader`, `AppSidebar`, `Heading`, `InputError`, `PasswordInput`, `StatusBanner`, `TextLink`). |
-| `shared/hooks/`      | Domain-agnostic React hooks (`useAppearance`, `useClipboard`, `useCurrentUrl`, `useFlashToast`, `useInitials`, `useIsMobile`, `useMobileNavigation`).                                                                                                      |
-| `shared/layouts/`    | Reusable application shell layouts (`AppLayout`, `AppSidebarLayout`, `AppHeaderLayout`, `SettingsLayout`).                                                                                                                                                 |
-| `shared/lib/`        | Library adapters such as `cn()` (`clsx` + `tailwind-merge` in `shared/lib/utils.ts`, wired to `components.json`).                                                                                                                                          |
-| `shared/constants/`  | Global configuration constants and navigation definitions (`MOBILE_BREAKPOINT`, `APPEARANCE_STORAGE_KEY`, `MAIN_NAV_ITEMS`, `SETTINGS_NAV_ITEMS`).                                                                                                         |
-| `shared/types/`      | Global TypeScript declarations (`global.d.ts` Inertia `PageProps` augmentation, `User`, `Auth`, `SharedLocale`, `SharedFlash`, `BreadcrumbItem`, `NavItem`).                                                                                               |
-| `shared/utils/`      | Pure stateless helper functions (`getInitials` in `initials.ts`, `toUrl` in `url.ts`).                                                                                                                                                                     |
+| Subdirectory         | Owned Responsibilities & Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/components/` | Categorized into `ui/*` (`shadcn/Radix` primitives in logical subfolders such as `ui/button/button.tsx`, `ui/input/{input,input-otp,password-input}.tsx`, `ui/dialog/dialog.tsx`, plus `ui/icon.tsx` & `ui/placeholder-pattern.tsx`), `feedback/*` (`AlertError`, `InputError`, `StatusBanner`), `navigation/*` (`AppHeader`, `AppSidebar`, `AppSidebarHeader`, `Breadcrumbs`, `NavMain`, `NavFooter`, `NavUser`, `UserInfo`, `UserMenuContent`, `TextLink`), `layout/*` (`AppShell`, `AppContent`, `Heading`, `AppearanceTabs`), and `branding/*` (`AppLogo`, `AppLogoIcon`). |
+| `shared/hooks/`      | Domain-agnostic React hooks (`useAppearance`, `useClipboard`, `useCurrentUrl`, `useFlashToast`, `useInitials`, `useIsMobile`, `useMobileNavigation`).                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `shared/layouts/`    | Reusable application shell layouts (`AppLayout`, `AppSidebarLayout`, `AppHeaderLayout`, `SettingsLayout`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `shared/lib/`        | Library adapters such as `cn()` (`clsx` + `tailwind-merge` in `shared/lib/utils.ts`, wired to `components.json`).                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `shared/constants/`  | Global configuration constants and navigation definitions (`MOBILE_BREAKPOINT`, `APPEARANCE_STORAGE_KEY`, `MAIN_NAV_ITEMS`, `SETTINGS_NAV_ITEMS`).                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `shared/types/`      | Global TypeScript declarations (`global.d.ts` Inertia `PageProps` augmentation, `User`, `Auth`, `SharedLocale`, `SharedFlash`, `BreadcrumbItem`, `NavItem`).                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `shared/utils/`      | Pure stateless helper functions (`getInitials` in `initials.ts`, `toUrl` in `url.ts`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ---
 
@@ -122,7 +127,7 @@ All nine architectural invariants are enforced in CI by `tests/Architecture/Fron
 
 ```tsx
 // 1. Shared UI primitives, hooks, constants, types, and utilities (from anywhere)
-import { Button } from '@/shared/components/ui/button';
+import { Button } from '@/shared/components/ui/button/button';
 import { useClipboard } from '@/shared/hooks/use-clipboard';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
@@ -202,7 +207,7 @@ Route::inertia('dashboard', 'dashboard')->name('dashboard');
     ```tsx
     // resources/js/features/questions/pages/index.tsx
     import { Head } from '@inertiajs/react';
-    import Heading from '@/shared/components/heading';
+    import Heading from '@/shared/components/layout/heading';
     import { QuestionCard } from '../components/question-card';
     import type { QuestionIndexPageProps } from '../types/question.types';
 
@@ -247,10 +252,10 @@ import { QuestionSummaryBadge } from '@/features/questions';
 
 _(Ensure this does not introduce a cycle — `questions` must not simultaneously import from `@/features/answers`.)_
 
-### Case B: Domain-Agnostic UI Primitive (Place in `shared/components/`)
+### Case B: Domain-Agnostic UI Primitive (Place in `shared/components/<category>/`)
 
-If a component has zero business-domain concepts (for example, `EmptyStateCard` accepting generic `title`, `description`, `icon`, and `action` props), place it in `resources/js/shared/components/empty-state-card.tsx` and import it directly:
+If a component has zero business-domain concepts (for example, `EmptyStateCard` accepting generic `title`, `description`, `icon`, and `action` props), place it in its matching category inside `resources/js/shared/components/feedback/empty-state-card.tsx` and import it directly:
 
 ```tsx
-import { EmptyStateCard } from '@/shared/components/empty-state-card';
+import { EmptyStateCard } from '@/shared/components/feedback/empty-state-card';
 ```

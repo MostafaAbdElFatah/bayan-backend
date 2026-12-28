@@ -1,13 +1,13 @@
 import { Form, Head } from '@inertiajs/react';
 import { authRoutes } from '../api/auth-api';
 import type { RegisterPageProps } from '../types/auth.types';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
-import PasswordInput from '@/shared/components/password-input';
-import { Spinner } from '@/shared/components/ui/spinner';
-import TextLink from '@/shared/components/text-link';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import { Input } from '@/shared/components/ui/input/input';
+import { Label } from '@/shared/components/ui/label/label';
+import PasswordInput from '@/shared/components/ui/input/password-input';
+import { Spinner } from '@/shared/components/ui/spinner/spinner';
+import TextLink from '@/shared/components/navigation/text-link';
 
 export default function Register({ passwordRules }: RegisterPageProps) {
     return (

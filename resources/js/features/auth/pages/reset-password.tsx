@@ -1,12 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
 import { authRoutes } from '../api/auth-api';
 import type { ResetPasswordPageProps } from '../types/auth.types';
-import InputError from '@/shared/components/input-error';
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
-import PasswordInput from '@/shared/components/password-input';
-import { Spinner } from '@/shared/components/ui/spinner';
+import InputError from '@/shared/components/feedback/input-error';
+import { Button } from '@/shared/components/ui/button/button';
+import { Input } from '@/shared/components/ui/input/input';
+import { Label } from '@/shared/components/ui/label/label';
+import PasswordInput from '@/shared/components/ui/input/password-input';
+import { Spinner } from '@/shared/components/ui/spinner/spinner';
 
 export default function ResetPassword({
     token,

@@ -7,7 +7,7 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
-} from '@/shared/components/ui/breadcrumb';
+} from '@/shared/components/ui/breadcrumb/breadcrumb';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/shared/types';
 
 export function Breadcrumbs({
