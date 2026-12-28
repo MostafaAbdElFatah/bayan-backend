@@ -40,9 +40,9 @@ return [
 
     'info' => [
         /*
-         * API version.
+         * API version matching the `/api/v1` contract.
          */
-        'version' => env('API_VERSION', '1.0.0'),
+        'version' => '1.0.0',
 
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
@@ -55,11 +55,10 @@ return [
     ],
 
     /*
-     * Load Scramble's development tools on documentation pages. An explicit
-     * SCRAMBLE_DEV_TOOLS value takes precedence over APP_DEBUG.
+     * Load Scramble's development tools on documentation pages when debug mode is enabled.
      */
     'dev_tools' => [
-        'enabled' => env('SCRAMBLE_DEV_TOOLS', env('APP_DEBUG', false)),
+        'enabled' => (bool) env('APP_DEBUG', false),
     ],
 
     'renderer' => 'elements',

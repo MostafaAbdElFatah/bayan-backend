@@ -59,10 +59,8 @@ class AppServiceProvider extends ServiceProvider
     protected function configureInertiaViewFinder(): void
     {
         $this->app->bind('inertia.view-finder', static function (Application $app): FeaturePageViewFinder {
-            /** @var ConfigRepository $config */
-            $config = $app->make('config');
-            /** @var Filesystem $files */
-            $files = $app->make('files');
+            $config = $app->make(ConfigRepository::class);
+            $files = $app->make(Filesystem::class);
             /** @var array<int, string> $paths */
             $paths = $config->get('inertia.pages.paths', [resource_path('js/features')]);
             /** @var array<int, string> $extensions */
