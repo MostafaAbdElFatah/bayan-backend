@@ -15,9 +15,10 @@ import {
     DEFAULT_LOCALE,
     getLocaleDirection,
     type LocaleDirection,
+    resolveLocaleDisplayName,
 } from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
-import type { BreadcrumbItem } from '@/shared/types';
+import type { BreadcrumbItem, SharedLanguage } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
 import { FallbackTranslationBanner } from '../components/fallback-translation-banner';
 import { MethodologyStepsTimeline } from '../components/methodology-steps-timeline';
@@ -32,10 +33,12 @@ function AnswerTierArticle({
     answer,
     localeCode,
     defaultDirection,
+    availableLanguages,
 }: {
     answer: PublishedAnswerItem;
     localeCode: string;
     defaultDirection: LocaleDirection;
+    availableLanguages?: readonly SharedLanguage[];
 }) {
     const [activeTier, setActiveTier] = useState<AnswerTierMode>('short');
     const { t } = useTranslation(['answers', 'common']);
@@ -69,9 +72,17 @@ function AnswerTierArticle({
                     {translation?.language && (
                         <Badge
                             variant="secondary"
-                            className="font-mono text-[10px] uppercase"
+                            className="text-[11px] font-medium"
+                            lang={translation.language.code}
+                            dir={getLocaleDirection(
+                                translation.language.code,
+                                translation.language.direction,
+                            )}
                         >
-                            {translation.language.code}
+                            {resolveLocaleDisplayName(
+                                translation.language.code,
+                                availableLanguages,
+                            )}
                         </Badge>
                     )}
                 </div>
@@ -302,9 +313,16 @@ export default function QuestionShowPage({
                                             <Badge
                                                 key={langCode}
                                                 variant="secondary"
-                                                className="font-mono text-[10px] uppercase"
+                                                className="text-[11px] font-medium"
+                                                lang={langCode}
+                                                dir={getLocaleDirection(
+                                                    langCode,
+                                                )}
                                             >
-                                                {langCode}
+                                                {resolveLocaleDisplayName(
+                                                    langCode,
+                                                    locale?.available,
+                                                )}
                                             </Badge>
                                         ),
                                     )}
@@ -377,6 +395,7 @@ export default function QuestionShowPage({
                                         answer={answer}
                                         localeCode={activeCode}
                                         defaultDirection={activeDirection}
+                                        availableLanguages={locale?.available}
                                     />
                                 ))
                             )}

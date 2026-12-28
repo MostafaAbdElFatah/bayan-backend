@@ -6,7 +6,12 @@ import {
     AlertTitle,
 } from '@/shared/components/ui/alert/alert';
 import { Badge } from '@/shared/components/ui/badge/badge';
-import { DEFAULT_LOCALE, FALLBACK_LOCALE } from '@/shared/lib/localization';
+import {
+    DEFAULT_LOCALE,
+    FALLBACK_LOCALE,
+    getLocaleDirection,
+    resolveLocaleDisplayName,
+} from '@/shared/lib/localization';
 import type { FallbackTranslationBannerProps } from '../types/question.types';
 
 export function FallbackTranslationBanner({
@@ -59,9 +64,11 @@ export function FallbackTranslationBanner({
                             <Badge
                                 key={code}
                                 variant="secondary"
-                                className="font-mono text-[10px] uppercase"
+                                className="text-[11px] font-medium"
+                                lang={code}
+                                dir={getLocaleDirection(code)}
                             >
-                                {code}
+                                {resolveLocaleDisplayName(code)}
                             </Badge>
                         ))}
                     </div>

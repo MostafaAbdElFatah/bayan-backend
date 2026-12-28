@@ -14,7 +14,11 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
 import { Input } from '@/shared/components/ui/input/input';
-import { DEFAULT_LOCALE, getLocaleDirection } from '@/shared/lib/localization';
+import {
+    DEFAULT_LOCALE,
+    getLocaleDirection,
+    resolveLocaleDisplayName,
+} from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
@@ -514,13 +518,27 @@ export default function QuestionsIndexPage({
                                                     {translation?.language && (
                                                         <Badge
                                                             variant="secondary"
-                                                            className="font-mono text-[10px] uppercase"
-                                                        >
-                                                            {
+                                                            className="text-[11px] font-medium"
+                                                            lang={
                                                                 translation
                                                                     .language
                                                                     .code
                                                             }
+                                                            dir={getLocaleDirection(
+                                                                translation
+                                                                    .language
+                                                                    .code,
+                                                                translation
+                                                                    .language
+                                                                    .direction,
+                                                            )}
+                                                        >
+                                                            {resolveLocaleDisplayName(
+                                                                translation
+                                                                    .language
+                                                                    .code,
+                                                                locale?.available,
+                                                            )}
                                                         </Badge>
                                                     )}
                                                 </div>

@@ -1,10 +1,13 @@
 import { router } from '@inertiajs/react';
 import { logger } from '@/shared/lib/logger';
+import type { SharedLanguage } from '@/shared/types';
 import {
     DEFAULT_LOCALE,
+    extractPrimaryLanguageSubtag,
     getLocaleDirection,
     LOCALE_STORAGE_KEY,
     type LocaleDirection,
+    normalizeLocaleCode,
     resolveSupportedLocale,
 } from './config';
 import { i18n, initializeLocalization } from './i18n';
@@ -132,6 +135,50 @@ export function getActiveAppLocale(
         readPersistedLocalePreference(additionalSupportedLocales) ??
         DEFAULT_LOCALE
     );
+}
+
+/**
+ * Resolve the native human-readable language label (e.g. `العربية`, `English`, `فارسی`)
+ * from shared backend languages first, falling back to `Intl.DisplayNames` and uppercase code.
+ */
+export function resolveLocaleDisplayName(
+    localeCode: string,
+    availableLanguages: readonly SharedLanguage[] = [],
+): string {
+    const normalized = normalizeLocaleCode(localeCode);
+
+    if (normalized === null) {
+        return localeCode;
+    }
+
+    const primary = extractPrimaryLanguageSubtag(normalized);
+
+    const matchedLanguage = availableLanguages.find((language) => {
+        const candidate = normalizeLocaleCode(language.code);
+
+        return candidate === normalized || candidate === primary;
+    });
+
+    if (matchedLanguage && matchedLanguage.name.trim() !== '') {
+        return matchedLanguage.name.trim();
+    }
+
+    try {
+        if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+            const displayNames = new Intl.DisplayNames([normalized, primary], {
+                type: 'language',
+            });
+            const resolved = displayNames.of(primary);
+
+            if (resolved && resolved.trim() !== '' && resolved.toLowerCase() !== primary) {
+                return resolved;
+            }
+        }
+    } catch {
+        // Ignore invalid BCP-47 tags and fall back to uppercase code.
+    }
+
+    return primary.toUpperCase();
 }
 
 /**

@@ -63,6 +63,8 @@ describe('Questions Reader & Methodology component localization migration', () =
             'لم تُعتمد ترجمة لهذا السؤال باللغة المطلوبة (FR) حتى الآن؛ يُعرض النص المعتمد باللغة الافتراضية للمنصة (AR).',
         );
         expect(arabicHtml).toContain('اللغات المعتمدة:');
+        expect(arabicHtml).toContain('العربية');
+        expect(arabicHtml).toContain('English');
         expect(arabicHtml).toContain('خطوات منهجية الاستدلال');
         expect(arabicHtml).toContain('الخطوة 1');
         expect(arabicHtml).toContain('المنهج الوصفي');

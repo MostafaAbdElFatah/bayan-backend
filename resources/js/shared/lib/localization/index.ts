@@ -38,6 +38,7 @@ export {
     getActiveAppLocale,
     persistLocalePreference,
     readPersistedLocalePreference,
+    resolveLocaleDisplayName,
 } from './language';
 
 export {
