@@ -7,6 +7,7 @@ namespace App\Features\Versioning\Notifications;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\PermissionName;
 use App\Shared\Enums\RoleName;
+use App\Shared\Localization\TranslationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ class SubmissionQueuedForReviewNotification extends Notification implements Shou
         public readonly string $submittedByName,
         public readonly ?int $versionId = null,
         public readonly ?string $summary = null,
+        private readonly TranslationService $translator = new TranslationService,
     ) {
         $this->afterCommit();
     }
@@ -55,26 +57,14 @@ class SubmissionQueuedForReviewNotification extends Notification implements Shou
         ];
 
         $mail = (new MailMessage)
-            ->subject($this->translate('common.notifications.queued_subject', $parameters))
-            ->line($this->translate('common.notifications.queued_intro', $parameters));
+            ->subject($this->translator->translate('common.notifications.queued_subject', $parameters))
+            ->line($this->translator->translate('common.notifications.queued_intro', $parameters));
 
         if ($this->summary !== null && $this->summary !== '') {
             $mail->line($this->summary);
         }
 
-        return $mail->line($this->translate('common.notifications.queued_action_prompt'));
-    }
-
-    /**
-     * Resolve a localized string message for mail rendering.
-     *
-     * @param  array<string, string>  $replace
-     */
-    private function translate(string $key, array $replace = []): string
-    {
-        $translated = __($key, $replace);
-
-        return is_string($translated) ? $translated : $key;
+        return $mail->line($this->translator->translate('common.notifications.queued_action_prompt'));
     }
 
     /**

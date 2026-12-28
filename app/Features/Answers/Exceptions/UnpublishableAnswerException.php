@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Answers\Exceptions;
 
+use App\Shared\Localization\TranslationService;
 use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,19 +26,13 @@ final class UnpublishableAnswerException extends RuntimeException implements Sho
         public readonly ?int $answerId = null,
         ?string $message = null,
         ?Throwable $previous = null,
+        private readonly TranslationService $translator = new TranslationService,
     ) {
-        parent::__construct($this->resolveMessage($message), Response::HTTP_UNPROCESSABLE_ENTITY, $previous);
-    }
-
-    private function resolveMessage(?string $message): string
-    {
-        if ($message !== null) {
-            return $message;
-        }
-
-        $translated = __(self::TRANSLATION_KEY);
-
-        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
+        parent::__construct(
+            $message ?? $this->translator->translate(self::TRANSLATION_KEY),
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+            $previous,
+        );
     }
 
     /**

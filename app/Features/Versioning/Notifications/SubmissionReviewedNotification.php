@@ -6,6 +6,7 @@ namespace App\Features\Versioning\Notifications;
 
 use App\Features\Versioning\Enums\VersionCommentType;
 use App\Shared\Enums\VersionStatus;
+use App\Shared\Localization\TranslationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -24,6 +25,7 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
         public readonly ?int $versionId = null,
         public readonly ?VersionCommentType $commentType = null,
         public readonly ?string $commentBody = null,
+        private readonly TranslationService $translator = new TranslationService,
     ) {
         $this->afterCommit();
     }
@@ -54,33 +56,21 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
         ];
 
         $mail = (new MailMessage)
-            ->subject($this->translate('common.notifications.reviewed_subject', $parameters))
-            ->line($this->translate('common.notifications.reviewed_intro', $parameters));
+            ->subject($this->translator->translate('common.notifications.reviewed_subject', $parameters))
+            ->line($this->translator->translate('common.notifications.reviewed_intro', $parameters));
 
         if ($this->commentBody !== null && $this->commentBody !== '') {
             $commentHeading = $this->commentType !== null
-                ? $this->translate('common.notifications.reviewer_note_typed', [
+                ? $this->translator->translate('common.notifications.reviewer_note_typed', [
                     'type' => str_replace('_', ' ', $this->commentType->value),
                 ])
-                : $this->translate('common.notifications.reviewer_note');
+                : $this->translator->translate('common.notifications.reviewer_note');
 
             $mail->line($commentHeading)
                 ->line($this->commentBody);
         }
 
         return $mail;
-    }
-
-    /**
-     * Resolve a localized string message for mail rendering.
-     *
-     * @param  array<string, string>  $replace
-     */
-    private function translate(string $key, array $replace = []): string
-    {
-        $translated = __($key, $replace);
-
-        return is_string($translated) ? $translated : $key;
     }
 
     /**

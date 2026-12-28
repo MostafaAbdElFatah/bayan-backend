@@ -7,6 +7,7 @@ namespace App\Features\Auth\Controllers;
 use App\Features\Auth\Requests\PasswordUpdateRequest;
 use App\Features\Auth\Requests\TwoFactorAuthenticationRequest;
 use App\Shared\Controllers\Controller;
+use App\Shared\Localization\TranslationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -15,6 +16,10 @@ use Laravel\Fortify\Features;
 
 class SecurityController extends Controller
 {
+    public function __construct(
+        private readonly TranslationService $translator,
+    ) {}
+
     /**
      * Show the user's security settings page.
      */
@@ -61,7 +66,7 @@ class SecurityController extends Controller
             'password' => $request->password,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('auth.password_updated')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->translator->translate('auth.password_updated')]);
 
         return back();
     }

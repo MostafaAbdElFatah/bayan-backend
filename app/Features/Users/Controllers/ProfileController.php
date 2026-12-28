@@ -7,6 +7,7 @@ namespace App\Features\Users\Controllers;
 use App\Features\Users\Requests\ProfileDeleteRequest;
 use App\Features\Users\Requests\ProfileUpdateRequest;
 use App\Shared\Controllers\Controller;
+use App\Shared\Localization\TranslationService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,10 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly TranslationService $translator,
+    ) {}
+
     /**
      * Show the user's profile settings page.
      */
@@ -40,7 +45,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('users.profile_updated')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->translator->translate('users.profile_updated')]);
 
         return to_route('profile.edit');
     }

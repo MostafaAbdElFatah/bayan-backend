@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Middleware;
 
+use App\Shared\Localization\TranslationService;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,10 @@ final class EnsureUserIsActive
     private const string INACTIVE_MESSAGE_KEY = 'auth.account_inactive';
 
     private const string INACTIVE_CODE = 'ACCOUNT_INACTIVE';
+
+    public function __construct(
+        private readonly TranslationService $translator,
+    ) {}
 
     /**
      * Handle an incoming request.
@@ -62,7 +67,7 @@ final class EnsureUserIsActive
     private function jsonResponse(): JsonResponse
     {
         return response()->json([
-            'message' => $this->inactiveMessage(),
+            'message' => $this->translator->translate(self::INACTIVE_MESSAGE_KEY),
             'code' => self::INACTIVE_CODE,
         ], Response::HTTP_FORBIDDEN);
     }
@@ -72,14 +77,7 @@ final class EnsureUserIsActive
         return redirect()
             ->route('login')
             ->withErrors([
-                'email' => $this->inactiveMessage(),
+                'email' => $this->translator->translate(self::INACTIVE_MESSAGE_KEY),
             ]);
-    }
-
-    private function inactiveMessage(): string
-    {
-        $message = __(self::INACTIVE_MESSAGE_KEY);
-
-        return is_string($message) ? $message : self::INACTIVE_MESSAGE_KEY;
     }
 }
