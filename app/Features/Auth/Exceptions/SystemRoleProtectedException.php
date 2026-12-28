@@ -15,12 +15,25 @@ final class SystemRoleProtectedException extends RuntimeException implements Sho
 {
     public const string ERROR_CODE = 'SYSTEM_ROLE_PROTECTED';
 
+    public const string TRANSLATION_KEY = 'auth.system_role_protected';
+
     public function __construct(
         public readonly ?string $roleName = null,
-        string $message = 'System roles cannot be renamed or deleted.',
+        ?string $message = null,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, Response::HTTP_CONFLICT, $previous);
+        parent::__construct($this->resolveMessage($message), Response::HTTP_CONFLICT, $previous);
+    }
+
+    private function resolveMessage(?string $message): string
+    {
+        if ($message !== null) {
+            return $message;
+        }
+
+        $translated = __(self::TRANSLATION_KEY);
+
+        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
     }
 
     /**

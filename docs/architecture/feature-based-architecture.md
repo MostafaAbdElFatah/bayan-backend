@@ -25,14 +25,16 @@ app/
 │   └── FortifyServiceProvider.php
 └── Shared/
     ├── Controllers/          # Controller (abstract base)
-    ├── Enums/                # PermissionName, RateLimiterType, RoleName
-    ├── Middleware/           # HandleAppearance, HandleInertiaRequests
-    └── Traits/               # PasswordValidationRules
+    ├── Enums/                # PermissionName, RateLimiterType, RoleName, TextDirection, ContentStatus, VersionStatus
+    ├── Localization/         # ActiveLanguageResolver, AvailableLanguageProvider
+    ├── Middleware/           # EnsureUserIsActive, HandleAppearance, HandleInertiaRequests, ResolveActiveLanguage
+    └── Traits/               # HasTranslations, HasVersions, PasswordValidationRules
 ```
 
 Standard framework roots retained unchanged:
 
-- `bootstrap/`, `config/`, `database/{factories,migrations,seeders}/`, `routes/`, `resources/js/`, `tests/{Architecture,Feature,Unit}/`
+- `bootstrap/`, `config/`, `database/{factories,migrations,seeders}/`, `lang/{en,ar}/`, `routes/`, `resources/js/`, `tests/{Architecture,Feature,Unit}/`
+- See [Application Localization Guide](localization.md) for domain translation file conventions, locale resolution precedence, and fallback rules.
 
 **Zero empty directories**: Do not create placeholder feature folders or unused sub-layer directories. Create a directory only when adding its first concrete class. `tests/Architecture/LayerArchitectureTest.php` enforces this invariant under `app/`.
 

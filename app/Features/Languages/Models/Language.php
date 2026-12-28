@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Languages\Models;
 
+use App\Features\Languages\Observers\LanguageObserver;
 use App\Shared\Enums\TextDirection;
 use Database\Factories\LanguageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['code', 'name', 'direction', 'is_active', 'is_default'])]
+#[ObservedBy(LanguageObserver::class)]
 #[UseFactory(LanguageFactory::class)]
 class Language extends Model
 {

@@ -15,12 +15,25 @@ final class LastSuperAdminProtectedException extends RuntimeException implements
 {
     public const string ERROR_CODE = 'LAST_SUPER_ADMIN_PROTECTED';
 
+    public const string TRANSLATION_KEY = 'auth.last_super_admin_protected';
+
     public function __construct(
         public readonly ?int $userId = null,
-        string $message = 'The last active super-admin cannot be deactivated, anonymized, or stripped of the super-admin role.',
+        ?string $message = null,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, Response::HTTP_CONFLICT, $previous);
+        parent::__construct($this->resolveMessage($message), Response::HTTP_CONFLICT, $previous);
+    }
+
+    private function resolveMessage(?string $message): string
+    {
+        if ($message !== null) {
+            return $message;
+        }
+
+        $translated = __(self::TRANSLATION_KEY);
+
+        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
     }
 
     /**

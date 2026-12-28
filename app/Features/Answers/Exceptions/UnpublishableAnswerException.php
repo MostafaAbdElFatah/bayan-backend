@@ -15,16 +15,29 @@ final class UnpublishableAnswerException extends RuntimeException implements Sho
 {
     public const string ERROR_CODE = 'UNPUBLISHABLE_ANSWER';
 
+    public const string TRANSLATION_KEY = 'answers.unpublishable';
+
     /**
      * @param  list<string>  $missingRequirements
      */
     public function __construct(
         public readonly array $missingRequirements = [],
         public readonly ?int $answerId = null,
-        string $message = 'This answer does not meet publication completeness requirements.',
+        ?string $message = null,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, Response::HTTP_UNPROCESSABLE_ENTITY, $previous);
+        parent::__construct($this->resolveMessage($message), Response::HTTP_UNPROCESSABLE_ENTITY, $previous);
+    }
+
+    private function resolveMessage(?string $message): string
+    {
+        if ($message !== null) {
+            return $message;
+        }
+
+        $translated = __(self::TRANSLATION_KEY);
+
+        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
     }
 
     /**

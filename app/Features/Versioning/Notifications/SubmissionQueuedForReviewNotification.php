@@ -47,16 +47,34 @@ class SubmissionQueuedForReviewNotification extends Notification implements Shou
     public function toMail(object $notifiable): MailMessage
     {
         $label = str_replace('_', ' ', $this->versionableType);
+        $parameters = [
+            'type' => $label,
+            'id' => (string) $this->versionableId,
+            'version' => (string) $this->versionNumber,
+            'author' => $this->submittedByName,
+        ];
 
         $mail = (new MailMessage)
-            ->subject("Pending review: {$label} #{$this->versionableId} (v{$this->versionNumber})")
-            ->line("A new {$label} submission (v{$this->versionNumber}) by {$this->submittedByName} is waiting for review.");
+            ->subject($this->translate('common.notifications.queued_subject', $parameters))
+            ->line($this->translate('common.notifications.queued_intro', $parameters));
 
         if ($this->summary !== null && $this->summary !== '') {
             $mail->line($this->summary);
         }
 
-        return $mail->line('Please open the moderation queue to inspect and review this submission.');
+        return $mail->line($this->translate('common.notifications.queued_action_prompt'));
+    }
+
+    /**
+     * Resolve a localized string message for mail rendering.
+     *
+     * @param  array<string, string>  $replace
+     */
+    private function translate(string $key, array $replace = []): string
+    {
+        $translated = __($key, $replace);
+
+        return is_string($translated) ? $translated : $key;
     }
 
     /**

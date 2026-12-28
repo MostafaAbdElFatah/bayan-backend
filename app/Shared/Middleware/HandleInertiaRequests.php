@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shared\Middleware;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Shared\Data\UserSharedDataResolver;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    private const string SIDEBAR_COOKIE = 'sidebar_state';
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -20,15 +21,9 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
-    public function version(Request $request): ?string
-    {
-        return parent::version($request);
-    }
+    public function __construct(
+        private readonly UserSharedDataResolver $userSharedDataResolver,
+    ) {}
 
     /**
      * Define the props that are shared by default.
@@ -39,58 +34,37 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $activeLanguage = $request->attributes->get(ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE)
-            ?? ResolveActiveLanguage::fallbackLocale();
-        $availableLanguages = $request->attributes->get(ResolveActiveLanguage::AVAILABLE_LANGUAGES_ATTRIBUTE) ?? [];
-
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $this->resolveUserPayload($request),
+                'user' => $this->userSharedDataResolver->resolve($request->user()),
             ],
-            'locale' => [
-                'active' => $activeLanguage,
-                'available' => $availableLanguages,
-            ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'locale' => $this->resolveLocaleData($request),
+            'sidebarOpen' => $this->isSidebarOpen($request),
         ];
     }
 
     /**
-     * Build the shared authenticated user payload including Spatie roles and permissions.
+     * Read localization props populated on the request attributes by ResolveActiveLanguage.
      *
-     * @return array<string, mixed>|null
+     * @return array{active: mixed, available: mixed}
      */
-    private function resolveUserPayload(Request $request): ?array
+    private function resolveLocaleData(Request $request): array
     {
-        $user = $request->user();
-
-        if ($user === null) {
-            return null;
-        }
-
-        /** @var list<string> $roles */
-        $roles = $user->getRoleNames()->values()->all();
-
-        /** @var list<string> $permissions */
-        $permissions = $user->getAllPermissions()
-            ->map(static fn (Model $permission): string => (string) $permission->getAttribute('name'))
-            ->values()
-            ->all();
-
-        $unreadNotificationsCount = DB::table('notifications')
-            ->where('notifiable_type', $user->getMorphClass())
-            ->where('notifiable_id', $user->getKey())
-            ->whereNull('read_at')
-            ->count();
-
         return [
-            ...$user->toArray(),
-            'roles' => $roles,
-            'permissions' => $permissions,
-            'is_active' => (bool) $user->getAttribute('is_active'),
-            'unread_notifications_count' => $unreadNotificationsCount,
+            'active' => $request->attributes->get(ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE)
+                ?? ResolveActiveLanguage::fallbackLocale(),
+            'available' => $request->attributes->get(ResolveActiveLanguage::AVAILABLE_LANGUAGES_ATTRIBUTE) ?? [],
         ];
+    }
+
+    /**
+     * Determine whether the sidebar is open from the sidebar state cookie.
+     */
+    private function isSidebarOpen(Request $request): bool
+    {
+        return ! $request->hasCookie(self::SIDEBAR_COOKIE)
+            || $request->cookie(self::SIDEBAR_COOKIE) === 'true';
     }
 }

@@ -15,14 +15,27 @@ final class StaleBaseVersionConflictException extends RuntimeException implement
 {
     public const string ERROR_CODE = 'STALE_BASE_VERSION';
 
+    public const string TRANSLATION_KEY = 'common.stale_base_version';
+
     public function __construct(
         public readonly ?int $versionId = null,
         public readonly ?int $baseVersionId = null,
         public readonly ?int $latestApprovedVersionId = null,
-        string $message = 'The proposed version is based on an outdated approved version.',
+        ?string $message = null,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, Response::HTTP_CONFLICT, $previous);
+        parent::__construct($this->resolveMessage($message), Response::HTTP_CONFLICT, $previous);
+    }
+
+    private function resolveMessage(?string $message): string
+    {
+        if ($message !== null) {
+            return $message;
+        }
+
+        $translated = __(self::TRANSLATION_KEY);
+
+        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
     }
 
     /**

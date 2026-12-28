@@ -157,7 +157,7 @@ describe('Foundational domain models, seeders, and Spatie RBAC', function (): vo
 
 describe('ResolveActiveLanguage middleware', function (): void {
     it('falls back gracefully when no active languages exist', function (): void {
-        $middleware = new ResolveActiveLanguage;
+        $middleware = app(ResolveActiveLanguage::class);
         $request = Request::create('/test-locale', 'GET');
 
         $response = $middleware->handle($request, static function (Request $req): Response {
@@ -183,7 +183,7 @@ describe('ResolveActiveLanguage middleware', function (): void {
         $seededActiveCount = Language::query()->active()->count();
         Language::factory()->inactive()->create(['code' => 'eo', 'name' => 'Esperanto']);
 
-        $middleware = new ResolveActiveLanguage;
+        $middleware = app(ResolveActiveLanguage::class);
 
         $defaultRequest = Request::create('/test-locale', 'GET');
         $middleware->handle($defaultRequest, static fn (): Response => response('ok'));

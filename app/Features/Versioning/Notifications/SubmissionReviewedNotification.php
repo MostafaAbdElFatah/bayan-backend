@@ -45,21 +45,42 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
     {
         $label = str_replace('_', ' ', $this->versionableType);
         $decisionLabel = $this->decision->value;
+        $parameters = [
+            'decision' => $decisionLabel,
+            'type' => $label,
+            'id' => (string) $this->versionableId,
+            'version' => (string) $this->versionNumber,
+            'reviewer' => $this->reviewerName,
+        ];
 
         $mail = (new MailMessage)
-            ->subject("Submission {$decisionLabel}: {$label} #{$this->versionableId} (v{$this->versionNumber})")
-            ->line("Your {$label} submission (v{$this->versionNumber}) was {$decisionLabel} by {$this->reviewerName}.");
+            ->subject($this->translate('common.notifications.reviewed_subject', $parameters))
+            ->line($this->translate('common.notifications.reviewed_intro', $parameters));
 
         if ($this->commentBody !== null && $this->commentBody !== '') {
             $commentHeading = $this->commentType !== null
-                ? 'Reviewer note ('.str_replace('_', ' ', $this->commentType->value).'):'
-                : 'Reviewer note:';
+                ? $this->translate('common.notifications.reviewer_note_typed', [
+                    'type' => str_replace('_', ' ', $this->commentType->value),
+                ])
+                : $this->translate('common.notifications.reviewer_note');
 
             $mail->line($commentHeading)
                 ->line($this->commentBody);
         }
 
         return $mail;
+    }
+
+    /**
+     * Resolve a localized string message for mail rendering.
+     *
+     * @param  array<string, string>  $replace
+     */
+    private function translate(string $key, array $replace = []): string
+    {
+        $translated = __($key, $replace);
+
+        return is_string($translated) ? $translated : $key;
     }
 
     /**

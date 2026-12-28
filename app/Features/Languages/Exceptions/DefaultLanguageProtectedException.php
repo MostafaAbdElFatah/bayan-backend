@@ -15,13 +15,26 @@ final class DefaultLanguageProtectedException extends RuntimeException implement
 {
     public const string ERROR_CODE = 'DEFAULT_LANGUAGE_PROTECTED';
 
+    public const string TRANSLATION_KEY = 'common.default_language_protected';
+
     public function __construct(
         public readonly ?int $languageId = null,
         public readonly ?string $languageCode = null,
-        string $message = 'The default platform language cannot be deactivated or deleted.',
+        ?string $message = null,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, Response::HTTP_CONFLICT, $previous);
+        parent::__construct($this->resolveMessage($message), Response::HTTP_CONFLICT, $previous);
+    }
+
+    private function resolveMessage(?string $message): string
+    {
+        if ($message !== null) {
+            return $message;
+        }
+
+        $translated = __(self::TRANSLATION_KEY);
+
+        return is_string($translated) ? $translated : self::TRANSLATION_KEY;
     }
 
     /**
