@@ -5,6 +5,7 @@ import {
     ChevronLeft,
     ChevronRight,
     FolderTree,
+    Plus,
     Search,
     Tag as TagIcon,
     X,
@@ -50,12 +51,21 @@ export default function QuestionsIndexPage({
     tags,
     filters,
 }: QuestionsIndexPageProps) {
-    const { locale } = usePage().props;
+    const { auth, locale } = usePage().props;
     const { t, i18n: activeI18n } = useTranslation([
         'questions',
         'categories',
         'common',
     ]);
+
+    const userPermissions = auth.user?.permissions ?? [];
+    const userRoles = auth.user?.roles ?? [];
+    const canAskQuestion =
+        auth.user !== null &&
+        auth.user.is_active !== false &&
+        (userRoles.includes('super-admin') ||
+            userPermissions.includes('questions.submit') ||
+            userPermissions.includes('questions.publish'));
 
     const activeCode =
         locale?.active.code ?? activeI18n.resolvedLanguage ?? DEFAULT_LOCALE;
@@ -126,13 +136,33 @@ export default function QuestionsIndexPage({
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
                 {/* Page Header & 4-Vector Search Bar */}
                 <header className="flex flex-col gap-5 border-b border-border pb-6">
-                    <div className="flex flex-col gap-2">
-                        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                            {pageTitle}
-                        </h1>
-                        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            {pageSubtitle}
-                        </p>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex flex-col gap-2">
+                            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                                {pageTitle}
+                            </h1>
+                            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+                                {pageSubtitle}
+                            </p>
+                        </div>
+
+                        {canAskQuestion && (
+                            <Button
+                                asChild
+                                className="shrink-0 gap-1.5"
+                                data-test="ask-question-link"
+                            >
+                                <Link href={questionsRoutes.create()} prefetch>
+                                    <Plus
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {t('questions:actions.askQuestion')}
+                                    </span>
+                                </Link>
+                            </Button>
+                        )}
                     </div>
 
                     <Form

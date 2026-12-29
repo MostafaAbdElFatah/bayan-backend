@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Features\Comments\Controllers\ContributorCommentController;
 use App\Features\Dbml\Controllers\DbmlStudioController;
+use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +23,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dbml/generate', [DbmlStudioController::class, 'generate'])
         ->middleware('throttle:20,1')
         ->name('dbml.generate');
+
+    Route::middleware(RateLimiterType::AUTHENTICATED_WRITE->middleware())->group(function (): void {
+        Route::get('/questions/create', [ContributorQuestionController::class, 'create'])
+            ->middleware('permission:questions.submit|questions.publish')
+            ->name('questions.create');
+        Route::post('/questions', [ContributorQuestionController::class, 'store'])
+            ->middleware('permission:questions.submit|questions.publish')
+            ->name('questions.store');
+        Route::delete('/questions/{question}', [ContributorQuestionController::class, 'destroy'])
+            ->whereNumber('question')
+            ->middleware('permission:questions.submit|questions.moderate')
+            ->name('questions.destroy');
+
+        Route::post('/questions/{question}/comments', [ContributorCommentController::class, 'store'])
+            ->whereNumber('question')
+            ->middleware('permission:comments.create')
+            ->name('questions.comments.store');
+        Route::patch('/comments/{comment}', [ContributorCommentController::class, 'update'])
+            ->whereNumber('comment')
+            ->middleware('permission:comments.create|comments.moderate')
+            ->name('comments.update');
+        Route::delete('/comments/{comment}', [ContributorCommentController::class, 'destroy'])
+            ->whereNumber('comment')
+            ->middleware('permission:comments.create|comments.moderate')
+            ->name('comments.destroy');
+    });
 });
 
 require __DIR__.'/settings.php';

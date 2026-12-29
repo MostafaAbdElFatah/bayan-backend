@@ -86,6 +86,7 @@ class PublicQuestionController
                 'categories' => $resolvedDetail['categories'],
                 'tags' => $resolvedDetail['tags'],
                 'created_at' => $question->created_at?->toIso8601ZuluString(),
+                'can_delete' => $request->user()?->can('delete', $question) ?? false,
             ],
             'fallbackNotice' => [
                 'applied' => $resolvedMeta['fallback_applied'],

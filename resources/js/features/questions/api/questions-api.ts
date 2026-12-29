@@ -1,5 +1,10 @@
-import { home } from '@/routes';
-import { index, show } from '@/routes/questions';
+import { home, login } from '@/routes';
+import {
+    destroy as destroyComment,
+    update as updateComment,
+} from '@/routes/comments';
+import { create, destroy, index, show, store } from '@/routes/questions';
+import { store as storeComment } from '@/routes/questions/comments';
 import type { QuestionSortOrder } from '../types/question.types';
 
 export type QuestionBrowseQuery = {
@@ -48,9 +53,21 @@ function buildCleanQueryRecord(
 
 export const questionsRoutes = {
     home,
+    login,
     index,
     indexForm: index.form,
     show,
+    create,
+    store,
+    storeForm: store.form,
+    destroy,
+    destroyForm: destroy.form,
+    storeComment,
+    storeCommentForm: storeComment.form,
+    updateComment,
+    updateCommentForm: updateComment.form,
+    destroyComment,
+    destroyCommentForm: destroyComment.form,
     browseUrl(query: QuestionBrowseQuery = {}): string {
         const cleaned = buildCleanQueryRecord(query);
 

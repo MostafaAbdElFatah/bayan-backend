@@ -3,6 +3,35 @@
         "title": "Published Questions & Knowledge Base",
         "subtitle": "Browse peer-reviewed questions and search across questions, answers, tags, and categories in your selected language."
     },
+    "actions": {
+        "askQuestion": "Ask a Question",
+        "deleteQuestion": "Delete question",
+        "confirmDeleteTitle": "Delete this question?",
+        "confirmDeleteDescription": "This question will be soft-deleted and hidden from listings while preserving its historical revision audit trail.",
+        "confirmDeleteButton": "Confirm delete",
+        "cancel": "Cancel"
+    },
+    "create": {
+        "pageTitle": "Submit a New Question",
+        "subtitle": "Contribute a scholarly question in an active language and attach relevant categories and tags.",
+        "pendingNoticeTitle": "Editorial Moderation Notice",
+        "pendingNoticeBody": "Every contributor question remains in a pending review state and is hidden from public browsing and search until approved by an authorized reviewer or administrator.",
+        "fields": {
+            "languageLabel": "Question language",
+            "titleLabel": "Question title",
+            "titlePlaceholder": "State the inquiry clearly and concisely...",
+            "bodyLabel": "Question details & context",
+            "bodyPlaceholder": "Provide full scholarly context, cited claims, or methodological framing (at least 20 characters)...",
+            "bodyHint": "Minimum 20 characters. Write clearly in the selected language.",
+            "categoriesLabel": "Question categories (optional)",
+            "categoriesEmpty": "No approved question categories are available for this language yet.",
+            "tagsLabel": "Thematic tags (optional)",
+            "tagsEmpty": "No approved tags are available for this language yet.",
+            "publishImmediatelyLabel": "Publish immediately as approved (official editorial question)"
+        },
+        "submitButton": "Submit question",
+        "submittingButton": "Submitting..."
+    },
     "search": {
         "placeholder": "Search questions, answers, tags, or categories...",
         "button": "Search",

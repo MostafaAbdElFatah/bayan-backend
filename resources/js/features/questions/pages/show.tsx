@@ -1,15 +1,18 @@
-import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
-import {
-    ArrowLeft,
-    ArrowRight,
-    BookMarked,
-    Link2,
-    MessageSquare,
-} from 'lucide-react';
+import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight, BookMarked, Link2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/shared/components/ui/dialog/dialog';
 import { Skeleton } from '@/shared/components/ui/skeleton/skeleton';
 import {
     DEFAULT_LOCALE,
@@ -22,6 +25,7 @@ import type { BreadcrumbItem, SharedLanguage } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
 import { FallbackTranslationBanner } from '../components/fallback-translation-banner';
 import { MethodologyStepsTimeline } from '../components/methodology-steps-timeline';
+import { QuestionCommentsSection } from '../components/question-comments-section';
 import type {
     PublishedAnswerItem,
     QuestionShowPageProps,
@@ -209,13 +213,32 @@ export default function QuestionShowPage({
     relatedQuestions,
     comments,
 }: QuestionShowPageProps) {
-    const { locale } = usePage().props;
+    const { auth, locale } = usePage().props;
     const { t, i18n: activeI18n } = useTranslation([
         'questions',
         'answers',
         'comments',
         'common',
     ]);
+
+    const currentUser = auth.user;
+    const currentUserId =
+        currentUser?.id !== null && currentUser?.id !== undefined
+            ? Number(currentUser.id)
+            : null;
+    const userPermissions = currentUser?.permissions ?? [];
+    const userRoles = currentUser?.roles ?? [];
+    const isSuperAdmin = userRoles.includes('super-admin');
+    const fallbackCanDelete =
+        currentUser !== null &&
+        currentUser.is_active !== false &&
+        (isSuperAdmin ||
+            userPermissions.includes('questions.moderate') ||
+            (currentUserId !== null &&
+                question.author?.id === currentUserId &&
+                userPermissions.includes('questions.submit') &&
+                answers.length === 0));
+    const canDeleteQuestion = question.can_delete ?? fallbackCanDelete;
 
     const activeCode =
         locale?.active.code ?? activeI18n.resolvedLanguage ?? DEFAULT_LOCALE;
@@ -255,7 +278,7 @@ export default function QuestionShowPage({
             <Head title={questionTitle} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
-                <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <Button variant="ghost" size="sm" className="-ms-2" asChild>
                         <Link
                             href={questionsRoutes.browseUrl({
@@ -268,6 +291,65 @@ export default function QuestionShowPage({
                             </span>
                         </Link>
                     </Button>
+
+                    {canDeleteQuestion && (
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="gap-1.5 text-destructive hover:text-destructive"
+                                    data-test="delete-question-trigger"
+                                >
+                                    <Trash2
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {t('questions:actions.deleteQuestion')}
+                                    </span>
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>
+                                    {t('questions:actions.confirmDeleteTitle')}
+                                </DialogTitle>
+                                <DialogDescription>
+                                    {t(
+                                        'questions:actions.confirmDeleteDescription',
+                                    )}
+                                </DialogDescription>
+
+                                <Form
+                                    {...questionsRoutes.destroyForm(
+                                        question.id,
+                                    )}
+                                >
+                                    {({ processing }) => (
+                                        <DialogFooter className="gap-2">
+                                            <DialogClose asChild>
+                                                <Button variant="secondary">
+                                                    {t(
+                                                        'questions:actions.cancel',
+                                                    )}
+                                                </Button>
+                                            </DialogClose>
+                                            <Button
+                                                type="submit"
+                                                variant="destructive"
+                                                disabled={processing}
+                                                data-test="confirm-delete-question-button"
+                                            >
+                                                {t(
+                                                    'questions:actions.confirmDeleteButton',
+                                                )}
+                                            </Button>
+                                        </DialogFooter>
+                                    )}
+                                </Form>
+                            </DialogContent>
+                        </Dialog>
+                    )}
                 </div>
 
                 {/* Clarification Q3 Missing-Translation Fallback Notice */}
@@ -401,61 +483,12 @@ export default function QuestionShowPage({
                             )}
                         </section>
 
-                        {/* Deferred Reader Comments */}
-                        <section
-                            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
-                            aria-labelledby="question-comments-heading"
-                            data-test="deferred-comments-section"
-                        >
-                            <div className="flex items-center gap-2">
-                                <MessageSquare
-                                    className="size-4 text-muted-foreground"
-                                    aria-hidden="true"
-                                />
-                                <h2
-                                    id="question-comments-heading"
-                                    className="text-base font-semibold text-foreground"
-                                >
-                                    {t('comments:heading')}
-                                </h2>
-                            </div>
-
-                            {comments === undefined ? (
-                                <DeferredPanelSkeleton rows={3} />
-                            ) : comments.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('comments:empty')}
-                                </p>
-                            ) : (
-                                <ul className="flex flex-col divide-y divide-border">
-                                    {comments.map((comment) => (
-                                        <li
-                                            key={comment.id}
-                                            className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
-                                            lang={comment.language_code}
-                                            dir={getLocaleDirection(
-                                                comment.language_code,
-                                            )}
-                                        >
-                                            <p className="text-sm leading-relaxed text-foreground">
-                                                {comment.body}
-                                            </p>
-                                            {comment.author && (
-                                                <span className="text-xs text-muted-foreground">
-                                                    {t(
-                                                        'common:attribution.byAuthor',
-                                                        {
-                                                            name: comment.author
-                                                                .name,
-                                                        },
-                                                    )}
-                                                </span>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </section>
+                        {/* Deferred Reader Comments, Inline Composer & Owner Controls */}
+                        <QuestionCommentsSection
+                            questionId={question.id}
+                            activeCode={activeCode}
+                            comments={comments}
+                        />
                     </div>
 
                     {/* Secondary Deferred Related Questions Rail */}

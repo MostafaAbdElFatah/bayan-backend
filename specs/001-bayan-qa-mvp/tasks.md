@@ -174,10 +174,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 4D: US2 Thin Controllers, Routes & Contributor Inertia UI (4 Small Tasks)
 
-- [ ] T080 [P] [US2] Add `store` and `destroy` actions to `app/Features/Questions/Controllers/QuestionController.php` and create `CommentController` (`store`, `update`, `destroy`) in `app/Features/Comments/Controllers/CommentController.php`
-- [ ] T081 [P] [US2] Create thin `app/Features/Questions/Controllers/ContributorQuestionController.php` (`create`, `store`, `destroy`) and `app/Features/Comments/Controllers/ContributorCommentController.php` (`store`, `update`, `destroy`)
-- [ ] T082 [US2] Wire permission-protected contributor question & comment routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [ ] T083 [US2] Implement `questions/create.tsx` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show.tsx` in `resources/js/pages/questions/create.tsx` and `resources/js/pages/questions/show.tsx`
+- [X] T080 [P] [US2] Add `store` and `destroy` actions to `app/Features/Questions/Controllers/QuestionController.php` and create `CommentController` (`store`, `update`, `destroy`) in `app/Features/Comments/Controllers/CommentController.php`
+- [X] T081 [P] [US2] Create thin `app/Features/Questions/Controllers/ContributorQuestionController.php` (`create`, `store`, `destroy`) and `app/Features/Comments/Controllers/ContributorCommentController.php` (`store`, `update`, `destroy`)
+- [X] T082 [US2] Wire permission-protected contributor question & comment routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
+- [X] T083 [US2] Implement `questions/create.tsx` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show.tsx` in `resources/js/pages/questions/create.tsx` and `resources/js/pages/questions/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 2 registration `user` role assignment, contributor questions/comments, and user anonymization pass all Pest & Larastan checks.
 

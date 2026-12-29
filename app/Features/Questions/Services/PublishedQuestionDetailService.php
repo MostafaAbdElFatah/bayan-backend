@@ -194,6 +194,34 @@ final class PublishedQuestionDetailService
     }
 
     /**
+     * List active platform languages ordered with the default language first.
+     *
+     * @return list<array{id: int, code: string, name: string, direction: string, is_default: bool}>
+     */
+    public function getActiveLanguageOptions(): array
+    {
+        $languages = Language::query()
+            ->active()
+            ->orderByDesc('is_default')
+            ->orderBy('code')
+            ->get(['id', 'code', 'name', 'direction', 'is_default']);
+
+        $options = [];
+
+        foreach ($languages as $language) {
+            $options[] = [
+                'id' => $language->id,
+                'code' => $language->code,
+                'name' => $language->name,
+                'direction' => $language->direction->value,
+                'is_default' => $language->is_default,
+            ];
+        }
+
+        return $options;
+    }
+
+    /**
      * Build the hierarchical question category filter tree strictly for approved translations in the active language.
      *
      * @return list<array{id: int, slug: string, name: string|null, description: string|null, children: list<array{id: int, slug: string, name: string|null, description: string|null}>}>

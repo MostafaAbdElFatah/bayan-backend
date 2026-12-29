@@ -155,6 +155,7 @@ export type QuestionDetailPayload = {
     categories: TaxonomySummaryChip[];
     tags: TaxonomySummaryChip[];
     created_at: string | null;
+    can_delete?: boolean;
 };
 
 export type RelatedQuestionItem = {
@@ -175,6 +176,20 @@ export type QuestionsIndexPageProps = {
     categories: QuestionCategoryNode[];
     tags: QuestionTagOption[];
     filters: QuestionDiscoveryFilters;
+};
+
+export type QuestionLanguageOption = {
+    id: number;
+    code: string;
+    name: string;
+    direction: TextDirection;
+    is_default: boolean;
+};
+
+export type QuestionCreatePageProps = {
+    languages: QuestionLanguageOption[];
+    questionCategories: QuestionCategoryNode[];
+    tags: QuestionTagOption[];
 };
 
 export type QuestionShowPageProps = {
