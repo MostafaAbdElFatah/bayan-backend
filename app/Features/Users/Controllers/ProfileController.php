@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Users\Controllers;
 
+use App\Features\Users\Actions\DeactivateOrAnonymizeUser;
+use App\Features\Users\Models\User;
 use App\Features\Users\Requests\ProfileDeleteRequest;
 use App\Features\Users\Requests\ProfileUpdateRequest;
 use App\Shared\Controllers\Controller;
@@ -51,19 +53,22 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's profile.
+     * Deactivate/anonymize or delete the authenticated user's profile.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
-    {
+    public function destroy(
+        ProfileDeleteRequest $request,
+        DeactivateOrAnonymizeUser $deactivateOrAnonymizeUser,
+    ): RedirectResponse {
+        /** @var User $user */
         $user = $request->user();
 
-        Auth::logout();
+        $deactivateOrAnonymizeUser->handle($user);
 
-        $user->delete();
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return to_route('home');
     }
 }

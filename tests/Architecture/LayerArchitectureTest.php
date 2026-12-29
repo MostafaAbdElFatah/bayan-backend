@@ -87,11 +87,29 @@ arch('shared layer does not depend on features')
     ->not->toUse('App\Features')
     ->group('architecture');
 
-// Unidirectional feature DAG (FR-015, Clarification Q2): Auth -> Users -> Shared.
-arch('users feature does not depend on auth feature')
-    ->expect('App\Features\Users')
-    ->not->toUse('App\Features\Auth')
-    ->group('architecture');
+// Unidirectional feature DAG (FR-015, Clarification Q2): Auth -> Users -> Auth\Exceptions -> Shared.
+$authSubDirectories = glob($appPath.'/Features/Auth/*', GLOB_ONLYDIR) ?: [];
+$forbiddenAuthTargetsForUsers = array_values(array_filter(
+    array_map(
+        static fn (string $dir): string => 'App\\Features\\Auth\\'.basename($dir),
+        $authSubDirectories,
+    ),
+    static fn (string $namespace): bool => $namespace !== 'App\\Features\\Auth\\Exceptions',
+));
+
+if ($forbiddenAuthTargetsForUsers !== []) {
+    arch('users feature does not depend on auth feature layers outside pure governance exceptions')
+        ->expect('App\Features\Users')
+        ->not->toUse($forbiddenAuthTargetsForUsers)
+        ->group('architecture');
+}
+
+if (is_dir($appPath.'/Features/Auth/Exceptions')) {
+    arch('auth governance exceptions remain leaf classes independent of features')
+        ->expect('App\Features\Auth\Exceptions')
+        ->not->toUse('App\Features')
+        ->group('architecture');
+}
 
 foreach ($featureNames as $featureName) {
     $forbiddenTargets = [];

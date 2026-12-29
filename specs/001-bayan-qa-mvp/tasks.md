@@ -167,10 +167,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [X] T074 [US2] Implement `SubmitQuestion` Action (`DB::transaction`: creates `Question (pending)`, initial `QuestionTranslation (pending)`, `Version #1 (pending)`, syncs categories/tags, dispatches `SubmissionQueuedForReviewNotification`; supports direct `approved` publish when actor holds `questions.publish`) in `app/Features/Questions/Actions/SubmitQuestion.php`
 - [X] T075 [US2] Implement `SoftDeleteQuestion` Action (`DB::transaction` + `lockForUpdate()`: throws `QuestionHasAnswersDeletionException` unless actor holds `questions.moderate` when answers exist) in `app/Features/Questions/Actions/SoftDeleteQuestion.php`
-- [ ] T076 [P] [US2] Implement `CreateComment` Action (records `Comment` and `Version #1`) in `app/Features/Comments/Actions/CreateComment.php`
-- [ ] T077 [P] [US2] Implement `UpdateComment` and `SoftDeleteComment` Actions in `app/Features/Comments/Actions/UpdateComment.php` and `app/Features/Comments/Actions/SoftDeleteComment.php`
-- [ ] T078 [US2] Implement `DeactivateOrAnonymizeUser` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException`, detaches Spatie roles/permissions, scrubs PII, revokes passkeys/sessions/2FA, sets `is_active = false` & `anonymized_at` when historical records exist) in `app/Features/Users/Actions/DeactivateOrAnonymizeUser.php`
-- [ ] T079 [US2] Refactor `ProfileController::destroy` to delegate to `DeactivateOrAnonymizeUser` (`FR-020`, Principle I) in `app/Features/Users/Controllers/ProfileController.php`
+- [X] T076 [P] [US2] Implement `CreateComment` Action (records `Comment` and `Version #1`) in `app/Features/Comments/Actions/CreateComment.php`
+- [X] T077 [P] [US2] Implement `UpdateComment` and `SoftDeleteComment` Actions in `app/Features/Comments/Actions/UpdateComment.php` and `app/Features/Comments/Actions/SoftDeleteComment.php`
+- [X] T078 [US2] Implement `DeactivateOrAnonymizeUser` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException`, detaches Spatie roles/permissions, scrubs PII, revokes passkeys/sessions/2FA, sets `is_active = false` & `anonymized_at` when historical records exist) in `app/Features/Users/Actions/DeactivateOrAnonymizeUser.php`
+- [X] T079 [US2] Refactor `ProfileController::destroy` to delegate to `DeactivateOrAnonymizeUser` (`FR-020`, Principle I) in `app/Features/Users/Controllers/ProfileController.php`
 
 ### Sub-Phase 4D: US2 Thin Controllers, Routes & Contributor Inertia UI (4 Small Tasks)
 
