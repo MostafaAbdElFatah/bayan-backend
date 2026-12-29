@@ -93,6 +93,15 @@ describe('Public languages, categories, and tags discovery endpoints', function 
             ->assertJsonPath('data.0.children.0.name', 'Existence of God')
             ->assertJsonMissing(['slug' => 'pending-topic'])
             ->assertJsonMissing(['slug' => 'rational-arguments']);
+
+        $this->getJson('/api/v1/categories?type=question&lang=en')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'creed-and-faith');
+
+        $this->getJson('/api/v1/categories?type=invalid&lang=en')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type']);
     });
 
     it('lists paginated tags with approved translations in the active language and optional name filtering on GET /api/v1/tags', function (): void {

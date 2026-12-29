@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Localization;
 
+use App\Shared\Enums\TextDirection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -37,7 +38,7 @@ class AvailableLanguageProvider
                         'id' => (int) $row->id,
                         'code' => (string) $row->code,
                         'name' => (string) $row->name,
-                        'direction' => (string) $row->direction,
+                        'direction' => (TextDirection::tryFromMixed($row->direction) ?? TextDirection::Rtl)->wireValue(),
                         'is_default' => (bool) $row->is_default,
                     ])
                     ->values()

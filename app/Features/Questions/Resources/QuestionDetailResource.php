@@ -56,7 +56,7 @@ class QuestionDetailResource extends LocalizedJsonResource
 
         return [
             'id' => $this->id,
-            'status' => $this->status->value,
+            'status' => $this->status->wireValue(),
             'author' => $this->whenLoaded('author', fn (): array => [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
@@ -65,7 +65,7 @@ class QuestionDetailResource extends LocalizedJsonResource
                 'id' => $displayedTranslation->id,
                 'language' => $displayedTranslation->relationLoaded('language') ? [
                     'code' => $displayedTranslation->language->code,
-                    'direction' => $displayedTranslation->language->direction->value,
+                    'direction' => $displayedTranslation->language->direction->wireValue(),
                 ] : null,
                 'title' => $displayedTranslation->title,
                 'body' => $displayedTranslation->body,
@@ -293,7 +293,7 @@ class QuestionDetailResource extends LocalizedJsonResource
                     'id' => $answerTranslation->id,
                     'language' => $answerTranslation->relationLoaded('language') ? [
                         'code' => $answerTranslation->language->code,
-                        'direction' => $answerTranslation->language->direction->value,
+                        'direction' => $answerTranslation->language->direction->wireValue(),
                     ] : null,
                     'short_answer' => $answerTranslation->short_answer,
                     'detailed_answer' => $answerTranslation->detailed_answer,

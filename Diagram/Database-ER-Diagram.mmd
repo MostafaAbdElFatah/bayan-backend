@@ -38,9 +38,10 @@ erDiagram
         string name
         string email UK
         string password
-        string role
+        boolean is_active
         datetime created_at
         datetime updated_at
+        datetime deleted_at
     }
 
     QUESTIONS {
@@ -73,7 +74,7 @@ erDiagram
     CATEGORIES {
         bigint id PK
         bigint parent_id FK "parent category ID, null for a top-level category"
-        unsignedInt type "1=question, 2=answer"
+        smallint type "1=question, 2=answer"
         jsonb name
         string slug UK
         jsonb description
@@ -114,8 +115,8 @@ erDiagram
     RESPONSE_METHODOLOGY_STEPS {
         bigint id PK
         bigint answer_id FK
-        unsignedInt methodology_type "1=descriptive, 2=experimental, 3=analytical, 4=comparative, 5=historical, 6=inductive, 7=deductive"
-        int step_order
+        smallint methodology_type "1=descriptive, 2=experimental, 3=analytical, 4=comparative, 5=historical, 6=inductive, 7=deductive"
+        smallint step_order
         jsonb name
         jsonb description
         datetime created_at
@@ -129,7 +130,7 @@ erDiagram
         int version_number "sequence number per versioned record"
         bigint base_version_id FK "version this edit started from, null for the first"
         jsonb snapshot "full content at this version"
-        string status "pending, approved or rejected"
+        smallint status "0=pending, 1=approved, 2=rejected"
         bigint submitted_by FK "user who submitted the change"
         bigint reviewed_by FK "reviewer, null until reviewed"
         datetime reviewed_at "review time, null until reviewed"
@@ -141,7 +142,7 @@ erDiagram
         bigint version_id FK "version being reviewed"
         bigint user_id FK "comment author"
         jsonb body "comment content"
-        string comment_type "general, change request or rejection reason"
+        smallint comment_type "0=general, 1=change_request, 2=rejection"
         datetime created_at "creation time"
         datetime updated_at "last edit time"
     }

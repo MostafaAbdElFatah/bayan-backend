@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Shared\Enums;
 
-enum ContentStatus: string
+use App\Shared\Traits\HasLocalizedEnum;
+
+enum ContentStatus: int
 {
-    case Pending = 'pending';
-    case Approved = 'approved';
-    case Rejected = 'rejected';
+    use HasLocalizedEnum;
+
+    case Pending = 0;
+    case Approved = 1;
+    case Rejected = 2;
 }

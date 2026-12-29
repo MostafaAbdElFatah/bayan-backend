@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Enums\ContentStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -27,7 +28,7 @@ return new class extends Migration
             $table->foreignId('language_id')->constrained('languages')->restrictOnDelete();
             $table->string('name', 160);
             $table->text('description')->nullable();
-            $table->string('status', 20)->default('approved');
+            $table->unsignedTinyInteger('status')->default(ContentStatus::Approved->value);
             $table->foreignId('translated_by')->constrained('users')->restrictOnDelete();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamp('reviewed_at')->nullable();

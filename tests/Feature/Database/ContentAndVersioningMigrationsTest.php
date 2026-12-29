@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Features\Answers\Enums\MethodologyType;
+use App\Features\Categories\Enums\CategoryType;
 use App\Features\Users\Models\User;
+use App\Features\Versioning\Enums\VersionCommentType;
+use App\Shared\Enums\ContentStatus;
+use App\Shared\Enums\TextDirection;
+use App\Shared\Enums\VersionStatus;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +22,7 @@ function insertTestLanguage(string $code = 'ar', bool $isDefault = true): int
     return DB::table('languages')->insertGetId([
         'code' => $code,
         'name' => strtoupper($code),
-        'direction' => $code === 'ar' ? 'rtl' : 'ltr',
+        'direction' => ($code === 'ar' ? TextDirection::Rtl : TextDirection::Ltr)->value,
         'is_active' => true,
         'is_default' => $isDefault,
         'created_at' => now(),
@@ -68,7 +74,7 @@ it('enforces question, answer, and methodology translation uniqueness and restri
     $questionId = insertTestQuestion($user->id);
 
     $question = DB::table('questions')->where('id', $questionId)->first();
-    expect($question->status)->toBe('pending');
+    expect((int) $question->status)->toBe(ContentStatus::Pending->value);
 
     DB::table('question_translations')->insert([
         'question_id' => $questionId,
@@ -97,7 +103,7 @@ it('enforces question, answer, and methodology translation uniqueness and restri
         'updated_at' => now(),
     ]);
 
-    expect(DB::table('answers')->where('id', $answerId)->value('status'))->toBe('pending');
+    expect((int) DB::table('answers')->where('id', $answerId)->value('status'))->toBe(ContentStatus::Pending->value);
 
     expect(fn () => DB::table('questions')->where('id', $questionId)->delete())
         ->toThrow(QueryException::class);
@@ -124,7 +130,7 @@ it('enforces question, answer, and methodology translation uniqueness and restri
 
     $stepId = DB::table('response_methodology_steps')->insertGetId([
         'answer_id' => $answerId,
-        'methodology_type' => 1,
+        'methodology_type' => MethodologyType::Descriptive->value,
         'step_order' => 1,
         'created_at' => now(),
         'updated_at' => now(),
@@ -132,7 +138,7 @@ it('enforces question, answer, and methodology translation uniqueness and restri
 
     expect(fn () => DB::table('response_methodology_steps')->insert([
         'answer_id' => $answerId,
-        'methodology_type' => 2,
+        'methodology_type' => MethodologyType::Experimental->value,
         'step_order' => 1,
         'created_at' => now(),
         'updated_at' => now(),
@@ -205,7 +211,7 @@ it('enforces pivot composite keys, cascades, and related_questions ordered pair 
 
     $categoryId = DB::table('categories')->insertGetId([
         'parent_id' => null,
-        'type' => 1,
+        'type' => CategoryType::Question->value,
         'slug' => 'philosophy',
         'created_at' => now(),
         'updated_at' => now(),
@@ -287,7 +293,7 @@ it('enforces version sequence uniqueness, self-FK restrict, and version_comments
         'version_number' => 1,
         'base_version_id' => null,
         'snapshot' => json_encode(['category_ids' => [], 'tag_ids' => []]),
-        'status' => 'approved',
+        'status' => VersionStatus::Approved->value,
         'submitted_by' => $user->id,
     ]);
 
@@ -297,7 +303,7 @@ it('enforces version sequence uniqueness, self-FK restrict, and version_comments
         'version_number' => 1,
         'base_version_id' => null,
         'snapshot' => json_encode(['category_ids' => [1], 'tag_ids' => []]),
-        'status' => 'pending',
+        'status' => VersionStatus::Pending->value,
         'submitted_by' => $user->id,
     ]))->toThrow(QueryException::class);
 
@@ -310,7 +316,7 @@ it('enforces version sequence uniqueness, self-FK restrict, and version_comments
         'submitted_by' => $user->id,
     ]);
 
-    expect(DB::table('versions')->where('id', $versionTwoId)->value('status'))->toBe('pending');
+    expect((int) DB::table('versions')->where('id', $versionTwoId)->value('status'))->toBe(VersionStatus::Pending->value);
 
     expect(fn () => DB::table('versions')->where('id', $versionOneId)->delete())
         ->toThrow(QueryException::class);
@@ -323,7 +329,7 @@ it('enforces version sequence uniqueness, self-FK restrict, and version_comments
         'updated_at' => now(),
     ]);
 
-    expect(DB::table('version_comments')->value('comment_type'))->toBe('general');
+    expect((int) DB::table('version_comments')->value('comment_type'))->toBe(VersionCommentType::General->value);
 
     expect(fn () => DB::table('versions')->where('id', $versionTwoId)->delete())
         ->toThrow(QueryException::class);

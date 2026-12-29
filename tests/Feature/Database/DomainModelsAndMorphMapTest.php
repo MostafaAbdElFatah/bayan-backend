@@ -24,6 +24,7 @@ use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\TextDirection;
 use App\Shared\Enums\VersionStatus;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
 
 it('registers the enforced morph map for user, categorizable, and all 9 versionable aliases', function (): void {
     expect(Relation::requiresMorphMap())->toBeTrue()
@@ -226,4 +227,50 @@ it('supports language scopes and full domain model relations with soft deletes a
         ->and(Question::query()->find($question->id))->toBeNull()
         ->and(Question::withTrashed()->find($question->id))->not->toBeNull()
         ->and(Version::query()->find($versionOne->id))->not->toBeNull();
+});
+
+it('normalizes legacy string enum values in versions.snapshot on read and restore without rewriting persisted history', function (): void {
+    $author = User::factory()->create();
+    $question = Question::factory()->approved()->create(['user_id' => $author->id]);
+    $answer = Answer::factory()->pending()->create([
+        'question_id' => $question->id,
+        'user_id' => $author->id,
+    ]);
+
+    $rawHistoricalJson = json_encode([
+        'question_id' => $question->id,
+        'status' => ContentStatus::Approved->wireValue(),
+    ], JSON_THROW_ON_ERROR);
+
+    $versionId = DB::table('versions')->insertGetId([
+        'versionable_type' => $answer->getMorphClass(),
+        'versionable_id' => $answer->id,
+        'version_number' => 1,
+        'base_version_id' => null,
+        'snapshot' => $rawHistoricalJson,
+        'status' => VersionStatus::Pending->value,
+        'submitted_by' => $author->id,
+        'created_at' => now(),
+    ]);
+
+    $version = Version::query()->findOrFail($versionId);
+
+    expect($version->snapshot)->toBe([
+        'question_id' => $question->id,
+        'status' => ContentStatus::Approved->value,
+    ]);
+
+    $restoredAnswer = $version->fillVersionable(new Answer);
+    expect($restoredAnswer->question_id)->toBe($question->id)
+        ->and($restoredAnswer->status)->toBe(ContentStatus::Approved);
+
+    // Updating another column on Version must never rewrite the untouched historical JSONB payload.
+    $version->update(['status' => VersionStatus::Approved]);
+
+    $persistedRawSnapshot = (string) DB::table('versions')
+        ->where('id', $versionId)
+        ->value('snapshot');
+    $persistedDecoded = json_decode($persistedRawSnapshot, true, 512, JSON_THROW_ON_ERROR);
+
+    expect($persistedDecoded['status'])->toBe(ContentStatus::Approved->wireValue());
 });

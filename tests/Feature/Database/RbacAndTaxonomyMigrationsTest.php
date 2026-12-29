@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Features\Categories\Enums\CategoryType;
 use App\Features\Users\Models\User;
+use App\Shared\Enums\ContentStatus;
+use App\Shared\Enums\TextDirection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -57,20 +60,22 @@ it('enforces unique name and guard_name on roles and permissions', function (str
 })->with(['roles', 'permissions']);
 
 it('enforces unique language codes and allows at most one default language', function (): void {
-    DB::table('languages')->insert([
+    $arabicId = DB::table('languages')->insertGetId([
         'code' => 'ar',
         'name' => 'Arabic',
-        'direction' => 'rtl',
         'is_active' => true,
         'is_default' => true,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
+    expect((int) DB::table('languages')->where('id', $arabicId)->value('direction'))
+        ->toBe(TextDirection::Rtl->value);
+
     expect(fn () => DB::table('languages')->insert([
         'code' => 'ar',
         'name' => 'Arabic Duplicate',
-        'direction' => 'rtl',
+        'direction' => TextDirection::Rtl->value,
         'is_active' => true,
         'is_default' => false,
         'created_at' => now(),
@@ -80,7 +85,7 @@ it('enforces unique language codes and allows at most one default language', fun
     expect(fn () => DB::table('languages')->insert([
         'code' => 'en',
         'name' => 'English',
-        'direction' => 'ltr',
+        'direction' => TextDirection::Ltr->value,
         'is_active' => true,
         'is_default' => true,
         'created_at' => now(),
@@ -91,7 +96,7 @@ it('enforces unique language codes and allows at most one default language', fun
         [
             'code' => 'en',
             'name' => 'English',
-            'direction' => 'ltr',
+            'direction' => TextDirection::Ltr->value,
             'is_active' => true,
             'is_default' => false,
             'created_at' => now(),
@@ -100,7 +105,7 @@ it('enforces unique language codes and allows at most one default language', fun
         [
             'code' => 'fr',
             'name' => 'French',
-            'direction' => 'ltr',
+            'direction' => TextDirection::Ltr->value,
             'is_active' => false,
             'is_default' => false,
             'created_at' => now(),
@@ -116,7 +121,7 @@ it('enforces category slug uniqueness, child restrict, translation uniqueness, a
     $languageId = DB::table('languages')->insertGetId([
         'code' => 'ar',
         'name' => 'Arabic',
-        'direction' => 'rtl',
+        'direction' => TextDirection::Rtl->value,
         'is_active' => true,
         'is_default' => true,
         'created_at' => now(),
@@ -125,7 +130,7 @@ it('enforces category slug uniqueness, child restrict, translation uniqueness, a
 
     $parentId = DB::table('categories')->insertGetId([
         'parent_id' => null,
-        'type' => 1,
+        'type' => CategoryType::Question->value,
         'slug' => 'aqeedah',
         'created_at' => now(),
         'updated_at' => now(),
@@ -133,7 +138,7 @@ it('enforces category slug uniqueness, child restrict, translation uniqueness, a
 
     expect(fn () => DB::table('categories')->insert([
         'parent_id' => null,
-        'type' => 1,
+        'type' => CategoryType::Question->value,
         'slug' => 'aqeedah',
         'created_at' => now(),
         'updated_at' => now(),
@@ -141,7 +146,7 @@ it('enforces category slug uniqueness, child restrict, translation uniqueness, a
 
     $childId = DB::table('categories')->insertGetId([
         'parent_id' => $parentId,
-        'type' => 1,
+        'type' => CategoryType::Question->value,
         'slug' => 'revelation',
         'created_at' => now(),
         'updated_at' => now(),
@@ -150,23 +155,25 @@ it('enforces category slug uniqueness, child restrict, translation uniqueness, a
     expect(fn () => DB::table('categories')->where('id', $parentId)->delete())
         ->toThrow(QueryException::class);
 
-    DB::table('category_translations')->insert([
+    $catTransId = DB::table('category_translations')->insertGetId([
         'category_id' => $childId,
         'language_id' => $languageId,
         'name' => 'Revelation',
         'description' => null,
-        'status' => 'approved',
         'translated_by' => $user->id,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
+
+    expect((int) DB::table('category_translations')->where('id', $catTransId)->value('status'))
+        ->toBe(ContentStatus::Approved->value);
 
     expect(fn () => DB::table('category_translations')->insert([
         'category_id' => $childId,
         'language_id' => $languageId,
         'name' => 'Duplicate',
         'description' => null,
-        'status' => 'approved',
+        'status' => ContentStatus::Approved->value,
         'translated_by' => $user->id,
         'created_at' => now(),
         'updated_at' => now(),
@@ -188,7 +195,7 @@ it('enforces tag slug uniqueness, translation uniqueness, restrict, and cascade 
     $languageId = DB::table('languages')->insertGetId([
         'code' => 'en',
         'name' => 'English',
-        'direction' => 'ltr',
+        'direction' => TextDirection::Ltr->value,
         'is_active' => true,
         'is_default' => true,
         'created_at' => now(),
@@ -207,21 +214,23 @@ it('enforces tag slug uniqueness, translation uniqueness, restrict, and cascade 
         'updated_at' => now(),
     ]))->toThrow(QueryException::class);
 
-    DB::table('tag_translations')->insert([
+    $tagTransId = DB::table('tag_translations')->insertGetId([
         'tag_id' => $tagId,
         'language_id' => $languageId,
         'name' => 'Epistemology',
-        'status' => 'approved',
         'translated_by' => $user->id,
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
+    expect((int) DB::table('tag_translations')->where('id', $tagTransId)->value('status'))
+        ->toBe(ContentStatus::Approved->value);
+
     expect(fn () => DB::table('tag_translations')->insert([
         'tag_id' => $tagId,
         'language_id' => $languageId,
         'name' => 'Epistemology Duplicate',
-        'status' => 'approved',
+        'status' => ContentStatus::Approved->value,
         'translated_by' => $user->id,
         'created_at' => now(),
         'updated_at' => now(),

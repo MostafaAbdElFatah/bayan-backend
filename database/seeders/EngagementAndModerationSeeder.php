@@ -139,11 +139,11 @@ class EngagementAndModerationSeeder extends Seeder
      *     versionable_type: string,
      *     versionable_id: int,
      *     version_number: int,
-     *     status: string,
+     *     status: VersionStatus,
      *     submitted_by: int,
      *     reviewed_by: int|null,
      *     summary: string,
-     *     comment_type: string|null,
+     *     comment_type: VersionCommentType,
      *     comment_body: string|null,
      *     created_at: CarbonImmutable
      * }>
@@ -472,15 +472,15 @@ class EngagementAndModerationSeeder extends Seeder
         $notificationCandidates = [];
 
         foreach ($targetVersions as $idx => $ver) {
-            $status = (string) $ver->status;
+            $status = VersionStatus::tryFromMixed($ver->status) ?? VersionStatus::Pending;
             $reviewerId = $ver->reviewed_by !== null
                 ? (int) $ver->reviewed_by
                 : $reviewerIds[$idx % count($reviewerIds)];
 
             $commentType = match ($status) {
-                VersionStatus::Rejected->value => VersionCommentType::Rejection,
-                VersionStatus::Pending->value => $idx % 2 === 0 ? VersionCommentType::ChangeRequest : VersionCommentType::General,
-                default => VersionCommentType::General,
+                VersionStatus::Rejected => VersionCommentType::Rejection,
+                VersionStatus::Pending => $idx % 2 === 0 ? VersionCommentType::ChangeRequest : VersionCommentType::General,
+                VersionStatus::Approved => VersionCommentType::General,
             };
 
             $commentBody = $this->editorialNoteFor($commentType, (string) $ver->versionable_type, (int) $ver->version_number, $idx);
@@ -509,7 +509,7 @@ class EngagementAndModerationSeeder extends Seeder
                     'submitted_by' => (int) $ver->submitted_by,
                     'reviewed_by' => $ver->reviewed_by !== null ? (int) $ver->reviewed_by : $reviewerId,
                     'summary' => "مراجعة الإصدار رقم #{$ver->version_number} على ({$ver->versionable_type} #{$ver->versionable_id})",
-                    'comment_type' => $commentType->value,
+                    'comment_type' => $commentType,
                     'comment_body' => $commentBody,
                     'created_at' => $verCreatedAt->addHours(3),
                 ];
@@ -530,11 +530,11 @@ class EngagementAndModerationSeeder extends Seeder
      *     versionable_type: string,
      *     versionable_id: int,
      *     version_number: int,
-     *     status: string,
+     *     status: VersionStatus,
      *     submitted_by: int,
      *     reviewed_by: int|null,
      *     summary: string,
-     *     comment_type: string|null,
+     *     comment_type: VersionCommentType,
      *     comment_body: string|null,
      *     created_at: CarbonImmutable
      * }>  $candidates
@@ -571,7 +571,7 @@ class EngagementAndModerationSeeder extends Seeder
             $isUnread = $idx % 3 !== 0;
             $readAt = $isUnread ? null : $item['created_at']->addHours(6);
 
-            if ($item['status'] === VersionStatus::Pending->value) {
+            if ($item['status'] === VersionStatus::Pending) {
                 $recipientId = $moderatorIds[$idx % count($moderatorIds)];
                 $authorName = $userNamesById[$item['submitted_by']] ?? 'BAYAN Contributor';
 
@@ -611,9 +611,9 @@ class EngagementAndModerationSeeder extends Seeder
                     'versionable_type' => $item['versionable_type'],
                     'versionable_id' => $item['versionable_id'],
                     'version_number' => $item['version_number'],
-                    'decision' => $item['status'],
+                    'decision' => $item['status']->wireValue(),
                     'reviewer' => $reviewerName,
-                    'comment_type' => $item['comment_type'],
+                    'comment_type' => $item['comment_type']->wireValue(),
                     'comment_body' => $item['comment_body'],
                 ]),
                 'read_at' => $readAt,

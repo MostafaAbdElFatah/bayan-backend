@@ -32,7 +32,7 @@ function makeLanguageRequest(Language $language, string $uri = '/api/v1/question
         'id' => $language->id,
         'code' => $language->code,
         'name' => $language->name,
-        'direction' => $language->direction->value,
+        'direction' => $language->direction->wireValue(),
         'is_default' => $language->is_default,
     ]);
 

@@ -46,7 +46,7 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $label = str_replace('_', ' ', $this->versionableType);
-        $decisionLabel = $this->decision->value;
+        $decisionLabel = $this->decision->wireValue();
         $parameters = [
             'decision' => $decisionLabel,
             'type' => $label,
@@ -62,7 +62,7 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
         if ($this->commentBody !== null && $this->commentBody !== '') {
             $commentHeading = $this->commentType !== null
                 ? $this->translator->translate('common.notifications.reviewer_note_typed', [
-                    'type' => str_replace('_', ' ', $this->commentType->value),
+                    'type' => str_replace('_', ' ', $this->commentType->wireValue()),
                 ])
                 : $this->translator->translate('common.notifications.reviewer_note');
 
@@ -96,9 +96,9 @@ class SubmissionReviewedNotification extends Notification implements ShouldQueue
             'versionable_type' => $this->versionableType,
             'versionable_id' => $this->versionableId,
             'version_number' => $this->versionNumber,
-            'decision' => $this->decision->value,
+            'decision' => $this->decision->wireValue(),
             'reviewer' => $this->reviewerName,
-            'comment_type' => $this->commentType?->value,
+            'comment_type' => $this->commentType?->wireValue(),
             'comment_body' => $this->commentBody,
         ];
     }

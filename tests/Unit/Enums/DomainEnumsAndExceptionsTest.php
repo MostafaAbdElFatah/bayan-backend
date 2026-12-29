@@ -13,6 +13,7 @@ use App\Features\Versioning\Enums\VersionCommentType;
 use App\Features\Versioning\Exceptions\StaleBaseVersionConflictException;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\PermissionName;
+use App\Shared\Enums\RateLimiterType;
 use App\Shared\Enums\RoleName;
 use App\Shared\Enums\TextDirection;
 use App\Shared\Enums\VersionStatus;
@@ -74,32 +75,32 @@ describe('domain enums', function (): void {
         'TextDirection' => [
             TextDirection::class,
             [
-                'Rtl' => 'rtl',
-                'Ltr' => 'ltr',
+                'Rtl' => 0,
+                'Ltr' => 1,
             ],
         ],
         'ContentStatus' => [
             ContentStatus::class,
             [
-                'Pending' => 'pending',
-                'Approved' => 'approved',
-                'Rejected' => 'rejected',
+                'Pending' => 0,
+                'Approved' => 1,
+                'Rejected' => 2,
             ],
         ],
         'VersionStatus' => [
             VersionStatus::class,
             [
-                'Pending' => 'pending',
-                'Approved' => 'approved',
-                'Rejected' => 'rejected',
+                'Pending' => 0,
+                'Approved' => 1,
+                'Rejected' => 2,
             ],
         ],
         'VersionCommentType' => [
             VersionCommentType::class,
             [
-                'General' => 'general',
-                'ChangeRequest' => 'change_request',
-                'Rejection' => 'rejection',
+                'General' => 0,
+                'ChangeRequest' => 1,
+                'Rejection' => 2,
             ],
         ],
         'CategoryType' => [
@@ -121,6 +122,84 @@ describe('domain enums', function (): void {
                 'Deductive' => 7,
             ],
         ],
+    ]);
+
+    it('provides localized labels in English and Arabic, wire strings, and legacy string resolution via HasLocalizedEnum', function (
+        object $case,
+        string $expectedEnglishLabel,
+        string $expectedArabicLabel,
+        string $expectedWireValue,
+    ): void {
+        $enumClass = $case::class;
+
+        app()->setLocale('en');
+        expect($case->label())->toBe($expectedEnglishLabel);
+
+        app()->setLocale('ar');
+        expect($case->label())->toBe($expectedArabicLabel)
+            ->and($case->label('en'))->toBe($expectedEnglishLabel)
+            ->and($case->label('ar'))->toBe($expectedArabicLabel)
+            ->and($case->wireValue())->toBe($expectedWireValue)
+            ->and($enumClass::fromLegacyString($expectedWireValue))->toBe($case)
+            ->and($enumClass::fromLegacyString('  '.strtoupper($expectedWireValue).'  '))->toBe($case)
+            ->and($enumClass::tryFromLegacyString($expectedWireValue))->toBe($case)
+            ->and($enumClass::tryFromLegacyString(null))->toBeNull()
+            ->and($enumClass::tryFromLegacyString('unknown_value'))->toBeNull()
+            ->and($enumClass::tryFromMixed($case))->toBe($case)
+            ->and($enumClass::tryFromMixed($case->value))->toBe($case)
+            ->and($enumClass::tryFromMixed((string) $case->value))->toBe($case)
+            ->and($enumClass::tryFromMixed($expectedWireValue))->toBe($case)
+            ->and($enumClass::tryFromMixed(['invalid']))->toBeNull();
+
+        expect(static fn () => $enumClass::fromLegacyString('invalid_enum_value'))
+            ->toThrow(ValueError::class);
+    })->with([
+        'ContentStatus::Pending' => [ContentStatus::Pending, 'Pending', 'قيد المراجعة', 'pending'],
+        'ContentStatus::Approved' => [ContentStatus::Approved, 'Approved', 'معتمد', 'approved'],
+        'ContentStatus::Rejected' => [ContentStatus::Rejected, 'Rejected', 'مرفوض', 'rejected'],
+        'VersionStatus::Pending' => [VersionStatus::Pending, 'Pending', 'قيد المراجعة', 'pending'],
+        'VersionStatus::Approved' => [VersionStatus::Approved, 'Approved', 'معتمد', 'approved'],
+        'VersionStatus::Rejected' => [VersionStatus::Rejected, 'Rejected', 'مرفوض', 'rejected'],
+        'TextDirection::Rtl' => [TextDirection::Rtl, 'Right-to-Left', 'من اليمين إلى اليسار', 'rtl'],
+        'TextDirection::Ltr' => [TextDirection::Ltr, 'Left-to-Right', 'من اليسار إلى اليمين', 'ltr'],
+        'VersionCommentType::General' => [VersionCommentType::General, 'General', 'ملاحظة عامة', 'general'],
+        'VersionCommentType::ChangeRequest' => [VersionCommentType::ChangeRequest, 'Change Request', 'طلب تعديل', 'change_request'],
+        'VersionCommentType::Rejection' => [VersionCommentType::Rejection, 'Rejection', 'سبب الرفض', 'rejection'],
+        'CategoryType::Question' => [CategoryType::Question, 'Question', 'تصنيف أسئلة', 'question'],
+        'CategoryType::Answer' => [CategoryType::Answer, 'Answer', 'تصنيف إجابات', 'answer'],
+        'MethodologyType::Descriptive' => [MethodologyType::Descriptive, 'Descriptive', 'المنهج الوصفي', 'descriptive'],
+        'MethodologyType::Experimental' => [MethodologyType::Experimental, 'Experimental', 'المنهج التجريبي', 'experimental'],
+        'MethodologyType::Analytical' => [MethodologyType::Analytical, 'Analytical', 'المنهج التحليلي', 'analytical'],
+        'MethodologyType::Comparative' => [MethodologyType::Comparative, 'Comparative', 'المنهج المقارن', 'comparative'],
+        'MethodologyType::Historical' => [MethodologyType::Historical, 'Historical', 'المنهج التاريخي', 'historical'],
+        'MethodologyType::Inductive' => [MethodologyType::Inductive, 'Inductive', 'المنهج الاستقرائي', 'inductive'],
+        'MethodologyType::Deductive' => [MethodologyType::Deductive, 'Deductive', 'المنهج الاستنباطي', 'deductive'],
+        'RoleName::SuperAdmin' => [RoleName::SuperAdmin, 'Super Admin', 'مدير أعلى', 'super-admin'],
+        'PermissionName::QuestionsSubmit' => [PermissionName::QuestionsSubmit, 'Submit Questions', 'إرسال الأسئلة', 'questions.submit'],
+        'RateLimiterType::PUBLIC_READ' => [RateLimiterType::PUBLIC_READ, 'Public Read', 'قراءة عامة', 'public-read'],
+    ]);
+
+    it('translates every case across all 9 project enums in both English and Arabic', function (string $enumClass): void {
+        foreach ($enumClass::cases() as $case) {
+            $key = $case->translationKey();
+            $en = __(''.$key, [], 'en');
+            $ar = __(''.$key, [], 'ar');
+
+            expect($en)->toBeString()->not->toBe('')->not->toBe($key)
+                ->and($ar)->toBeString()->not->toBe('')->not->toBe($key)
+                ->and($case->label('en'))->toBe($en)
+                ->and($case->label('ar'))->toBe($ar);
+        }
+    })->with([
+        'ContentStatus' => [ContentStatus::class],
+        'VersionStatus' => [VersionStatus::class],
+        'TextDirection' => [TextDirection::class],
+        'VersionCommentType' => [VersionCommentType::class],
+        'CategoryType' => [CategoryType::class],
+        'MethodologyType' => [MethodologyType::class],
+        'RoleName' => [RoleName::class],
+        'PermissionName' => [PermissionName::class],
+        'RateLimiterType' => [RateLimiterType::class],
     ]);
 });
 

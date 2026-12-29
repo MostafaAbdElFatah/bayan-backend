@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shared\Enums;
 
-enum TextDirection: string
+use App\Shared\Traits\HasLocalizedEnum;
+
+enum TextDirection: int
 {
-    case Rtl = 'rtl';
-    case Ltr = 'ltr';
+    use HasLocalizedEnum;
+
+    case Rtl = 0;
+    case Ltr = 1;
 }

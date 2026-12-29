@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shared\Enums;
 
+use App\Shared\Traits\HasLocalizedEnum;
+
 enum PermissionName: string
 {
+    use HasLocalizedEnum;
+
     case QuestionsSubmit = 'questions.submit';
     case QuestionsPublish = 'questions.publish';
     case QuestionsModerate = 'questions.moderate';

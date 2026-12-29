@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Localization;
 
+use App\Shared\Enums\TextDirection;
 use Illuminate\Http\Request;
 
 /**
@@ -101,11 +102,15 @@ class ActiveLanguageResolver
             ?? self::normalizeStringCode(config('app.fallback_locale'))
             ?? 'en';
 
+        $direction = in_array($code, self::RTL_LANGUAGE_CODES, true)
+            ? TextDirection::Rtl
+            : TextDirection::Ltr;
+
         return [
             'id' => 0,
             'code' => $code,
             'name' => mb_strtoupper($code, 'UTF-8'),
-            'direction' => in_array($code, self::RTL_LANGUAGE_CODES, true) ? 'rtl' : 'ltr',
+            'direction' => $direction->wireValue(),
             'is_default' => true,
         ];
     }

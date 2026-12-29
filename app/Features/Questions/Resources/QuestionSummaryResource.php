@@ -27,7 +27,7 @@ class QuestionSummaryResource extends LocalizedJsonResource
 
         return [
             'id' => $this->id,
-            'status' => $this->status->value,
+            'status' => $this->status->wireValue(),
             'author' => $this->whenLoaded('author', fn (): array => [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
@@ -36,7 +36,7 @@ class QuestionSummaryResource extends LocalizedJsonResource
                 'id' => $questionTranslation->id,
                 'language' => $questionTranslation->relationLoaded('language') ? [
                     'code' => $questionTranslation->language->code,
-                    'direction' => $questionTranslation->language->direction->value,
+                    'direction' => $questionTranslation->language->direction->wireValue(),
                 ] : null,
                 'title' => $questionTranslation->title,
                 'body' => $questionTranslation->body,

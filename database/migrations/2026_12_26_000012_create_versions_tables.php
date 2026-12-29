@@ -1,5 +1,7 @@
 <?php
 
+use App\Features\Versioning\Enums\VersionCommentType;
+use App\Shared\Enums\VersionStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +20,7 @@ return new class extends Migration
             $table->unsignedInteger('version_number');
             $table->foreignId('base_version_id')->nullable()->constrained('versions')->restrictOnDelete();
             $table->jsonb('snapshot');
-            $table->string('status', 20)->default('pending');
+            $table->unsignedTinyInteger('status')->default(VersionStatus::Pending->value);
             $table->foreignId('submitted_by')->constrained('users')->restrictOnDelete();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamp('reviewed_at')->nullable();
@@ -35,7 +37,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('version_id')->constrained('versions')->restrictOnDelete();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
-            $table->string('comment_type', 30)->default('general');
+            $table->unsignedTinyInteger('comment_type')->default(VersionCommentType::General->value);
             $table->text('body');
             $table->timestamps();
 

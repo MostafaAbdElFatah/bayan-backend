@@ -36,7 +36,7 @@ class AnswerResource extends LocalizedJsonResource
                 'id' => $answerTranslation->id,
                 'language' => $answerTranslation->relationLoaded('language') ? [
                     'code' => $answerTranslation->language->code,
-                    'direction' => $answerTranslation->language->direction->value,
+                    'direction' => $answerTranslation->language->direction->wireValue(),
                 ] : null,
                 'short_answer' => $answerTranslation->short_answer,
                 'detailed_answer' => $answerTranslation->detailed_answer,

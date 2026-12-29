@@ -24,7 +24,7 @@ class LanguageResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'name' => $this->name,
-            'direction' => $this->direction->value,
+            'direction' => $this->direction->wireValue(),
             'is_default' => $this->is_default,
         ];
     }

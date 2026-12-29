@@ -84,7 +84,7 @@ describe('Authenticated contributor question submission', function (): void {
         ]);
 
         $response->assertCreated()
-            ->assertJsonPath('data.status', ContentStatus::Pending->value)
+            ->assertJsonPath('data.status', ContentStatus::Pending->wireValue())
             ->assertJsonPath('data.author.id', $contributor->id);
 
         $question = Question::query()->firstOrFail();
@@ -175,7 +175,7 @@ describe('Authenticated contributor question submission', function (): void {
         ]);
 
         $contributorResponse->assertCreated()
-            ->assertJsonPath('data.status', ContentStatus::Pending->value);
+            ->assertJsonPath('data.status', ContentStatus::Pending->wireValue());
 
         $contributorQuestion = Question::query()->where('user_id', $contributor->id)->firstOrFail();
         expect($contributorQuestion->status)->toBe(ContentStatus::Pending);
@@ -189,7 +189,7 @@ describe('Authenticated contributor question submission', function (): void {
         ]);
 
         $adminResponse->assertCreated()
-            ->assertJsonPath('data.status', ContentStatus::Approved->value);
+            ->assertJsonPath('data.status', ContentStatus::Approved->wireValue());
 
         $adminQuestion = Question::query()->where('user_id', $admin->id)->firstOrFail();
         $adminTranslation = QuestionTranslation::query()->where('question_id', $adminQuestion->id)->firstOrFail();
@@ -235,7 +235,7 @@ describe('Authenticated contributor question submission', function (): void {
             'title' => 'Valid title attempting privilege injection',
             'body' => 'A sufficiently detailed question body attempting to inject ownership and approval fields.',
             'user_id' => $otherUser->id,
-            'status' => ContentStatus::Approved->value,
+            'status' => ContentStatus::Approved->wireValue(),
             'role' => RoleName::Admin->value,
             'roles' => [RoleName::Admin->value],
             'permissions' => [PermissionName::QuestionsPublish->value],

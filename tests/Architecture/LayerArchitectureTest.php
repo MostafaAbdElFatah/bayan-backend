@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Shared\Traits\HasLocalizedEnum;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
@@ -172,10 +173,11 @@ $upperLayerTargetsForEnums = [
     ...$featureLayerNamespaces($appPath, $featureNames, 'Services'),
 ];
 
-arch('enums are backed enums and do not depend on upper application layers')
+arch('enums are backed enums, use HasLocalizedEnum, and do not depend on upper application layers')
     ->expect($enumNamespaces)
     ->toBeEnums()
     ->toImplement(BackedEnum::class)
+    ->toUseTrait(HasLocalizedEnum::class)
     ->not->toUse($upperLayerTargetsForEnums)
     ->group('architecture');
 

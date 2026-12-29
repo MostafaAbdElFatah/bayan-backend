@@ -26,6 +26,7 @@ it('maintains identical domain files, translation keys, and placeholder tokens a
         'auth.php',
         'comments.php',
         'common.php',
+        'enums.php',
         'questions.php',
         'users.php',
         'validation.php',
@@ -98,6 +99,7 @@ it('resolves English translations across all domain language files', function ()
         ->and(__('answers.unpublishable'))->toBe('This answer does not meet publication completeness requirements.')
         ->and(__('comments.created'))->toBe('Comment added successfully.')
         ->and(__('common.saved'))->toBe('Changes saved successfully.')
+        ->and(__('enums.methodology_type.descriptive'))->toBe('Descriptive')
         ->and(__('validation.required', ['attribute' => 'email']))->toBe('The email field is required.');
 });
 
@@ -111,6 +113,7 @@ it('resolves Arabic translations across all domain language files', function ():
         ->and(__('answers.unpublishable'))->toBe('هذه الإجابة لا تستوفي متطلبات الاكتمال اللازمة للنشر.')
         ->and(__('comments.created'))->toBe('تمت إضافة التعليق بنجاح.')
         ->and(__('common.saved'))->toBe('تم حفظ التغييرات بنجاح.')
+        ->and(__('enums.methodology_type.descriptive'))->toBe('المنهج الوصفي')
         ->and(__('validation.required', ['attribute' => __('validation.attributes.email')]))->toBe('حقل البريد الإلكتروني مطلوب.');
 });
 
