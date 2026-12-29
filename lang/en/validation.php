@@ -41,6 +41,7 @@ return [
     'digits_between' => 'The :attribute field must be between :min and :max digits.',
     'dimensions' => 'The :attribute field has invalid image dimensions.',
     'distinct' => 'The :attribute field has a duplicate value.',
+    'distinct_methodology_step_order' => 'Each methodology step must have a unique :attribute.',
     'doesnt_contain' => 'The :attribute field must not contain any of the following: :values.',
     'doesnt_end_with' => 'The :attribute field must not end with one of the following: :values.',
     'doesnt_start_with' => 'The :attribute field must not start with one of the following: :values.',
@@ -70,6 +71,8 @@ return [
     'in_array' => 'The :attribute field must exist in :other.',
     'in_array_keys' => 'The :attribute field must contain at least one of the following keys: :values.',
     'integer' => 'The :attribute field must be an integer.',
+    'invalid_methodology_step_order' => 'The :attribute must be a positive integer.',
+    'invalid_methodology_type' => 'The selected :attribute must be between 1 and 7.',
     'ip' => 'The :attribute field must be a valid IP address.',
     'ipv4' => 'The :attribute field must be a valid IPv4 address.',
     'ipv6' => 'The :attribute field must be a valid IPv6 address.',
@@ -180,6 +183,11 @@ return [
         'category_ids.*' => 'category',
         'tag_ids' => 'tags',
         'comment_type' => 'comment type',
+        'steps' => 'methodology steps',
+        'step_order' => 'step order',
+        'methodology_type' => 'methodology type',
+        'steps.*.step_order' => 'step order',
+        'steps.*.methodology_type' => 'methodology type',
     ],
 
 ];

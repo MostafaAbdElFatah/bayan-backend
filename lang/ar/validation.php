@@ -41,6 +41,7 @@ return [
     'digits_between' => 'يجب أن يتراوح عدد أرقام حقل :attribute بين :min و:max.',
     'dimensions' => 'يحتوي حقل :attribute على أبعاد صورة غير صالحة.',
     'distinct' => 'يحتوي حقل :attribute على قيمة مكررة.',
+    'distinct_methodology_step_order' => 'يجب أن تحمل كل خطوة منهجية قيمة :attribute فريدة غير مكررة.',
     'doesnt_contain' => 'يجب ألا يحتوي حقل :attribute على أيٍّ مما يلي: :values.',
     'doesnt_end_with' => 'يجب ألا ينتهي حقل :attribute بأيٍّ مما يلي: :values.',
     'doesnt_start_with' => 'يجب ألا يبدأ حقل :attribute بأيٍّ مما يلي: :values.',
@@ -70,6 +71,8 @@ return [
     'in_array' => 'يجب أن تكون قيمة حقل :attribute موجودة في :other.',
     'in_array_keys' => 'يجب أن يحتوي حقل :attribute على مفتاح واحد على الأقل من المفاتيح التالية: :values.',
     'integer' => 'يجب أن يكون حقل :attribute عدداً صحيحاً.',
+    'invalid_methodology_step_order' => 'يجب أن يكون :attribute عدداً صحيحاً موجباً.',
+    'invalid_methodology_type' => 'يجب أن يكون :attribute المحدد رقماً بين 1 و7.',
     'ip' => 'يجب أن يكون حقل :attribute عنوان IP صالحاً.',
     'ipv4' => 'يجب أن يكون حقل :attribute عنوان IPv4 صالحاً.',
     'ipv6' => 'يجب أن يكون حقل :attribute عنوان IPv6 صالحاً.',
@@ -180,6 +183,11 @@ return [
         'category_ids.*' => 'التصنيف',
         'tag_ids' => 'الوسوم',
         'comment_type' => 'نوع الملاحظة',
+        'steps' => 'الخطوات المنهجية',
+        'step_order' => 'ترتيب الخطوة',
+        'methodology_type' => 'نوع المنهجية',
+        'steps.*.step_order' => 'ترتيب الخطوة',
+        'steps.*.methodology_type' => 'نوع المنهجية',
     ],
 
 ];
