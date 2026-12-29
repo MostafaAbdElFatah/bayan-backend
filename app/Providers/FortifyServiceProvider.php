@@ -68,7 +68,7 @@ class FortifyServiceProvider extends ServiceProvider
                 ? Str::lower($rawUsername)
                 : $rawUsername;
 
-            $user = User::query()->where($usernameField, $username)->first();
+            $user = User::withTrashed()->where($usernameField, $username)->first();
 
             if (! $user instanceof User || ! Hash::check($password, $user->password)) {
                 return null;

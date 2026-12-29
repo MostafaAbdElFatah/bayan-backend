@@ -25,6 +25,8 @@ class RoleAndPermissionSeeder extends Seeder
             Permission::findOrCreate($permission->value, 'web');
         }
 
+        $registrar->forgetCachedPermissions();
+
         foreach ($this->rolePermissionMap() as $roleName => $permissions) {
             $role = Role::findOrCreate($roleName, 'web');
             $role->syncPermissions(array_map(

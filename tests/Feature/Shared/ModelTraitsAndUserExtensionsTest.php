@@ -9,7 +9,6 @@ use App\Shared\Enums\RoleName;
 use App\Shared\Enums\VersionStatus;
 use App\Shared\Traits\HasTranslations;
 use App\Shared\Traits\HasVersions;
-use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -25,27 +24,25 @@ describe('User model Spatie RBAC and status extensions', function (): void {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     });
 
-    it('defaults is_active to true and casts is_active and anonymized_at properly', function (): void {
+    it('defaults is_active to true and casts is_active and deleted_at properly', function (): void {
         $user = User::factory()->create();
         $user->refresh();
 
         expect($user->is_active)->toBeTrue()
             ->and($user->isActive())->toBeTrue()
-            ->and($user->anonymized_at)->toBeNull()
-            ->and($user->isAnonymized())->toBeFalse();
+            ->and($user->deleted_at)->toBeNull()
+            ->and($user->trashed())->toBeFalse();
 
-        $anonymizedAt = CarbonImmutable::parse('2026-12-27 08:00:00');
         $user->update([
             'is_active' => false,
-            'anonymized_at' => $anonymizedAt,
         ]);
+        $user->delete();
         $user->refresh();
 
         expect($user->is_active)->toBeFalse()
             ->and($user->isActive())->toBeFalse()
-            ->and($user->anonymized_at)->toBeInstanceOf(CarbonInterface::class)
-            ->and($user->anonymized_at?->toDateTimeString())->toBe($anonymizedAt->toDateTimeString())
-            ->and($user->isAnonymized())->toBeTrue();
+            ->and($user->deleted_at)->toBeInstanceOf(CarbonInterface::class)
+            ->and($user->trashed())->toBeTrue();
     });
 
     it('supports Spatie role and permission assignment using the web guard', function (): void {

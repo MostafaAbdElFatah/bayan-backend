@@ -37,7 +37,7 @@ final class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if (! $user instanceof Model || $user->getAttribute('is_active') !== false) {
+        if (! $user instanceof Model || ($user->getAttribute('is_active') !== false && $user->getAttribute('deleted_at') === null)) {
             return $next($request);
         }
 

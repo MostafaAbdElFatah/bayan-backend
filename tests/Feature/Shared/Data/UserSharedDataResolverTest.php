@@ -142,7 +142,7 @@ it('does not expose sensitive, internal, or loaded relationship attributes', fun
     $role->givePermissionTo($permission);
 
     $user = User::factory()->withTwoFactor()->create([
-        'anonymized_at' => CarbonImmutable::parse('2026-12-27 12:00:00', 'UTC'),
+        'deleted_at' => CarbonImmutable::parse('2026-12-27 12:00:00', 'UTC'),
     ]);
     $user->assignRole($role);
     $user->notifyNow(new SubmissionQueuedForReviewNotification(
@@ -174,7 +174,7 @@ it('does not expose sensitive, internal, or loaded relationship attributes', fun
             'two_factor_secret',
             'two_factor_recovery_codes',
             'two_factor_confirmed_at',
-            'anonymized_at',
+            'deleted_at',
             'created_at',
             'updated_at',
             'notifications',

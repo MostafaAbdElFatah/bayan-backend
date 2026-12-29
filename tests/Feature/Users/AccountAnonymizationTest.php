@@ -82,11 +82,13 @@ describe('Account deletion anonymization and credential revocation', function ()
 
         $this->assertGuest();
 
-        $anonymized = User::query()->find($author->id);
+        expect(User::query()->find($author->id))->toBeNull();
+        $anonymized = User::withTrashed()->find($author->id);
 
         expect($anonymized)->not->toBeNull();
         expect($anonymized?->is_active)->toBeFalse();
-        expect($anonymized?->anonymized_at)->not->toBeNull();
+        expect($anonymized?->deleted_at)->not->toBeNull();
+        expect($anonymized?->trashed())->toBeTrue();
         expect($anonymized?->name)->not->toBe('Dr. Kareem Mansour');
         expect($anonymized?->email)->not->toBe('kareem@example.com');
         expect($anonymized?->email_verified_at)->toBeNull();
@@ -145,11 +147,13 @@ describe('Account deletion anonymization and credential revocation', function ()
 
         $this->assertGuest();
 
-        $anonymizedReviewer = User::query()->find($reviewer->id);
+        expect(User::query()->find($reviewer->id))->toBeNull();
+        $anonymizedReviewer = User::withTrashed()->find($reviewer->id);
 
         expect($anonymizedReviewer)->not->toBeNull();
         expect($anonymizedReviewer?->is_active)->toBeFalse();
-        expect($anonymizedReviewer?->anonymized_at)->not->toBeNull();
+        expect($anonymizedReviewer?->deleted_at)->not->toBeNull();
+        expect($anonymizedReviewer?->trashed())->toBeTrue();
         expect($anonymizedReviewer?->roles()->count())->toBe(0);
         expect($question->fresh()?->reviewed_by)->toBe($reviewer->id);
         expect($version->fresh()?->reviewed_by)->toBe($reviewer->id);
@@ -198,7 +202,7 @@ describe('Last active super-admin lockout protection on account deletion', funct
 
         expect($freshSuperAdmin)->not->toBeNull();
         expect($freshSuperAdmin?->is_active)->toBeTrue();
-        expect($freshSuperAdmin?->anonymized_at)->toBeNull();
+        expect($freshSuperAdmin?->deleted_at)->toBeNull();
         expect($freshSuperAdmin?->email)->toBe('root@example.com');
         expect($freshSuperAdmin?->hasRole(RoleName::SuperAdmin->value))->toBeTrue();
     });
@@ -232,7 +236,8 @@ describe('Last active super-admin lockout protection on account deletion', funct
         $freshRemaining = $remainingSuperAdmin->fresh();
 
         expect($freshDeparting?->is_active)->toBeFalse();
-        expect($freshDeparting?->anonymized_at)->not->toBeNull();
+        expect($freshDeparting?->deleted_at)->not->toBeNull();
+        expect($freshDeparting?->trashed())->toBeTrue();
         expect($freshDeparting?->roles()->count())->toBe(0);
         expect($freshRemaining?->is_active)->toBeTrue();
         expect($freshRemaining?->hasRole(RoleName::SuperAdmin->value))->toBeTrue();

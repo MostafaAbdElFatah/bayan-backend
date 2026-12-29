@@ -27,17 +27,17 @@ it('creates RBAC, notifications, languages, and taxonomy tables and omits users.
         expect(Schema::hasTable($table))->toBeTrue();
     }
 
-    expect(Schema::hasColumns('users', ['is_active', 'anonymized_at']))->toBeTrue()
+    expect(Schema::hasColumns('users', ['is_active', 'deleted_at']))->toBeTrue()
         ->and(Schema::hasColumn('users', 'role'))->toBeFalse();
 });
 
-it('defaults new users to active and non-anonymized', function (): void {
+it('defaults new users to active and non-deleted', function (): void {
     $user = User::factory()->create();
 
     $stored = DB::table('users')->where('id', $user->id)->first();
 
     expect((bool) $stored->is_active)->toBeTrue()
-        ->and($stored->anonymized_at)->toBeNull();
+        ->and($stored->deleted_at)->toBeNull();
 });
 
 it('enforces unique name and guard_name on roles and permissions', function (string $table): void {
@@ -241,7 +241,6 @@ it('rolls back and reapplies Sub-Phase 2B migrations cleanly', function (): void
         'database/migrations/2026_12_26_000005_create_categories_tables.php',
         'database/migrations/2026_12_26_000004_create_languages_table.php',
         'database/migrations/2026_12_26_000003_create_notifications_table.php',
-        'database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php',
         'database/migrations/2026_12_26_000001_create_permission_tables.php',
     ];
 
@@ -260,14 +259,12 @@ it('rolls back and reapplies Sub-Phase 2B migrations cleanly', function (): void
         ->and(Schema::hasTable('categories'))->toBeFalse()
         ->and(Schema::hasTable('category_translations'))->toBeFalse()
         ->and(Schema::hasTable('tags'))->toBeFalse()
-        ->and(Schema::hasTable('tag_translations'))->toBeFalse()
-        ->and(Schema::hasColumn('users', 'is_active'))->toBeFalse()
-        ->and(Schema::hasColumn('users', 'anonymized_at'))->toBeFalse();
+        ->and(Schema::hasTable('tag_translations'))->toBeFalse();
 
     $migrateExitCode = Artisan::call('migrate', ['--force' => true]);
 
     expect($migrateExitCode)->toBe(0)
         ->and(Schema::hasTable('permissions'))->toBeTrue()
         ->and(Schema::hasTable('tags'))->toBeTrue()
-        ->and(Schema::hasColumns('users', ['is_active', 'anonymized_at']))->toBeTrue();
+        ->and(Schema::hasColumns('users', ['is_active', 'deleted_at']))->toBeTrue();
 });

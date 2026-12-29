@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Features\Languages\Models\Language;
 use App\Shared\Enums\TextDirection;
+use App\Shared\Localization\AvailableLanguageProvider;
 use Illuminate\Database\Seeder;
 
 class LanguageSeeder extends Seeder
@@ -207,5 +208,7 @@ class LanguageSeeder extends Seeder
                 $language,
             );
         }
+
+        app(AvailableLanguageProvider::class)->clearCache();
     }
 }

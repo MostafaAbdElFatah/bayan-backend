@@ -92,9 +92,9 @@ describe('Domain factories and states', function (): void {
             ->and($reviewer->hasRole(RoleName::Reviewer->value))->toBeTrue()
             ->and($translator->hasRole(RoleName::Translator->value))->toBeTrue()
             ->and($inactive->isActive())->toBeFalse()
-            ->and($inactive->isAnonymized())->toBeFalse()
+            ->and($inactive->trashed())->toBeFalse()
             ->and($anonymized->isActive())->toBeFalse()
-            ->and($anonymized->isAnonymized())->toBeTrue()
+            ->and($anonymized->trashed())->toBeTrue()
             ->and($anonymized->email)->toEndWith('@anonymized.local');
     });
 

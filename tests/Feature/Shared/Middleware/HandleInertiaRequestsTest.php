@@ -92,7 +92,7 @@ it('shares the resolved authenticated user payload without sensitive attributes'
             ->missing('auth.user.two_factor_secret')
             ->missing('auth.user.two_factor_recovery_codes')
             ->missing('auth.user.two_factor_confirmed_at')
-            ->missing('auth.user.anonymized_at'),
+            ->missing('auth.user.deleted_at'),
         );
 });
 

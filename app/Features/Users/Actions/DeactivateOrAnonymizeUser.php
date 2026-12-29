@@ -26,8 +26,8 @@ final class DeactivateOrAnonymizeUser
      *
      * Locks active super-admin rows in deterministic primary-key order to prevent concurrent administrative
      * lockout (LastSuperAdminProtectedException), detaches all Spatie roles and direct permissions, revokes
-     * passkeys/sessions/password-reset tokens, and either scrubs PII (`is_active = false`, `anonymized_at`)
-     * or deletes the user row when zero authored/translated/reviewed records reference it.
+     * passkeys/sessions/password-reset tokens, and either scrubs PII (`is_active = false`, soft-deletes via `deleted_at`)
+     * or permanently force-deletes the user row when zero authored/translated/reviewed records reference it.
      *
      * @throws LastSuperAdminProtectedException
      * @throws ModelNotFoundException<User>
@@ -58,7 +58,7 @@ final class DeactivateOrAnonymizeUser
             $lockedUser->notifications()->delete();
 
             if (! $this->hasHistoricalRecords($lockedUser->id)) {
-                $lockedUser->delete();
+                $lockedUser->forceDelete();
 
                 return false;
             }
@@ -77,8 +77,9 @@ final class DeactivateOrAnonymizeUser
                 'two_factor_recovery_codes' => null,
                 'two_factor_confirmed_at' => null,
                 'is_active' => false,
-                'anonymized_at' => now(),
             ])->save();
+
+            $lockedUser->delete();
 
             $targetUser->setRawAttributes($lockedUser->getAttributes(), true);
 

@@ -32,7 +32,7 @@ describe('Registration default Spatie role assignment and privilege-injection gu
 
         $this->assertModelExists($user);
         expect($user->is_active)->toBeTrue();
-        expect($user->anonymized_at)->toBeNull();
+        expect($user->deleted_at)->toBeNull();
         expect($user->getRoleNames()->values()->all())->toBe([RoleName::User->value]);
         expect($user->getDirectPermissions())->toHaveCount(0);
         expect($user->hasPermissionTo(PermissionName::QuestionsSubmit->value))->toBeTrue();
@@ -79,7 +79,7 @@ describe('Registration default Spatie role assignment and privilege-injection gu
                 PermissionName::QuestionsPublish->value,
             ],
             'is_active' => false,
-            'anonymized_at' => '2026-01-01T00:00:00Z',
+            'deleted_at' => '2026-01-01T00:00:00Z',
         ]);
 
         $response->assertRedirect(route('dashboard', absolute: false));
@@ -97,7 +97,7 @@ describe('Registration default Spatie role assignment and privilege-injection gu
         expect($user->hasPermissionTo(PermissionName::RolesManage->value))->toBeFalse();
         expect($user->hasPermissionTo(PermissionName::QuestionsPublish->value))->toBeFalse();
         expect($user->is_active)->toBeTrue();
-        expect($user->anonymized_at)->toBeNull();
+        expect($user->deleted_at)->toBeNull();
     });
 
     it('returns 422 on invalid registration payloads without persisting a user or role assignment', function (): void {
