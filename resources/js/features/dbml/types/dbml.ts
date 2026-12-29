@@ -2,7 +2,23 @@ export type DiagramType = 'erd' | 'arch';
 
 export type LayoutDirection = 'LR' | 'TB';
 
-export type Cardinality = '>' | '<' | '-' | '<>';
+export type Cardinality =
+    | '>'
+    | '>?'
+    | '?>'
+    | '?>?'
+    | '<'
+    | '<?'
+    | '?<'
+    | '?<?'
+    | '-'
+    | '-?'
+    | '?-'
+    | '?-?'
+    | '<>'
+    | '<>?'
+    | '?<>'
+    | '?<>?';
 
 export interface DbmlFrontMatter {
     diagram_type?: string;

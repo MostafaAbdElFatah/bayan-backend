@@ -14,7 +14,7 @@ Table answer_translations {
   language_id bigint [not null]
   short_answer text [not null]
   detailed_answer text [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   translated_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp
@@ -31,7 +31,7 @@ Table answers {
   id bigint [pk, increment]
   question_id bigint [not null]
   user_id bigint [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   reviewed_by bigint
   reviewed_at timestamp
   created_at timestamp
@@ -76,7 +76,7 @@ Table category_translations {
   language_id bigint [not null]
   name varchar(160) [not null]
   description text
-  status smallint [not null, default: 1]
+  status smallint [not null, default: '1']
   translated_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp
@@ -109,7 +109,7 @@ Table languages {
   id bigint [pk, increment]
   code varchar(10) [not null, unique]
   name varchar(100) [not null]
-  direction smallint [not null, default: 0]
+  direction smallint [not null, default: '0']
   is_active boolean [not null, default: true]
   is_default boolean [not null, unique, default: false]
   created_at timestamp
@@ -199,7 +199,7 @@ Table question_translations {
   language_id bigint [not null]
   title varchar(255) [not null]
   body text [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   translated_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp
@@ -215,7 +215,7 @@ Table question_translations {
 Table questions {
   id bigint [pk, increment]
   user_id bigint [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   reviewed_by bigint
   reviewed_at timestamp
   created_at timestamp
@@ -245,7 +245,7 @@ Table response_methodology_step_translations {
   language_id bigint [not null]
   name varchar(255) [not null]
   description text [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   translated_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp
@@ -294,7 +294,7 @@ Table tag_translations {
   tag_id bigint [not null]
   language_id bigint [not null]
   name varchar(120) [not null]
-  status smallint [not null, default: 1]
+  status smallint [not null, default: '1']
   translated_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp
@@ -338,7 +338,7 @@ Table version_comments {
   id bigint [pk, increment]
   version_id bigint [not null]
   user_id bigint [not null]
-  comment_type smallint [not null, default: 0]
+  comment_type smallint [not null, default: '0']
   body text [not null]
   created_at timestamp
   updated_at timestamp
@@ -355,7 +355,7 @@ Table versions {
   version_number integer [not null]
   base_version_id bigint
   snapshot jsonb [not null]
-  status smallint [not null, default: 0]
+  status smallint [not null, default: '0']
   submitted_by bigint [not null]
   reviewed_by bigint
   reviewed_at timestamp

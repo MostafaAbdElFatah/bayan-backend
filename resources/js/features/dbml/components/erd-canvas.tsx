@@ -34,11 +34,32 @@ function getCardinalityLabels(cardinality: DbmlRef['cardinality']): {
     switch (cardinality) {
         case '>':
             return { from: '*', to: '1' };
+        case '>?':
+            return { from: '*', to: '0..1' };
+        case '?>':
+            return { from: '0..*', to: '1' };
+        case '?>?':
+            return { from: '0..*', to: '0..1' };
         case '<':
             return { from: '1', to: '*' };
+        case '<?':
+            return { from: '1', to: '0..*' };
+        case '?<':
+            return { from: '0..1', to: '*' };
+        case '?<?':
+            return { from: '0..1', to: '0..*' };
         case '-':
             return { from: '1', to: '1' };
+        case '-?':
+            return { from: '1', to: '0..1' };
+        case '?-':
+            return { from: '0..1', to: '1' };
+        case '?-?':
+            return { from: '0..1', to: '0..1' };
         case '<>':
+        case '<>?':
+        case '?<>':
+        case '?<>?':
             return { from: '*', to: '*' };
     }
 }

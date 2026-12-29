@@ -345,7 +345,9 @@ function parseRefExpression(
     defaultFromTable?: string,
     defaultFromColumn?: string,
 ): DbmlRef | null {
-    const match = expr.match(/^(.*?)\s*(<>|>|<|-)\s*(.*)$/);
+    const match = expr.match(
+        /^(.*?)\s*(\?<>\?|<>\?|\?<>|\?>\?|>\?|\?>|\?<\?|<\?|\?<|\?-\?|-\?|\?-|<>|>|<|-)\s*(.*)$/,
+    );
 
     if (!match) {
         return null;
@@ -754,15 +756,29 @@ export function parseDbml(source: string): DbmlDocument {
                     .filter((col) => col !== '');
 
                 if (columns.length > 0) {
+                    const isPkIndex =
+                        settings.pk === 'true' ||
+                        settings['primary key'] === 'true';
                     const indexDef: DbmlIndex = {
                         columns,
-                        unique: settings.unique === 'true',
-                        pk: settings.pk === 'true',
+                        unique: settings.unique === 'true' || isPkIndex,
+                        pk: isPkIndex,
                         name: settings.name,
                         type: settings.type,
                         line: lineNumber,
                     };
                     currentBlock.data.indexes.push(indexDef);
+
+                    if (isPkIndex) {
+                        const pkColumns = new Set(columns);
+
+                        for (const col of currentBlock.data.columns) {
+                            if (pkColumns.has(col.name)) {
+                                col.pk = true;
+                                col.notNull = true;
+                            }
+                        }
+                    }
                 }
                 continue;
             }

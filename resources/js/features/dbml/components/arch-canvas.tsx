@@ -482,7 +482,7 @@ export function ArchCanvas({
                                     }
                                     markerEnd="url(#arch-arrow)"
                                     markerStart={
-                                        ref.cardinality === '<>'
+                                        ref.cardinality.includes('<>')
                                             ? 'url(#arch-arrow)'
                                             : undefined
                                     }

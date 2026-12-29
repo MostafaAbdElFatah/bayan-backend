@@ -58,8 +58,12 @@ Table tags [headercolor: #d97706] {
 }
 
 Table question_tag [headercolor: #d97706] {
-  question_id bigint [pk]
-  tag_id bigint [pk]
+  question_id bigint [not null]
+  tag_id bigint [not null]
+
+  indexes {
+    (question_id, tag_id) [pk]
+  }
 }
 
 TableGroup Identity [color: #0d9488] {
@@ -77,7 +81,7 @@ TableGroup Taxonomy [color: #d97706] {
   question_tag
 }
 
-Ref: categories.parent_id > categories.id [delete: set null]
+Ref: categories.parent_id >? categories.id [delete: set null]
 Ref: questions.author_id > users.id
 Ref: questions.category_id > categories.id
 Ref: answers.question_id > questions.id [delete: cascade]

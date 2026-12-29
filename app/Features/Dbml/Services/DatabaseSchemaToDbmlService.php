@@ -299,7 +299,7 @@ final class DatabaseSchemaToDbmlService
      *             default: string|null,
      *             note: string|null,
      *         }>,
-     *         indexes: list<array{columns: list<string>, unique: bool, name: string|null}>,
+     *         indexes: list<array{columns: list<string>, unique: bool, pk: bool, name: string|null}>,
      *         note: string|null,
      *     }>,
      *     references: list<array{
@@ -351,6 +351,7 @@ final class DatabaseSchemaToDbmlService
         $tables = [];
         $uniqueColumnMap = [];
         $pkColumnMap = [];
+        $notNullColumnMap = [];
 
         foreach ($tableRows as $tableRow) {
             $tableName = (string) $tableRow['table_name'];
@@ -365,19 +366,23 @@ final class DatabaseSchemaToDbmlService
                 JOIN information_schema.key_column_usage kcu
                     ON tc.constraint_name = kcu.constraint_name
                     AND tc.table_schema = kcu.table_schema
+                    AND tc.table_name = kcu.table_name
                 WHERE tc.table_schema = :schema
                     AND tc.table_name = :table
                     AND tc.constraint_type = 'PRIMARY KEY'
+                ORDER BY kcu.ordinal_position
             SQL);
             $pkStmt->execute(['schema' => $schema, 'table' => $tableName]);
             $pks = array_map(static fn (array $row): string => (string) $row['column_name'], $pkStmt->fetchAll());
             $pkColumnMap[$tableName] = $pks;
+            $isCompositePk = count($pks) > 1;
 
             $idxStmt = $pdo->prepare(<<<'SQL'
                 SELECT
                     i.relname AS index_name,
                     ix.indisunique AS is_unique,
                     ix.indisprimary AS is_primary,
+                    (ix.indpred IS NOT NULL) AS is_partial,
                     array_agg(a.attname ORDER BY array_position(ix.indkey, a.attnum)) AS column_names
                 FROM pg_class t
                 JOIN pg_namespace n ON n.oid = t.relnamespace
@@ -385,7 +390,7 @@ final class DatabaseSchemaToDbmlService
                 JOIN pg_class i ON i.oid = ix.indexrelid
                 JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ANY(ix.indkey)
                 WHERE n.nspname = :schema AND t.relname = :table
-                GROUP BY i.relname, ix.indisunique, ix.indisprimary
+                GROUP BY i.relname, ix.indisunique, ix.indisprimary, ix.indpred
                 ORDER BY i.relname
             SQL);
             $idxStmt->execute(['schema' => $schema, 'table' => $tableName]);
@@ -399,7 +404,7 @@ final class DatabaseSchemaToDbmlService
                 }
 
                 $cols = $this->parsePostgresArray((string) $idxRow['column_names']);
-                $isUnique = (bool) $idxRow['is_unique'];
+                $isUnique = (bool) $idxRow['is_unique'] && ! (bool) $idxRow['is_partial'];
 
                 if ($isUnique && count($cols) === 1) {
                     $singleUniqueCols[] = $cols[0];
@@ -408,9 +413,19 @@ final class DatabaseSchemaToDbmlService
                     $indexes[] = [
                         'columns' => $cols,
                         'unique' => $isUnique,
+                        'pk' => false,
                         'name' => (string) $idxRow['index_name'],
                     ];
                 }
+            }
+
+            if ($isCompositePk) {
+                array_unshift($indexes, [
+                    'columns' => $pks,
+                    'unique' => false,
+                    'pk' => true,
+                    'name' => null,
+                ]);
             }
 
             $colStmt = $pdo->prepare(<<<'SQL'
@@ -440,15 +455,18 @@ final class DatabaseSchemaToDbmlService
                 $default = $colRow['column_default'] !== null ? (string) $colRow['column_default'] : null;
                 $isIncrement = $default !== null && (str_contains($default, 'nextval(') || str_contains($default, 'identity'));
                 $type = $this->formatPostgresColumnType($colRow);
+                $inPk = in_array($colName, $pks, true);
+                $isNotNull = $colRow['is_nullable'] === 'NO' || $inPk;
+                $notNullColumnMap[$tableName][$colName] = $isNotNull;
 
                 $columns[] = [
                     'name' => $colName,
                     'type' => $type,
-                    'pk' => in_array($colName, $pks, true),
-                    'not_null' => $colRow['is_nullable'] === 'NO',
+                    'pk' => ! $isCompositePk && $inPk,
+                    'not_null' => $isNotNull,
                     'unique' => in_array($colName, $singleUniqueCols, true),
                     'increment' => $isIncrement,
-                    'default' => $isIncrement ? null : $this->cleanDefaultValue($default),
+                    'default' => $isIncrement ? null : $this->cleanDefaultValue($default, $type),
                     'note' => $colRow['column_note'] !== null ? (string) $colRow['column_note'] : null,
                 ];
             }
@@ -498,13 +516,14 @@ final class DatabaseSchemaToDbmlService
             $fromCol = (string) $fkRow['from_column'];
             $isOneToOne = in_array($fromCol, $uniqueColumnMap[$fromTable] ?? [], true)
                 || (count($pkColumnMap[$fromTable] ?? []) === 1 && ($pkColumnMap[$fromTable][0] ?? '') === $fromCol);
+            $isNullable = ! ($notNullColumnMap[$fromTable][$fromCol] ?? true);
 
             $references[] = [
                 'from_table' => $fromTable,
                 'from_column' => $fromCol,
                 'to_table' => $toTable,
                 'to_column' => (string) $fkRow['to_column'],
-                'cardinality' => $isOneToOne ? '-' : '>',
+                'cardinality' => $this->resolveReferenceCardinality($isOneToOne, $isNullable),
                 'on_delete' => $this->normalizeFkAction((string) ($fkRow['delete_rule'] ?? '')),
                 'on_update' => $this->normalizeFkAction((string) ($fkRow['update_rule'] ?? '')),
             ];
@@ -532,7 +551,7 @@ final class DatabaseSchemaToDbmlService
      *             default: string|null,
      *             note: string|null,
      *         }>,
-     *         indexes: list<array{columns: list<string>, unique: bool, name: string|null}>,
+     *         indexes: list<array{columns: list<string>, unique: bool, pk: bool, name: string|null}>,
      *         note: string|null,
      *     }>,
      *     references: list<array{
@@ -559,6 +578,7 @@ final class DatabaseSchemaToDbmlService
         $tables = [];
         $uniqueColumnMap = [];
         $pkColumnMap = [];
+        $notNullColumnMap = [];
 
         foreach ($tablesStmt->fetchAll() as $tableRow) {
             $tableName = (string) $tableRow['table_name'];
@@ -577,11 +597,14 @@ final class DatabaseSchemaToDbmlService
 
             /** @var array<string, array{unique: bool, columns: list<string>}> $groupedIndexes */
             $groupedIndexes = [];
+            $primaryCols = [];
 
             foreach ($idxStmt->fetchAll() as $idxRow) {
                 $idxName = (string) $idxRow['index_name'];
 
                 if ($idxName === 'PRIMARY') {
+                    $primaryCols[] = (string) $idxRow['column_name'];
+
                     continue;
                 }
 
@@ -589,6 +612,7 @@ final class DatabaseSchemaToDbmlService
                 $groupedIndexes[$idxName]['columns'][] = (string) $idxRow['column_name'];
             }
 
+            $isCompositePk = count($primaryCols) > 1;
             $singleUniqueCols = [];
             $indexes = [];
 
@@ -600,9 +624,19 @@ final class DatabaseSchemaToDbmlService
                     $indexes[] = [
                         'columns' => $idxData['columns'],
                         'unique' => $idxData['unique'],
+                        'pk' => false,
                         'name' => $idxName,
                     ];
                 }
+            }
+
+            if ($isCompositePk) {
+                array_unshift($indexes, [
+                    'columns' => $primaryCols,
+                    'unique' => false,
+                    'pk' => true,
+                    'name' => null,
+                ]);
             }
 
             $colStmt = $pdo->prepare(<<<'SQL'
@@ -618,7 +652,7 @@ final class DatabaseSchemaToDbmlService
 
             foreach ($colStmt->fetchAll() as $colRow) {
                 $colName = (string) $colRow['COLUMN_NAME'];
-                $isPk = $colRow['COLUMN_KEY'] === 'PRI';
+                $isPk = $colRow['COLUMN_KEY'] === 'PRI' || in_array($colName, $primaryCols, true);
 
                 if ($isPk) {
                     $pks[] = $colName;
@@ -627,20 +661,23 @@ final class DatabaseSchemaToDbmlService
                 $isIncrement = str_contains(strtolower((string) ($colRow['EXTRA'] ?? '')), 'auto_increment');
                 $default = $colRow['COLUMN_DEFAULT'] !== null ? (string) $colRow['COLUMN_DEFAULT'] : null;
                 $note = trim((string) ($colRow['COLUMN_COMMENT'] ?? ''));
+                $colType = (string) $colRow['COLUMN_TYPE'];
+                $isNotNull = $colRow['IS_NULLABLE'] === 'NO' || $isPk;
+                $notNullColumnMap[$tableName][$colName] = $isNotNull;
 
                 $columns[] = [
                     'name' => $colName,
-                    'type' => (string) $colRow['COLUMN_TYPE'],
-                    'pk' => $isPk,
-                    'not_null' => $colRow['IS_NULLABLE'] === 'NO',
+                    'type' => $colType,
+                    'pk' => ! $isCompositePk && $isPk,
+                    'not_null' => $isNotNull,
                     'unique' => in_array($colName, $singleUniqueCols, true),
                     'increment' => $isIncrement,
-                    'default' => $isIncrement ? null : $this->cleanDefaultValue($default),
+                    'default' => $isIncrement ? null : $this->cleanDefaultValue($default, $colType),
                     'note' => $note !== '' ? $note : null,
                 ];
             }
 
-            $pkColumnMap[$tableName] = $pks;
+            $pkColumnMap[$tableName] = $primaryCols !== [] ? $primaryCols : $pks;
             $tableNote = trim((string) ($tableRow['table_note'] ?? ''));
 
             $tables[] = [
@@ -682,13 +719,14 @@ final class DatabaseSchemaToDbmlService
             $fromCol = (string) $fkRow['from_column'];
             $isOneToOne = in_array($fromCol, $uniqueColumnMap[$fromTable] ?? [], true)
                 || (count($pkColumnMap[$fromTable] ?? []) === 1 && ($pkColumnMap[$fromTable][0] ?? '') === $fromCol);
+            $isNullable = ! ($notNullColumnMap[$fromTable][$fromCol] ?? true);
 
             $references[] = [
                 'from_table' => $fromTable,
                 'from_column' => $fromCol,
                 'to_table' => $toTable,
                 'to_column' => (string) $fkRow['to_column'],
-                'cardinality' => $isOneToOne ? '-' : '>',
+                'cardinality' => $this->resolveReferenceCardinality($isOneToOne, $isNullable),
                 'on_delete' => $this->normalizeFkAction((string) ($fkRow['delete_rule'] ?? '')),
                 'on_update' => $this->normalizeFkAction((string) ($fkRow['update_rule'] ?? '')),
             ];
@@ -716,7 +754,7 @@ final class DatabaseSchemaToDbmlService
      *             default: string|null,
      *             note: string|null,
      *         }>,
-     *         indexes: list<array{columns: list<string>, unique: bool, name: string|null}>,
+     *         indexes: list<array{columns: list<string>, unique: bool, pk: bool, name: string|null}>,
      *         note: string|null,
      *     }>,
      *     references: list<array{
@@ -739,6 +777,7 @@ final class DatabaseSchemaToDbmlService
         $rawReferences = [];
         $uniqueColumnMap = [];
         $pkColumnMap = [];
+        $notNullColumnMap = [];
 
         foreach ($tableNames as $tableName) {
             if (! $includeSystemTables && in_array($tableName, self::SYSTEM_TABLES, true)) {
@@ -746,6 +785,24 @@ final class DatabaseSchemaToDbmlService
             }
 
             $escapedTable = str_replace('"', '""', $tableName);
+
+            $colStmt = $pdo->query("PRAGMA table_info(\"{$escapedTable}\")");
+            $colRows = $colStmt !== false ? $colStmt->fetchAll() : [];
+            /** @var array<int, string> $pkPositions */
+            $pkPositions = [];
+
+            foreach ($colRows as $colRow) {
+                $pkOrder = (int) ($colRow['pk'] ?? 0);
+
+                if ($pkOrder > 0) {
+                    $pkPositions[$pkOrder] = (string) $colRow['name'];
+                }
+            }
+
+            ksort($pkPositions);
+            $pks = array_values($pkPositions);
+            $pkColumnMap[$tableName] = $pks;
+            $isCompositePk = count($pks) > 1;
 
             $idxListStmt = $pdo->query("PRAGMA index_list(\"{$escapedTable}\")");
             $singleUniqueCols = [];
@@ -771,7 +828,8 @@ final class DatabaseSchemaToDbmlService
                         }
                     }
 
-                    $isUnique = (int) ($idxRow['unique'] ?? 0) === 1;
+                    $isPartial = (int) ($idxRow['partial'] ?? 0) === 1;
+                    $isUnique = (int) ($idxRow['unique'] ?? 0) === 1 && ! $isPartial;
 
                     if ($isUnique && count($idxCols) === 1) {
                         $singleUniqueCols[] = $idxCols[0];
@@ -780,48 +838,51 @@ final class DatabaseSchemaToDbmlService
                         $indexes[] = [
                             'columns' => $idxCols,
                             'unique' => $isUnique,
+                            'pk' => false,
                             'name' => str_starts_with($idxName, 'sqlite_autoindex_') ? null : $idxName,
                         ];
                     }
                 }
             }
 
-            $colStmt = $pdo->query("PRAGMA table_info(\"{$escapedTable}\")");
-            $columns = [];
-            $pks = [];
-
-            if ($colStmt !== false) {
-                foreach ($colStmt->fetchAll() as $colRow) {
-                    $colName = (string) $colRow['name'];
-                    $type = trim((string) ($colRow['type'] ?? ''));
-
-                    if ($type === '') {
-                        $type = 'text';
-                    }
-
-                    $isPk = (int) ($colRow['pk'] ?? 0) > 0;
-
-                    if ($isPk) {
-                        $pks[] = $colName;
-                    }
-
-                    $isIntegerPk = $isPk && strtoupper($type) === 'INTEGER';
-                    $default = $colRow['dflt_value'] !== null ? (string) $colRow['dflt_value'] : null;
-
-                    $columns[] = [
-                        'name' => $colName,
-                        'type' => strtolower($type),
-                        'pk' => $isPk,
-                        'not_null' => (int) ($colRow['notnull'] ?? 0) === 1 || $isPk,
-                        'unique' => in_array($colName, $singleUniqueCols, true),
-                        'increment' => $isIntegerPk,
-                        'default' => $this->cleanDefaultValue($default),
-                        'note' => null,
-                    ];
-                }
+            if ($isCompositePk) {
+                array_unshift($indexes, [
+                    'columns' => $pks,
+                    'unique' => false,
+                    'pk' => true,
+                    'name' => null,
+                ]);
             }
 
-            $pkColumnMap[$tableName] = $pks;
+            $columns = [];
+
+            foreach ($colRows as $colRow) {
+                $colName = (string) $colRow['name'];
+                $type = trim((string) ($colRow['type'] ?? ''));
+
+                if ($type === '') {
+                    $type = 'text';
+                }
+
+                $inPk = (int) ($colRow['pk'] ?? 0) > 0;
+                $isSinglePk = ! $isCompositePk && $inPk;
+                $isNotNull = (int) ($colRow['notnull'] ?? 0) === 1 || $inPk;
+                $notNullColumnMap[$tableName][$colName] = $isNotNull;
+                $isIntegerPk = $isSinglePk && strtoupper($type) === 'INTEGER';
+                $default = $colRow['dflt_value'] !== null ? (string) $colRow['dflt_value'] : null;
+                $normalizedType = strtolower($type);
+
+                $columns[] = [
+                    'name' => $colName,
+                    'type' => $normalizedType,
+                    'pk' => $isSinglePk,
+                    'not_null' => $isNotNull,
+                    'unique' => in_array($colName, $singleUniqueCols, true),
+                    'increment' => $isIntegerPk,
+                    'default' => $this->cleanDefaultValue($default, $normalizedType),
+                    'note' => null,
+                ];
+            }
 
             $tables[] = [
                 'name' => $tableName,
@@ -856,13 +917,14 @@ final class DatabaseSchemaToDbmlService
 
             $isOneToOne = in_array($ref['from_column'], $uniqueColumnMap[$ref['from_table']] ?? [], true)
                 || (count($pkColumnMap[$ref['from_table']] ?? []) === 1 && ($pkColumnMap[$ref['from_table']][0] ?? '') === $ref['from_column']);
+            $isNullable = ! ($notNullColumnMap[$ref['from_table']][$ref['from_column']] ?? true);
 
             $references[] = [
                 'from_table' => $ref['from_table'],
                 'from_column' => $ref['from_column'],
                 'to_table' => $ref['to_table'],
                 'to_column' => $ref['to_column'],
-                'cardinality' => $isOneToOne ? '-' : '>',
+                'cardinality' => $this->resolveReferenceCardinality($isOneToOne, $isNullable),
                 'on_delete' => $ref['on_delete'],
                 'on_update' => $ref['on_update'],
             ];
@@ -948,7 +1010,27 @@ final class DatabaseSchemaToDbmlService
         return $result;
     }
 
-    private function cleanDefaultValue(?string $default): ?string
+    private function resolveReferenceCardinality(bool $isOneToOne, bool $isNullable): string
+    {
+        if ($isOneToOne) {
+            return $isNullable ? '-?' : '-';
+        }
+
+        return $isNullable ? '>?' : '>';
+    }
+
+    private function isNumericColumnType(string $columnType): bool
+    {
+        $normalized = strtolower(trim($columnType));
+
+        if ($normalized === '') {
+            return false;
+        }
+
+        return preg_match('/^(?:smallint|integer|bigint|tinyint|mediumint|int[248]?|float[48]?|double|real|numeric|decimal)\b/', $normalized) === 1;
+    }
+
+    private function cleanDefaultValue(?string $default, string $columnType = ''): ?string
     {
         if ($default === null) {
             return null;
@@ -961,8 +1043,17 @@ final class DatabaseSchemaToDbmlService
         }
 
         $cleaned = preg_replace('/::[a-zA-Z0-9_.\s"\[\]]+$/', '', $trimmed);
+        $result = $cleaned !== null ? trim($cleaned) : $trimmed;
 
-        return $cleaned !== null ? trim($cleaned) : $trimmed;
+        if ($this->isNumericColumnType($columnType) && preg_match("/^'(-?\d+(?:\.\d+)?)'$/", $result, $matches) === 1) {
+            return $matches[1];
+        }
+
+        if (preg_match("/^'(CURRENT_TIMESTAMP|CURRENT_DATE|CURRENT_TIME|LOCALTIMESTAMP|LOCALTIME)'$/i", $result, $matches) === 1) {
+            return strtoupper($matches[1]);
+        }
+
+        return $result;
     }
 
     private function normalizeFkAction(string $action): ?string
@@ -990,7 +1081,7 @@ final class DatabaseSchemaToDbmlService
      *         default: string|null,
      *         note: string|null,
      *     }>,
-     *     indexes: list<array{columns: list<string>, unique: bool, name: string|null}>,
+     *     indexes: list<array{columns: list<string>, unique: bool, pk: bool, name: string|null}>,
      *     note: string|null,
      * }>  $tables
      * @param  list<array{
@@ -1089,7 +1180,9 @@ final class DatabaseSchemaToDbmlService
 
                     $idxSettings = [];
 
-                    if ($index['unique']) {
+                    if ($index['pk']) {
+                        $idxSettings[] = 'pk';
+                    } elseif ($index['unique']) {
                         $idxSettings[] = 'unique';
                     }
 
@@ -1166,7 +1259,10 @@ final class DatabaseSchemaToDbmlService
             return $value;
         }
 
-        if (str_contains($value, '(')) {
+        if (
+            str_contains($value, '(')
+            || in_array(strtoupper($value), ['CURRENT_TIMESTAMP', 'CURRENT_DATE', 'CURRENT_TIME', 'LOCALTIMESTAMP', 'LOCALTIME'], true)
+        ) {
             return "`{$value}`";
         }
 

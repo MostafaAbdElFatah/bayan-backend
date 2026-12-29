@@ -191,9 +191,9 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 5A: US3 Automated Pest Tests (3 Small Tasks)
 
-- [ ] T084 [P] [US3] Write community answer submission (`pending` isolation) and `answers.publish` direct-publish feature tests in `tests/Feature/Answers/CommunityAndOfficialAnswerSubmissionTest.php`
-- [ ] T085 [P] [US3] Write Q5 Answer Publication Completeness Gate (`short_answer` + `detailed_answer` + `>= 1` step `1..7`) unit and feature tests in `tests/Unit/Services/EnsureAnswerPublishableServiceTest.php` and `tests/Feature/Answers/AnswerPublicationGateTest.php`
-- [ ] T086 [P] [US3] Write `reviewer`/`admin` answer & question approval, `translator` `403` denial, mandatory rejection comment, and notification (`Notification::fake()`) feature tests in `tests/Feature/Answers/AnswerReviewAndNotificationsTest.php`
+- [X] T084 [P] [US3] Write community answer submission (`pending` isolation) and `answers.publish` direct-publish feature tests in `tests/Feature/Answers/CommunityAndOfficialAnswerSubmissionTest.php`
+- [X] T085 [P] [US3] Write Q5 Answer Publication Completeness Gate (`short_answer` + `detailed_answer` + `>= 1` step `1..7`) unit and feature tests in `tests/Unit/Services/EnsureAnswerPublishableServiceTest.php` and `tests/Feature/Answers/AnswerPublicationGateTest.php`
+- [X] T086 [P] [US3] Write `reviewer`/`admin` answer & question approval, `translator` `403` denial, mandatory rejection comment, and notification (`Notification::fake()`) feature tests in `tests/Feature/Answers/AnswerReviewAndNotificationsTest.php`
 
 ### Sub-Phase 5B: US3 Publishability Validator, Policy, Rule & FormRequests (4 Small Tasks)
 

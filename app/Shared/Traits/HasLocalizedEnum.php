@@ -4,48 +4,47 @@ declare(strict_types=1);
 
 namespace App\Shared\Traits;
 
-use BackedEnum;
 use ValueError;
 
 /**
- * Shared localized display labels, canonical wire strings, and legacy string resolution for backed enums.
+ * Provides localization, canonical wire values, and backward-compatible
+ * resolution for backed enums.
  *
  * @phpstan-require-implements BackedEnum
  */
 trait HasLocalizedEnum
 {
     /**
-     * Resolve the localized human-readable display label for this enum case.
+     * Get the localized human-readable label.
      */
     public function label(?string $locale = null): string
     {
         $key = $this->translationKey();
-        $translated = __($key, [], $locale);
+        $translation = __($key, [], $locale);
 
-        if (is_string($translated) && $translated !== $key) {
-            return $translated;
+        if (is_string($translation) && $translation !== $key) {
+            return $translation;
         }
 
-        return ucwords(str_replace('_', ' ', $this->caseSnakeKey()));
+        return self::humanize($this->caseSnakeKey());
     }
 
     /**
-     * Build the translation key in `lang/{locale}/enums.php` for this enum case.
+     * Get the translation key.
+     *
+     * Format: enums.{enum_name}.{case_name}
      */
     public function translationKey(): string
     {
-        $lastSeparator = strrpos(static::class, '\\');
-        $shortClassName = $lastSeparator === false
-            ? static::class
-            : substr(static::class, $lastSeparator + 1);
-
-        $enumGroup = self::toSnakeCase($shortClassName);
-
-        return "enums.{$enumGroup}.{$this->caseSnakeKey()}";
+        return sprintf(
+            'enums.%s.%s',
+            self::toSnakeCase(class_basename(static::class)),
+            $this->caseSnakeKey(),
+        );
     }
 
     /**
-     * Get the canonical string representation used at external API, HTML, and notification boundaries.
+     * Get the canonical external representation.
      */
     public function wireValue(): string
     {
@@ -55,31 +54,38 @@ trait HasLocalizedEnum
     }
 
     /**
-     * Resolve a case from its canonical or legacy string representation, throwing a ValueError when unknown.
+     * Resolve an enum case from its canonical or legacy string value.
+     *
+     * @throws ValueError
      */
     public static function fromLegacyString(string $value): static
     {
         return static::tryFromLegacyString($value)
-            ?? throw new ValueError(sprintf('"%s" is not a valid legacy backing value for enum %s', $value, static::class));
+            ?? throw new ValueError(
+                sprintf(
+                    '"%s" is not a valid legacy backing value for enum %s',
+                    $value,
+                    static::class,
+                ),
+            );
     }
 
     /**
-     * Safely resolve a case from its canonical or legacy string representation.
+     * Safely resolve an enum case from its canonical or legacy string value.
      */
     public static function tryFromLegacyString(?string $value): ?static
     {
-        if ($value === null) {
+        if ($value === null || trim($value) === '') {
             return null;
         }
 
         $normalized = strtolower(trim($value));
 
-        if ($normalized === '') {
-            return null;
-        }
-
         foreach (static::cases() as $case) {
-            if (strtolower($case->wireValue()) === $normalized || $case->caseSnakeKey() === $normalized) {
+            if (
+                strtolower($case->wireValue()) === $normalized
+                || $case->caseSnakeKey() === $normalized
+            ) {
                 return $case;
             }
         }
@@ -88,7 +94,14 @@ trait HasLocalizedEnum
     }
 
     /**
-     * Safely resolve a case from an enum instance, backing int/string value, numeric string, or legacy string.
+     * Safely resolve an enum case from supported mixed input.
+     *
+     * Supports:
+     * - Enum instances
+     * - Integer backing values
+     * - String backing values
+     * - Numeric strings for integer-backed enums
+     * - Legacy string representations
      */
     public static function tryFromMixed(mixed $value): ?static
     {
@@ -106,27 +119,27 @@ trait HasLocalizedEnum
             return null;
         }
 
-        if (is_string($value)) {
-            $trimmed = trim($value);
-
-            if ($trimmed === '') {
-                return null;
-            }
-
-            $intCandidate = ctype_digit($trimmed) ? (int) $trimmed : null;
-
-            foreach (static::cases() as $case) {
-                $backed = $case->backedValue();
-
-                if ($backed === $trimmed || ($intCandidate !== null && $backed === $intCandidate)) {
-                    return $case;
-                }
-            }
-
-            return static::tryFromLegacyString($trimmed);
+        if (! is_string($value)) {
+            return null;
         }
 
-        return null;
+        $value = trim($value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        $intCandidate = ctype_digit($value) ? (int) $value : null;
+
+        foreach (static::cases() as $case) {
+            $backed = $case->backedValue();
+
+            if ($backed === $value || ($intCandidate !== null && $backed === $intCandidate)) {
+                return $case;
+            }
+        }
+
+        return static::tryFromLegacyString($value);
     }
 
     /**
@@ -138,7 +151,7 @@ trait HasLocalizedEnum
     }
 
     /**
-     * Convert this enum case name into normalized lowercase `snake_case`.
+     * Convert the enum case name to snake_case.
      */
     private function caseSnakeKey(): string
     {
@@ -146,14 +159,24 @@ trait HasLocalizedEnum
     }
 
     /**
-     * Convert a `PascalCase` or `SCREAMING_SNAKE_CASE` identifier into lowercase `snake_case`.
+     * Convert PascalCase or SCREAMING_SNAKE_CASE to snake_case.
      */
-    private static function toSnakeCase(string $identifier): string
+    private static function toSnakeCase(string $value): string
     {
-        if (strtoupper($identifier) === $identifier) {
-            return strtolower($identifier);
+        if (strtoupper($value) === $value) {
+            return strtolower($value);
         }
 
-        return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $identifier));
+        return strtolower(
+            (string) preg_replace('/(?<!^)[A-Z]/', '_$0', $value),
+        );
+    }
+
+    /**
+     * Convert snake_case into a human-readable label.
+     */
+    private static function humanize(string $value): string
+    {
+        return ucwords(str_replace('_', ' ', $value));
     }
 }

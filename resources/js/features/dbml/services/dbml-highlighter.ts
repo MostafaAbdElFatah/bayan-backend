@@ -120,15 +120,15 @@ export function tokenizeDbmlLine(
             continue;
         }
 
-        if (ch === '<' && line[i + 1] === '>') {
-            tokens.push({ type: 'operator', text: '<>' });
-            i += 2;
-            continue;
-        }
+        const operatorMatch = line
+            .slice(i)
+            .match(
+                /^(?:\?<>\?|<>\?|\?<>|\?>\?|>\?|\?>|\?<\?|<\?|\?<|\?-\?|-\?|\?-|<>|>|<|-)/,
+            );
 
-        if (ch === '>' || ch === '<' || ch === '-') {
-            tokens.push({ type: 'operator', text: ch });
-            i += 1;
+        if (operatorMatch) {
+            tokens.push({ type: 'operator', text: operatorMatch[0] });
+            i += operatorMatch[0].length;
             continue;
         }
 
