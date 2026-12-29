@@ -160,7 +160,6 @@ it('supports language scopes and full domain model relations with soft deletes a
     $comment = Comment::create([
         'question_id' => $question->id,
         'user_id' => $author->id,
-        'language_code' => $arabic->code,
         'body' => 'Helpful context.',
     ]);
 
@@ -204,7 +203,8 @@ it('supports language scopes and full domain model relations with soft deletes a
         ->and($answerTranslation->answer->id)->toBe($answer->id)
         ->and($stepTwo->methodology_type)->toBe(MethodologyType::Analytical)
         ->and($stepTranslation->step->id)->toBe($stepOne->id)
-        ->and($comment->language->code)->toBe('ar')
+        ->and($comment->question->id)->toBe($question->id)
+        ->and($comment->author->id)->toBe($author->id)
         ->and($versionOne->versionable_type)->toBe('question_translation')
         ->and($versionOne->snapshot)->toBe(['language_id' => $arabic->id, 'title' => 'Sample Question', 'body' => 'v1'])
         ->and($versionOne->updated_at)->toBeNull()

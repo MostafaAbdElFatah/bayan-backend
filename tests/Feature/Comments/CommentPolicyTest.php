@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Features\Comments\Models\Comment;
 use App\Features\Comments\Policies\CommentPolicy;
-use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\RoleName;
@@ -21,23 +20,19 @@ beforeEach(function (): void {
 
 describe('CommentPolicy viewing abilities', function (): void {
     it('resolves CommentPolicy automatically via Gate and allows guests to view non-deleted comments on approved questions', function (): void {
-        $arabic = Language::factory()->arabic()->create();
         $approvedQuestion = Question::factory()->approved()->create();
         $pendingQuestion = Question::factory()->pending()->create();
 
         $publicComment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
-            'language_code' => $arabic->code,
         ]);
         $deletedComment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
-            'language_code' => $arabic->code,
         ]);
         $deletedComment->delete();
 
         $commentOnPendingQuestion = Comment::factory()->create([
             'question_id' => $pendingQuestion->id,
-            'language_code' => $arabic->code,
         ]);
 
         expect(Gate::getPolicyFor(Comment::class))->toBeInstanceOf(CommentPolicy::class);
@@ -48,8 +43,6 @@ describe('CommentPolicy viewing abilities', function (): void {
     });
 
     it('restricts comments on unapproved questions to active owners and moderators while hiding comments on soft-deleted questions', function (): void {
-        $arabic = Language::factory()->arabic()->create();
-
         $questionOwner = User::factory()->create();
         $questionOwner->assignRole(RoleName::User->value);
 
@@ -65,14 +58,12 @@ describe('CommentPolicy viewing abilities', function (): void {
         $commentOnPending = Comment::factory()->create([
             'question_id' => $pendingQuestion->id,
             'user_id' => $commentAuthor->id,
-            'language_code' => $arabic->code,
         ]);
 
         $deletedQuestion = Question::factory()->approved()->create();
         $commentOnDeletedQuestion = Comment::factory()->create([
             'question_id' => $deletedQuestion->id,
             'user_id' => $commentAuthor->id,
-            'language_code' => $arabic->code,
         ]);
         $deletedQuestion->delete();
         $commentOnDeletedQuestion->unsetRelation('question');
@@ -138,7 +129,6 @@ describe('CommentPolicy creation rules', function (): void {
 
 describe('CommentPolicy ownership and comments.moderate update/delete rules', function (): void {
     it('allows active authors with comments.create and comments.moderate actors to update and soft-delete non-trashed comments while denying other contributors', function (): void {
-        $arabic = Language::factory()->arabic()->create();
         $approvedQuestion = Question::factory()->approved()->create();
 
         $author = User::factory()->create();
@@ -157,22 +147,18 @@ describe('CommentPolicy ownership and comments.moderate update/delete rules', fu
         $comment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
             'user_id' => $author->id,
-            'language_code' => $arabic->code,
         ]);
         $unprivilegedComment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
             'user_id' => $unprivilegedAuthor->id,
-            'language_code' => $arabic->code,
         ]);
         $inactiveComment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
             'user_id' => $inactiveAuthor->id,
-            'language_code' => $arabic->code,
         ]);
         $deletedComment = Comment::factory()->create([
             'question_id' => $approvedQuestion->id,
             'user_id' => $author->id,
-            'language_code' => $arabic->code,
         ]);
         $deletedComment->delete();
 

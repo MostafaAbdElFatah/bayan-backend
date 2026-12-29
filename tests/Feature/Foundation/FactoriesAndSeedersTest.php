@@ -35,7 +35,6 @@ describe('User authored and reviewed relations', function (): void {
     it('loads authored and reviewed content, comments, versions, and version comments', function (): void {
         $author = User::factory()->create();
         $reviewer = User::factory()->reviewer()->create();
-        $language = Language::factory()->arabic()->create();
 
         $question = Question::factory()->approved()->create([
             'user_id' => $author->id,
@@ -49,7 +48,6 @@ describe('User authored and reviewed relations', function (): void {
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $author->id,
-            'language_code' => $language->code,
         ]);
         $version = Version::factory()
             ->forVersionable($question)
@@ -154,7 +152,8 @@ describe('Domain factories and states', function (): void {
             ->and($answer->status)->toBe(ContentStatus::Pending)
             ->and($answerTranslation->status)->toBe(ContentStatus::Approved)
             ->and($stepTranslation->status)->toBe(ContentStatus::Pending)
-            ->and($comment->language)->not->toBeNull()
+            ->and($comment->question)->not->toBeNull()
+            ->and($comment->author)->not->toBeNull()
             ->and($versionPending->status)->toBe(VersionStatus::Pending)
             ->and($versionPending->versionable_type)->toBe('question_translation')
             ->and($versionRejected->status)->toBe(VersionStatus::Rejected)

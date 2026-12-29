@@ -15,12 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('question_id')->constrained('questions')->restrictOnDelete();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
-            $table->string('language_code', 10);
-            $table->foreign('language_code')
-                ->references('code')
-                ->on('languages')
-                ->restrictOnDelete()
-                ->cascadeOnUpdate();
             $table->text('body');
             $table->timestamps();
             $table->softDeletes();

@@ -358,21 +358,6 @@
       },
       {
         "firstFieldNames": [
-          "language_code"
-        ],
-        "firstTableName": "comments",
-        "firstSchemaName": "public",
-        "firstRelation": "*",
-        "secondFieldNames": [
-          "code"
-        ],
-        "secondTableName": "languages",
-        "secondSchemaName": "public",
-        "secondRelation": "1",
-        "checkPoints": []
-      },
-      {
-        "firstFieldNames": [
           "question_id"
         ],
         "firstTableName": "comments",

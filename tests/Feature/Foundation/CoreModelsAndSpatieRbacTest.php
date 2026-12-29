@@ -98,7 +98,6 @@ describe('Foundational domain models, seeders, and Spatie RBAC', function (): vo
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $author->id,
-            'language_code' => $arabic->code,
         ]);
         $version = Version::factory()->forVersionable($questionTranslation)->approved()->create([
             'submitted_by' => $author->id,

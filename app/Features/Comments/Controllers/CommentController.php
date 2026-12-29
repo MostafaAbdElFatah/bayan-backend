@@ -29,7 +29,7 @@ class CommentController
     ): JsonResponse {
         /** @var User $actor */
         $actor = $request->user();
-        /** @var array{language_code: string, body: string} $validated */
+        /** @var array{body: string} $validated */
         $validated = $request->validated();
 
         $comment = $createComment->handle($actor, $question, $validated);
@@ -49,7 +49,7 @@ class CommentController
     ): CommentResource {
         /** @var User $actor */
         $actor = $request->user();
-        /** @var array{language_code?: string, body: string} $validated */
+        /** @var array{body: string} $validated */
         $validated = $request->validated();
 
         $updatedComment = $updateComment->handle($actor, $comment, $validated);

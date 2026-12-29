@@ -19,7 +19,6 @@ final class UpdateComment
      * Update an active comment and append a sequential approved Version snapshot linked to the latest approved base version.
      *
      * @param  array{
-     *     language_code?: string,
      *     body: string,
      * }  $attributes
      *
@@ -41,7 +40,6 @@ final class UpdateComment
 
             Gate::forUser($actor)->authorize('update', $lockedComment);
 
-            $nextLanguageCode = $attributes['language_code'] ?? $lockedComment->language_code;
             $nextBody = $attributes['body'];
 
             $existingVersions = Version::query()
@@ -58,7 +56,6 @@ final class UpdateComment
             );
 
             $lockedComment->update([
-                'language_code' => $nextLanguageCode,
                 'body' => $nextBody,
             ]);
 
@@ -70,7 +67,6 @@ final class UpdateComment
                 'version_number' => $highestVersionNumber + 1,
                 'base_version_id' => $latestApprovedVersion?->id,
                 'snapshot' => [
-                    'language_code' => $nextLanguageCode,
                     'body' => $nextBody,
                 ],
                 'status' => VersionStatus::Approved,

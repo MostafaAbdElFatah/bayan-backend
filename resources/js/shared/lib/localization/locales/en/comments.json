@@ -3,7 +3,6 @@
     "empty": "No comments have been posted on this question yet.",
     "signInPrompt": "Sign in to contribute a scholarly comment to this discussion.",
     "composer": {
-        "languageLabel": "Comment language",
         "bodyLabel": "Add a comment",
         "bodyPlaceholder": "Share a cited source, methodological note, or clarification...",
         "submitButton": "Post comment",

@@ -45,7 +45,6 @@ describe('Account deletion anonymization and credential revocation', function ()
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $author->id,
-            'language_code' => $arabic->code,
         ]);
         $version = Version::factory()->forVersionable($translation)->approved()->create([
             'submitted_by' => $author->id,

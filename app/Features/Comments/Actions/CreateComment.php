@@ -19,7 +19,6 @@ final class CreateComment
      * Create a discussion comment on a published question and record its initial Version #1 snapshot.
      *
      * @param  array{
-     *     language_code: string,
      *     body: string,
      * }  $attributes
      *
@@ -35,7 +34,6 @@ final class CreateComment
             $comment = Comment::query()->create([
                 'question_id' => $question->id,
                 'user_id' => $actor->id,
-                'language_code' => $attributes['language_code'],
                 'body' => $attributes['body'],
             ]);
 
@@ -45,7 +43,6 @@ final class CreateComment
                 'version_number' => 1,
                 'base_version_id' => null,
                 'snapshot' => [
-                    'language_code' => $comment->language_code,
                     'body' => $comment->body,
                 ],
                 'status' => VersionStatus::Approved,

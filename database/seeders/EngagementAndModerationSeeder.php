@@ -100,7 +100,7 @@ class EngagementAndModerationSeeder extends Seeder
             for ($slot = 0; $slot < $commentsForQuestion; $slot++) {
                 $template = $templates[($qIdx * 3 + $slot) % count($templates)];
                 $authorId = $commenterIds[($qIdx * 5 + $slot * 7) % count($commenterIds)];
-                $body = sprintf($template['body'], $question->id);
+                $body = sprintf($template, $question->id);
                 $signature = "{$question->id}:".md5($body);
 
                 if (isset($existingSignatures[$signature])) {
@@ -115,7 +115,6 @@ class EngagementAndModerationSeeder extends Seeder
                 $rowsToInsert[] = [
                     'question_id' => $question->id,
                     'user_id' => $authorId,
-                    'language_code' => $template['lang'],
                     'body' => $body,
                     'deleted_at' => $isModeratedSoftDelete ? $createdAt->addHours(2) : null,
                     'created_at' => $createdAt,
@@ -631,51 +630,21 @@ class EngagementAndModerationSeeder extends Seeder
     }
 
     /**
-     * @return list<array{lang: string, body: string}>
+     * @return list<string>
      */
     private function commentTemplates(): array
     {
         return [
-            [
-                'lang' => 'ar',
-                'body' => 'تحرير منهجي رصين في المسألة (#%d)؛ أعجبني بشكل خاص التفريق الدقيق بين اللزوم العقلي القطعي وبين العادة التجريبية المتكررة.',
-            ],
-            [
-                'lang' => 'ar',
-                'body' => 'جزاكم الله خيراً على توثيق المصادر الأصلية في الجواب المفصل للسؤال (#%d)؛ هل يمكن مستقبلاً إضافة إحالة موسعة لكلام الشاطبي في الموافقات حول هذا الأصل؟',
-            ],
-            [
-                'lang' => 'en',
-                'body' => 'Excellent two-tier synthesis on entry #%d. Separating the foundational premise from empirical spin makes the deductive closure crystal clear.',
-            ],
-            [
-                'lang' => 'ar',
-                'body' => 'نقطة جوهرية في نقاش السؤال (#%d): كثير من الإشكالات المعاصرة تنحلّ فور ضبط المصطلح وعزل المقدمات المادية المضمرة قبل الخوض في التفاصيل.',
-            ],
-            [
-                'lang' => 'en',
-                'body' => 'The inline primary-source citations attached to question #%d provide a strong bridge between classical kalam methodology and contemporary analytic epistemology.',
-            ],
-            [
-                'lang' => 'fr',
-                'body' => 'Analyse très structurée sur la question #%d : la progression des étapes méthodologiques éclaire parfaitement la cohérence de la démonstration.',
-            ],
-            [
-                'lang' => 'tr',
-                'body' => '#%d numaralı sorudaki metodolojik adımlar ve birincil kaynak atıfları konunun bütünlüğünü çok berrak biçimde ortaya koymuş.',
-            ],
-            [
-                'lang' => 'ur',
-                'body' => 'سوال نمبر #%d کے تفصیلی جواب میں عقلی اور نقلی دلائل کی ترتیب اور مستند حوالہ جات نہایت جامع اور مدلل ہیں۔',
-            ],
-            [
-                'lang' => 'ar',
-                'body' => 'استفدت كثيراً من تسلسل خطوات المنهجية في هذا المبحث (#%d)، لا سيما المقارنة بين التفسير التوحيدي التكاملي ومأزق الاختزالية المادية.',
-            ],
-            [
-                'lang' => 'en',
-                'body' => 'Comparing the independent transmission corroboration here (#%d) with modern source-criticism standards highlights how rigorous classical verification really was.',
-            ],
+            'تحرير منهجي رصين في المسألة (#%d)؛ أعجبني بشكل خاص التفريق الدقيق بين اللزوم العقلي القطعي وبين العادة التجريبية المتكررة.',
+            'جزاكم الله خيراً على توثيق المصادر الأصلية في الجواب المفصل للسؤال (#%d)؛ هل يمكن مستقبلاً إضافة إحالة موسعة لكلام الشاطبي في الموافقات حول هذا الأصل؟',
+            'Excellent two-tier synthesis on entry #%d. Separating the foundational premise from empirical spin makes the deductive closure crystal clear.',
+            'نقطة جوهرية في نقاش السؤال (#%d): كثير من الإشكالات المعاصرة تنحلّ فور ضبط المصطلح وعزل المقدمات المادية المضمرة قبل الخوض في التفاصيل.',
+            'The inline primary-source citations attached to question #%d provide a strong bridge between classical kalam methodology and contemporary analytic epistemology.',
+            'Analyse très structurée sur la question #%d : la progression des étapes méthodologiques éclaire parfaitement la cohérence de la démonstration.',
+            '#%d numaralı sorudaki metodolojik adımlar ve birincil kaynak atıfları konunun bütünlüğünü çok berrak biçimde ortaya koymuş.',
+            'سوال نمبر #%d کے تفصیلی جواب میں عقلی اور نقلی دلائل کی ترتیب اور مستند حوالہ جات نہایت جامع اور مدلل ہیں۔',
+            'استفدت كثيراً من تسلسل خطوات المنهجية في هذا المبحث (#%d)، لا سيما المقارنة بين التفسير التوحيدي التكاملي ومأزق الاختزالية المادية.',
+            'Comparing the independent transmission corroboration here (#%d) with modern source-criticism standards highlights how rigorous classical verification really was.',
         ];
     }
 

@@ -238,13 +238,11 @@ describe('QuestionController::show', function (): void {
         $activeComment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $questionAuthor->id,
-            'language_code' => 'en',
             'body' => 'Active reader comment.',
         ]);
         Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $questionAuthor->id,
-            'language_code' => 'en',
             'body' => 'Deleted reader comment.',
             'deleted_at' => CarbonImmutable::parse('2026-12-28 08:00:00', 'UTC'),
         ]);
@@ -301,7 +299,6 @@ describe('QuestionController::show', function (): void {
         Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $answerAuthor->id,
-            'language_code' => 'en',
             'body' => 'Second active comment.',
         ]);
 

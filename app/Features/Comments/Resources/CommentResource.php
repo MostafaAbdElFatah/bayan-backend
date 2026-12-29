@@ -22,7 +22,6 @@ class CommentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'language_code' => $this->language_code,
             'body' => $this->body,
             'author' => $this->whenLoaded('author', fn (): array => [
                 'id' => $this->author->id,

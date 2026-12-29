@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Features\Comments\Models\Comment;
 use App\Features\Comments\Requests\StoreCommentRequest;
 use App\Features\Comments\Requests\UpdateCommentRequest;
-use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\ContentStatus;
@@ -62,26 +61,22 @@ describe('StoreCommentRequest authorization and validation', function (): void {
         expect($deletedResponse->status())->toBe(HttpResponse::HTTP_NOT_FOUND);
     });
 
-    it('validates active language_code, body bounds, and prohibited privilege attributes while stripping null prohibited keys', function (): void {
-        Language::factory()->arabic()->create();
-        $inactiveLanguage = Language::factory()->inactive()->create(['code' => 'zz']);
+    it('validates body bounds and prohibited privilege attributes while stripping unvalidated and null prohibited keys', function (): void {
         $otherUser = User::factory()->create();
 
         $validValidator = Validator::make([
-            'language_code' => 'ar',
             'body' => 'تعليق علمي موثق بالمصدر والصفحة.',
+            'language_code' => 'ar',
             'user_id' => null,
             'question_id' => null,
         ], (new StoreCommentRequest)->rules());
 
         expect($validValidator->passes())->toBeTrue();
         expect($validValidator->validated())->toBe([
-            'language_code' => 'ar',
             'body' => 'تعليق علمي موثق بالمصدر والصفحة.',
         ]);
 
         $invalidValidator = Validator::make([
-            'language_code' => $inactiveLanguage->code,
             'body' => str_repeat('a', 5001),
             'user_id' => $otherUser->id,
             'question_id' => 99,
@@ -95,7 +90,6 @@ describe('StoreCommentRequest authorization and validation', function (): void {
 
         expect($invalidValidator->fails())->toBeTrue();
         expect($invalidValidator->errors()->keys())->toEqualCanonicalizing([
-            'language_code',
             'body',
             'user_id',
             'question_id',
@@ -111,7 +105,6 @@ describe('StoreCommentRequest authorization and validation', function (): void {
 
 describe('UpdateCommentRequest authorization and validation', function (): void {
     it('authorizes active comment authors and comments.moderate actors while denying non-owners, guests, and unbound comments', function (): void {
-        $arabic = Language::factory()->arabic()->create();
         $question = Question::factory()->approved()->create();
 
         $author = User::factory()->create();
@@ -125,7 +118,6 @@ describe('UpdateCommentRequest authorization and validation', function (): void 
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $author->id,
-            'language_code' => $arabic->code,
         ]);
 
         $makeUpdateRequest = static function (?User $user, ?Comment $targetComment = null): UpdateCommentRequest {
@@ -149,29 +141,20 @@ describe('UpdateCommentRequest authorization and validation', function (): void 
         expect($makeUpdateRequest($reviewer, $comment)->authorize()->allowed())->toBeTrue();
     });
 
-    it('supports both body-only and language_code-plus-body updates while rejecting invalid inputs and prohibited attributes', function (): void {
-        Language::factory()->english()->create();
-        $inactiveLanguage = Language::factory()->inactive()->create(['code' => 'zz']);
+    it('validates body updates while stripping unvalidated keys and rejecting invalid inputs and prohibited attributes', function (): void {
         $otherUser = User::factory()->create();
 
-        $bodyOnlyValidator = Validator::make([
-            'body' => 'Updated body preserving the existing comment language.',
+        $bodyUpdateValidator = Validator::make([
+            'body' => 'Updated scholarly comment body.',
+            'language_code' => 'en',
         ], (new UpdateCommentRequest)->rules());
 
-        expect($bodyOnlyValidator->passes())->toBeTrue();
-        expect($bodyOnlyValidator->validated())->toBe([
-            'body' => 'Updated body preserving the existing comment language.',
+        expect($bodyUpdateValidator->passes())->toBeTrue();
+        expect($bodyUpdateValidator->validated())->toBe([
+            'body' => 'Updated scholarly comment body.',
         ]);
 
-        $fullUpdateValidator = Validator::make([
-            'language_code' => 'en',
-            'body' => 'Updated body switching to an active language.',
-        ], (new UpdateCommentRequest)->rules());
-
-        expect($fullUpdateValidator->passes())->toBeTrue();
-
         $invalidUpdateValidator = Validator::make([
-            'language_code' => $inactiveLanguage->code,
             'body' => '',
             'user_id' => $otherUser->id,
             'question_id' => 42,
@@ -179,7 +162,6 @@ describe('UpdateCommentRequest authorization and validation', function (): void 
 
         expect($invalidUpdateValidator->fails())->toBeTrue();
         expect($invalidUpdateValidator->errors()->keys())->toEqualCanonicalizing([
-            'language_code',
             'body',
             'user_id',
             'question_id',

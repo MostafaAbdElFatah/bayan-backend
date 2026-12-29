@@ -65,6 +65,7 @@ it('creates all Q&A, methodology, comment, pivot, and versioning tables', functi
     expect(Schema::hasColumn('questions', 'deleted_at'))->toBeTrue()
         ->and(Schema::hasColumn('answers', 'deleted_at'))->toBeTrue()
         ->and(Schema::hasColumn('comments', 'deleted_at'))->toBeTrue()
+        ->and(Schema::hasColumn('comments', 'language_code'))->toBeFalse()
         ->and(Schema::hasColumn('versions', 'updated_at'))->toBeFalse();
 });
 
@@ -171,35 +172,25 @@ it('enforces question, answer, and methodology translation uniqueness and restri
         ->toThrow(QueryException::class);
 });
 
-it('enforces comments.language_code foreign key restrict on delete and cascade on update', function (): void {
+it('enforces comments question_id and user_id foreign key restrict on delete without a language_code column', function (): void {
     $user = User::factory()->create();
-    $languageId = insertTestLanguage('ar');
     $questionId = insertTestQuestion($user->id);
 
     $commentId = DB::table('comments')->insertGetId([
         'question_id' => $questionId,
         'user_id' => $user->id,
-        'language_code' => 'ar',
         'body' => 'A thoughtful comment.',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
 
-    expect(fn () => DB::table('comments')->insert([
-        'question_id' => $questionId,
-        'user_id' => $user->id,
-        'language_code' => 'zz',
-        'body' => 'Invalid language.',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]))->toThrow(QueryException::class);
+    expect($commentId)->toBeGreaterThan(0);
 
-    expect(fn () => DB::table('languages')->where('id', $languageId)->delete())
+    expect(fn () => DB::table('questions')->where('id', $questionId)->delete())
         ->toThrow(QueryException::class);
 
-    DB::table('languages')->where('id', $languageId)->update(['code' => 'ar-EG']);
-
-    expect(DB::table('comments')->where('id', $commentId)->value('language_code'))->toBe('ar-EG');
+    expect(fn () => DB::table('users')->where('id', $user->id)->delete())
+        ->toThrow(QueryException::class);
 });
 
 it('enforces pivot composite keys, cascades, and related_questions ordered pair check', function (): void {

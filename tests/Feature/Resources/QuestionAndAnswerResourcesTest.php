@@ -83,7 +83,6 @@ describe('MethodologyStepResource, AnswerResource, and CommentResource', functio
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
             'user_id' => $author->id,
-            'language_code' => $english->code,
             'body' => 'Scholarly comment.',
         ]);
 
@@ -118,6 +117,7 @@ describe('MethodologyStepResource, AnswerResource, and CommentResource', functio
             ->and($answerPayload['methodology_steps'])->toHaveCount(2)
             ->and($answerPayload['methodology_steps'][0]['step_order'])->toBe(1)
             ->and($answerPayload['methodology_steps'][1]['step_order'])->toBe(2)
+            ->and($commentPayload)->not->toHaveKey('language_code')
             ->and($commentPayload['body'])->toBe('Scholarly comment.')
             ->and($commentPayload['author']['name'])->toBe('Dr. Reviewer');
     });

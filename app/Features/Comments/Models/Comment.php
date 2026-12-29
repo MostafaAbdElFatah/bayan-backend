@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Features\Comments\Models;
 
-use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
@@ -22,13 +21,12 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $question_id
  * @property int $user_id
- * @property string $language_code
  * @property string $body
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['question_id', 'user_id', 'language_code', 'body'])]
+#[Fillable(['question_id', 'user_id', 'body'])]
 #[UseFactory(CommentFactory::class)]
 class Comment extends Model
 {
@@ -57,13 +55,5 @@ class Comment extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
-    }
-
-    /**
-     * @return BelongsTo<Language, $this>
-     */
-    public function language(): BelongsTo
-    {
-        return $this->belongsTo(Language::class, 'language_code', 'code');
     }
 }

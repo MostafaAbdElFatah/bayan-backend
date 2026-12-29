@@ -194,13 +194,11 @@ describe('Question detail payload, dual-tier answers, ordered methodology steps,
         $activeComment = Comment::factory()->create([
             'question_id' => $targetQuestion->id,
             'user_id' => $commentAuthor->id,
-            'language_code' => 'en',
             'body' => 'Helpful distinction between transmission and textual criticism.',
         ]);
         Comment::factory()->create([
             'question_id' => $targetQuestion->id,
             'user_id' => $commentAuthor->id,
-            'language_code' => 'en',
             'body' => 'Removed comment text',
             'deleted_at' => CarbonImmutable::parse('2026-12-28 08:15:00', 'UTC'),
         ]);
@@ -235,7 +233,7 @@ describe('Question detail payload, dual-tier answers, ordered methodology steps,
             ->assertJsonPath('data.answers.0.methodology_steps.2.methodology_type.key', 'Deductive')
             ->assertJsonCount(1, 'data.comments')
             ->assertJsonPath('data.comments.0.id', $activeComment->id)
-            ->assertJsonPath('data.comments.0.language_code', 'en')
+            ->assertJsonMissingPath('data.comments.0.language_code')
             ->assertJsonPath('data.comments.0.author.name', 'Reader One')
             ->assertJsonPath('meta.active_language.code', 'en')
             ->assertJsonPath('meta.fallback_applied', false)
@@ -390,7 +388,6 @@ describe('Inertia question detail page and deferred secondary panels', function 
 
         Comment::factory()->create([
             'question_id' => $question->id,
-            'language_code' => 'ar',
             'body' => 'تعليق علمي منشور.',
         ]);
 

@@ -93,7 +93,6 @@ Table comments {
   id bigint [pk, increment]
   question_id bigint [not null]
   user_id bigint [not null]
-  language_code varchar(10) [not null]
   body text [not null]
   created_at timestamp
   updated_at timestamp
@@ -392,7 +391,6 @@ Ref: category_translations.category_id > categories.id [delete: cascade]
 Ref: category_translations.language_id > languages.id [delete: restrict]
 Ref: category_translations.reviewed_by >? users.id [delete: restrict]
 Ref: category_translations.translated_by > users.id [delete: restrict]
-Ref: comments.language_code > languages.code [delete: restrict, update: cascade]
 Ref: comments.question_id > questions.id [delete: restrict]
 Ref: comments.user_id > users.id [delete: restrict]
 Ref: model_has_permissions.permission_id > permissions.id [delete: cascade]

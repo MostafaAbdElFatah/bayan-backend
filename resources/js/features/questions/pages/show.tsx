@@ -486,7 +486,6 @@ export default function QuestionShowPage({
                         {/* Deferred Reader Comments, Inline Composer & Owner Controls */}
                         <QuestionCommentsSection
                             questionId={question.id}
-                            activeCode={activeCode}
                             comments={comments}
                         />
                     </div>

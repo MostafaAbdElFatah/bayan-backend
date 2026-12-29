@@ -165,7 +165,6 @@ export type RelatedQuestionItem = {
 
 export type QuestionCommentItem = {
     id: number;
-    language_code: string;
     body: string;
     author: AuthorSummary | null;
     created_at: string | null;

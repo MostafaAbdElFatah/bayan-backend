@@ -39,7 +39,6 @@ describe('SoftDeleteQuestion owner and answered-question rules', function (): vo
         ]);
         $comment = Comment::factory()->create([
             'question_id' => $question->id,
-            'language_code' => $arabic->code,
         ]);
         $questionVersion = Version::factory()->forVersionable($question)->pending()->create([
             'submitted_by' => $author->id,

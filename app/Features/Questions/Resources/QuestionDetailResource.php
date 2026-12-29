@@ -359,7 +359,6 @@ class QuestionDetailResource extends LocalizedJsonResource
 
             $items[] = [
                 'id' => $comment->id,
-                'language_code' => $comment->language_code,
                 'body' => $comment->body,
                 'author' => $comment->relationLoaded('author') ? [
                     'id' => $comment->author->id,

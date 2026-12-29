@@ -3,14 +3,9 @@ import { MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import InputError from '@/shared/components/feedback/input-error';
-import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
 import { Label } from '@/shared/components/ui/label/label';
 import { Skeleton } from '@/shared/components/ui/skeleton/skeleton';
-import {
-    getLocaleDirection,
-    resolveLocaleDisplayName,
-} from '@/shared/lib/localization';
 import { questionsRoutes } from '../api/questions-api';
 import type { QuestionCommentItem } from '../types/question.types';
 
@@ -33,26 +28,14 @@ function CommentsSkeleton({ rows = 3 }: { rows?: number }) {
 
 export function QuestionCommentsSection({
     questionId,
-    activeCode,
     comments,
 }: {
     questionId: number;
-    activeCode: string;
     comments?: QuestionCommentItem[];
 }) {
-    const { auth, locale } = usePage().props;
+    const { auth } = usePage().props;
     const { t } = useTranslation(['comments', 'common']);
 
-    const availableLanguages = locale?.available ?? [];
-    const defaultCommentLanguage =
-        availableLanguages.find((language) => language.code === activeCode)
-            ?.code ??
-        availableLanguages[0]?.code ??
-        activeCode;
-
-    const [composerLanguageCode, setComposerLanguageCode] = useState<string>(
-        defaultCommentLanguage,
-    );
     const [editingCommentId, setEditingCommentId] = useState<number | null>(
         null,
     );
@@ -120,9 +103,6 @@ export function QuestionCommentsSection({
                     {comments.map((comment) => {
                         const isEditing = editingCommentId === comment.id;
                         const canManage = canManageComment(comment);
-                        const commentDir = getLocaleDirection(
-                            comment.language_code,
-                        );
 
                         return (
                             <li
@@ -144,60 +124,6 @@ export function QuestionCommentsSection({
                                     >
                                         {({ errors, processing }) => (
                                             <>
-                                                {availableLanguages.length >
-                                                0 ? (
-                                                    <div className="grid gap-1.5 sm:max-w-xs">
-                                                        <Label
-                                                            htmlFor={`edit-comment-lang-${comment.id}`}
-                                                            className="text-xs"
-                                                        >
-                                                            {t(
-                                                                'comments:composer.languageLabel',
-                                                            )}
-                                                        </Label>
-                                                        <select
-                                                            id={`edit-comment-lang-${comment.id}`}
-                                                            name="language_code"
-                                                            defaultValue={
-                                                                comment.language_code
-                                                            }
-                                                            className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                                                        >
-                                                            {availableLanguages.map(
-                                                                (language) => (
-                                                                    <option
-                                                                        key={
-                                                                            language.code
-                                                                        }
-                                                                        value={
-                                                                            language.code
-                                                                        }
-                                                                    >
-                                                                        {resolveLocaleDisplayName(
-                                                                            language.code,
-                                                                            availableLanguages,
-                                                                        ) ||
-                                                                            language.name}
-                                                                    </option>
-                                                                ),
-                                                            )}
-                                                        </select>
-                                                        <InputError
-                                                            message={
-                                                                errors.language_code
-                                                            }
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <input
-                                                        type="hidden"
-                                                        name="language_code"
-                                                        value={
-                                                            comment.language_code
-                                                        }
-                                                    />
-                                                )}
-
                                                 <div className="grid gap-1.5">
                                                     <textarea
                                                         name="body"
@@ -207,10 +133,7 @@ export function QuestionCommentsSection({
                                                         defaultValue={
                                                             comment.body
                                                         }
-                                                        lang={
-                                                            comment.language_code
-                                                        }
-                                                        dir={commentDir}
+                                                        dir="auto"
                                                         className="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                                                         data-test={`edit-comment-body-${comment.id}`}
                                                     />
@@ -255,8 +178,7 @@ export function QuestionCommentsSection({
                                 ) : (
                                     <>
                                         <p
-                                            lang={comment.language_code}
-                                            dir={commentDir}
+                                            dir="auto"
                                             className="text-sm leading-relaxed whitespace-pre-line text-foreground"
                                         >
                                             {comment.body}
@@ -276,17 +198,6 @@ export function QuestionCommentsSection({
                                                         )}
                                                     </span>
                                                 )}
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="text-[10px] font-medium"
-                                                    lang={comment.language_code}
-                                                    dir={commentDir}
-                                                >
-                                                    {resolveLocaleDisplayName(
-                                                        comment.language_code,
-                                                        availableLanguages,
-                                                    )}
-                                                </Badge>
                                             </div>
 
                                             {canManage && (
@@ -370,61 +281,12 @@ export function QuestionCommentsSection({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <Label
-                                    htmlFor="new-comment-body"
-                                    className="text-sm font-medium"
-                                >
-                                    {t('comments:composer.bodyLabel')}
-                                </Label>
-
-                                {availableLanguages.length > 0 ? (
-                                    <div className="flex items-center gap-2">
-                                        <Label
-                                            htmlFor="new-comment-language"
-                                            className="text-xs text-muted-foreground"
-                                        >
-                                            {t(
-                                                'comments:composer.languageLabel',
-                                            )}
-                                        </Label>
-                                        <select
-                                            id="new-comment-language"
-                                            name="language_code"
-                                            value={composerLanguageCode}
-                                            onChange={(event) =>
-                                                setComposerLanguageCode(
-                                                    event.target.value,
-                                                )
-                                            }
-                                            className="flex h-8 rounded-md border border-input bg-transparent px-2.5 py-1 text-xs text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-                                            data-test="comment-language-select"
-                                        >
-                                            {availableLanguages.map(
-                                                (language) => (
-                                                    <option
-                                                        key={language.code}
-                                                        value={language.code}
-                                                    >
-                                                        {resolveLocaleDisplayName(
-                                                            language.code,
-                                                            availableLanguages,
-                                                        ) || language.name}
-                                                    </option>
-                                                ),
-                                            )}
-                                        </select>
-                                    </div>
-                                ) : (
-                                    <input
-                                        type="hidden"
-                                        name="language_code"
-                                        value={composerLanguageCode}
-                                    />
-                                )}
-                            </div>
-
-                            <InputError message={errors.language_code} />
+                            <Label
+                                htmlFor="new-comment-body"
+                                className="text-sm font-medium"
+                            >
+                                {t('comments:composer.bodyLabel')}
+                            </Label>
 
                             <textarea
                                 id="new-comment-body"
@@ -432,8 +294,7 @@ export function QuestionCommentsSection({
                                 required
                                 maxLength={5000}
                                 rows={3}
-                                lang={composerLanguageCode}
-                                dir={getLocaleDirection(composerLanguageCode)}
+                                dir="auto"
                                 placeholder={t(
                                     'comments:composer.bodyPlaceholder',
                                 )}
