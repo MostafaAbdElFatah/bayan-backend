@@ -59,6 +59,10 @@ test('verified user can generate dbml from the default database connection', fun
     expect($dbml)
         ->toContain('diagram_type: erd')
         ->toContain('Table users {')
+        ->toContain('(question_id, tag_id) [pk]')
+        ->toContain('Ref: categories.parent_id >? categories.id')
+        ->toContain('Ref: answers.question_id > questions.id')
+        ->not->toContain('is_default boolean [not null, unique')
         ->not->toContain('Table migrations {');
 
     expect((int) $response->json('stats.tables'))->toBeGreaterThan(0);
