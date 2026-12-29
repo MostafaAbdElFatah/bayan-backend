@@ -9,6 +9,7 @@
 - [x] **المرحلة ٤ — معمارية الواجهة الأمامية المبنية على الميزات (`Frontend Feature-Based Architecture`):** عزل `resources/js/shared/`، وفرض حدود `features/{auth,dashboard,users}` والاستيراد النسبي، واستعادة اتفاقية `Inertia Page Resolution` النظيفة، وحراسة القواعد التسع آلياً وتوثيقها في `docs/architecture/frontend-architecture.md`.
   - [x] **المرحلة ٤.١ — تصنيف طبقة المكونات المشتركة (`Shared Components Categorization`):** تنظيم `resources/js/shared/components/` في ٥ فئات (`ui/` بـ ٢٢ مجلداً فرعياً، `feedback/`، `navigation/`، `layout/`، `branding/`) وتحديث الاستيرادات والحراسة المعمارية.
 - [x] **المرحلة ٥ — معمارية التوطين المركزي للواجهة الأمامية و`API` (`Centralized Frontend & API Localization`):** تهيئة `i18next` + `react-i18next` بالتحميل الكسول عبر `Vite Chunks` في `resources/js/shared/lib/localization/`، وترحيل قارئ الأسئلة ومكوِّنات التنقل، وربط `MethodologyType` بمعرِّفاته النصية، ومزامنة `Accept-Language` على `/api/v1/*`.
+- [x] **المرحلة ٦ — منظومة التغذية المعرفية الضخمة (`Massive Dataset Seeding Suite`):** ضخ `8,400` سجل مترابط عبر ٢٢ جدولاً (`RichCommunityUsersSeeder`, `ExtendedTaxonomySeeder`, `ScholarlyKnowledgeBlueprint`, `MassiveKnowledgeCatalogSeeder`, `EngagementAndModerationSeeder`) مع اختبار قابلية التكرار (`MassiveDatasetSeederTest`) في `< 0.4s`.
 
 ---
 
@@ -32,3 +33,4 @@
 | `ADR-14` | اعتماد `i18next-resources-to-backend` مع `import.meta.glob('./locales/*/*.json')` للتحميل الكسول | توليد `Vite Content-Hashed Chunks` مستقلة لكل زوج `(locale, namespace)` مع توافق `SSR` و`Vitest` وسقوط احتياطي سلس لـ ٢٥ لغة نشطة | معتمد ومنفَّذ |
 | `ADR-15` | ربط ترجمات المنهجيات بمعرِّفات `MethodologyType` النصية المستقرة (`DESCRIPTIVE`/`Descriptive` ← `descriptive`) | فك الارتباط بأرقام قاعدة البيانات مع الحفاظ الكامل على عقد استجابة `MethodologyStepResource` | معتمد ومنفَّذ |
 | `ADR-16` | تفعيل تحليل `Accept-Language` الموزون لكل طلب حصرياً على مسارات `api/*` واستثناء كوكي `locale` من التشفير | مزامنة طلبات `API` بدون تسريب حالة بين الطلبات المتزامنة، مع الحفاظ على تجاهل `Accept-Language` التلقائي للمتصفح على مسارات `web` | معتمد ومنفَّذ |
+| `ADR-17` | فصل حزمة البيانات الضخمة في `Seeders` توسعية مستقلة دون تعديل `TaxonomySeeder` و`RoleAndPermissionSeeder` | حماية تأكيدات العدد الصارمة في `FactoriesAndSeedersTest` مع تمكين `Idempotent Batch Upsert` لأكثر من `8,400` سجل | معتمد ومنفَّذ |
