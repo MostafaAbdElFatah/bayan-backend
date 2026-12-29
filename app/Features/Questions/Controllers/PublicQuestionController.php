@@ -69,31 +69,67 @@ class PublicQuestionController
         );
         abort_if($displayedTranslation === null, 404);
 
-        $this->publishedQuestionDetailService->loadCoreDetailRelations($question, $displayedTranslation);
+        /**
+         * @var array{
+         *     detail: array<string, mixed>,
+         *     meta: array{
+         *         active_language: array{code: string, direction: string, is_default: bool}|null,
+         *         fallback_applied: bool,
+         *         requested_language_code: string|null,
+         *         displayed_language_code: string|null,
+         *     },
+         * }|null $corePayload
+         */
+        $corePayload = null;
 
-        $detailResource = (new QuestionDetailResource($question))
-            ->withActiveLanguagePayload($activeLanguage);
-        $resolvedDetail = $detailResource->resolve($request);
-        $resolvedMeta = $detailResource->with($request)['meta'];
+        $resolveCorePayload = function () use (
+            &$corePayload,
+            $question,
+            $displayedTranslation,
+            $activeLanguage,
+            $request,
+        ): array {
+            if ($corePayload !== null) {
+                return $corePayload;
+            }
+
+            $this->publishedQuestionDetailService->loadCoreDetailRelations($question, $displayedTranslation);
+
+            $detailResource = (new QuestionDetailResource($question))
+                ->withActiveLanguagePayload($activeLanguage);
+
+            return $corePayload = [
+                'detail' => $detailResource->resolve($request),
+                'meta' => $detailResource->with($request)['meta'],
+            ];
+        };
 
         return Inertia::render('questions/show', [
-            'question' => [
-                'id' => $resolvedDetail['id'],
-                'status' => $resolvedDetail['status'],
-                'author' => $resolvedDetail['author'] ?? null,
-                'translation' => $resolvedDetail['translation'],
-                'available_languages' => $resolvedDetail['available_languages'],
-                'categories' => $resolvedDetail['categories'],
-                'tags' => $resolvedDetail['tags'],
-                'created_at' => $question->created_at?->toIso8601ZuluString(),
-                'can_delete' => $request->user()?->can('delete', $question) ?? false,
-            ],
-            'fallbackNotice' => [
-                'applied' => $resolvedMeta['fallback_applied'],
-                'requestedCode' => $resolvedMeta['requested_language_code'],
-                'displayedCode' => $resolvedMeta['displayed_language_code'],
-            ],
-            'answers' => $resolvedDetail['answers'],
+            'question' => static function () use ($resolveCorePayload, $question, $request): array {
+                $resolvedDetail = $resolveCorePayload()['detail'];
+
+                return [
+                    'id' => $resolvedDetail['id'],
+                    'status' => $resolvedDetail['status'],
+                    'author' => $resolvedDetail['author'] ?? null,
+                    'translation' => $resolvedDetail['translation'],
+                    'available_languages' => $resolvedDetail['available_languages'],
+                    'categories' => $resolvedDetail['categories'],
+                    'tags' => $resolvedDetail['tags'],
+                    'created_at' => $question->created_at?->toIso8601ZuluString(),
+                    'can_delete' => $request->user()?->can('delete', $question) ?? false,
+                ];
+            },
+            'fallbackNotice' => static function () use ($resolveCorePayload): array {
+                $resolvedMeta = $resolveCorePayload()['meta'];
+
+                return [
+                    'applied' => $resolvedMeta['fallback_applied'],
+                    'requestedCode' => $resolvedMeta['requested_language_code'],
+                    'displayedCode' => $resolvedMeta['displayed_language_code'],
+                ];
+            },
+            'answers' => static fn (): mixed => $resolveCorePayload()['detail']['answers'],
             'relatedQuestions' => Inertia::defer(function () use (
                 $question,
                 $displayedTranslation,

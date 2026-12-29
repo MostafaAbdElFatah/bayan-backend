@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Cohesive read service for published question detail graphs, Q3 language fallback, and cached discovery taxonomy filters.
  *
+ * @phpstan-import-type LanguagePayload from AvailableLanguageProvider
+ *
  * @phpstan-type CategoryTreeChildNode array{id: int, slug: string, name: string|null, description: string|null}
  * @phpstan-type CategoryTreeNode array{id: int, slug: string, name: string|null, description: string|null, children: list<CategoryTreeChildNode>}
  * @phpstan-type TagFilterOption array{id: int, slug: string, name: string|null}
@@ -42,6 +44,13 @@ final class PublishedQuestionDetailService
 
     private const string CACHED_TAG_LANGUAGES_KEY = 'questions.taxonomy.tags.languages';
 
+    /**
+     * Lazily hydrated Language models keyed by ID alongside their source payload for staleness safety.
+     *
+     * @var array<int, array{payload: LanguagePayload, model: Language}>
+     */
+    private array $hydratedLanguages = [];
+
     public function __construct(
         private readonly AvailableLanguageProvider $availableLanguageProvider,
     ) {}
@@ -55,16 +64,15 @@ final class PublishedQuestionDetailService
             return null;
         }
 
-        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+        $activePayloadsById = $this->resolveActiveLanguagePayloadsById();
 
-        if ($activeLanguagesById === []) {
+        if ($activePayloadsById === []) {
             return null;
         }
 
-        $activeLanguageIds = array_keys($activeLanguagesById);
+        $activeLanguageIds = array_keys($activePayloadsById);
 
         $question->load([
-            'author:id,name',
             'translations' => static function (HasMany $query) use ($activeLanguageIds): void {
                 $query
                     ->select([
@@ -83,7 +91,7 @@ final class PublishedQuestionDetailService
 
         /** @var Collection<int, QuestionTranslation> $translations */
         $translations = $question->getRelation('translations');
-        $this->attachLanguagesToTranslations($translations, $activeLanguagesById);
+        $this->attachLanguagesToTranslations($translations, $activePayloadsById);
 
         foreach ($translations as $translation) {
             if ($activeLanguageId === null || $translation->language_id === $activeLanguageId) {
@@ -105,13 +113,15 @@ final class PublishedQuestionDetailService
      */
     public function loadCoreDetailRelations(Question $question, QuestionTranslation $displayedTranslation): void
     {
-        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+        $activePayloadsById = $this->resolveActiveLanguagePayloadsById();
         $candidateLanguageIds = $this->resolveCandidateLanguageIds(
             $question,
             $displayedTranslation,
-            $activeLanguagesById,
+            $activePayloadsById,
         );
         $withFallbackLanguage = count($candidateLanguageIds) > 1;
+
+        $question->loadMissing('author:id,name');
 
         $question->load([
             'categories' => function (MorphToMany $categoryQuery) use ($candidateLanguageIds): void {
@@ -203,26 +213,26 @@ final class PublishedQuestionDetailService
             /** @var Collection<int, Category> $categories */
             $categories = $question->getRelation('categories');
             foreach ($categories as $category) {
-                $this->attachLanguagesToModelTranslations($category, $activeLanguagesById);
+                $this->attachLanguagesToModelTranslations($category, $activePayloadsById);
             }
 
             /** @var Collection<int, Tag> $tags */
             $tags = $question->getRelation('tags');
             foreach ($tags as $tag) {
-                $this->attachLanguagesToModelTranslations($tag, $activeLanguagesById);
+                $this->attachLanguagesToModelTranslations($tag, $activePayloadsById);
             }
         }
 
         /** @var Collection<int, Answer> $answers */
         $answers = $question->getRelation('answers');
         foreach ($answers as $answer) {
-            $this->attachLanguagesToModelTranslations($answer, $activeLanguagesById);
+            $this->attachLanguagesToModelTranslations($answer, $activePayloadsById);
 
             if ($withFallbackLanguage && $answer->relationLoaded('methodologySteps')) {
                 /** @var Collection<int, ResponseMethodologyStep> $steps */
                 $steps = $answer->getRelation('methodologySteps');
                 foreach ($steps as $step) {
-                    $this->attachLanguagesToModelTranslations($step, $activeLanguagesById);
+                    $this->attachLanguagesToModelTranslations($step, $activePayloadsById);
                 }
             }
         }
@@ -233,11 +243,11 @@ final class PublishedQuestionDetailService
      */
     public function loadRelatedQuestions(Question $question, QuestionTranslation $displayedTranslation): void
     {
-        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+        $activePayloadsById = $this->resolveActiveLanguagePayloadsById();
         $candidateLanguageIds = $this->resolveCandidateLanguageIds(
             $question,
             $displayedTranslation,
-            $activeLanguagesById,
+            $activePayloadsById,
         );
         $withFallbackLanguage = count($candidateLanguageIds) > 1;
 
@@ -269,7 +279,7 @@ final class PublishedQuestionDetailService
                 /** @var Collection<int, Question> $relatedQuestions */
                 $relatedQuestions = $question->getRelation($relation);
                 foreach ($relatedQuestions as $relatedQuestion) {
-                    $this->attachLanguagesToModelTranslations($relatedQuestion, $activeLanguagesById);
+                    $this->attachLanguagesToModelTranslations($relatedQuestion, $activePayloadsById);
                 }
             }
         }
@@ -454,56 +464,87 @@ final class PublishedQuestionDetailService
     }
 
     /**
-     * Hydrate active Language models in memory from the cached AvailableLanguageProvider payload.
+     * Index cached active language scalar payloads by ID without hydrating Eloquent models.
      *
-     * @return array<int, Language>
+     * @return array<int, LanguagePayload>
      */
-    private function resolveActiveLanguageModelsById(): array
+    private function resolveActiveLanguagePayloadsById(): array
     {
-        $models = [];
+        $payloadsById = [];
 
         foreach ($this->availableLanguageProvider->getAvailableLanguages() as $payload) {
-            $direction = TextDirection::tryFromMixed($payload['direction']) ?? TextDirection::Rtl;
-
-            /** @var Language $language */
-            $language = (new Language)->newFromBuilder([
-                'id' => $payload['id'],
-                'code' => $payload['code'],
-                'name' => $payload['name'],
-                'direction' => $direction->value,
-                'is_active' => true,
-                'is_default' => $payload['is_default'],
-            ]);
-
-            $models[$payload['id']] = $language;
+            $payloadsById[$payload['id']] = $payload;
         }
 
-        return $models;
+        return $payloadsById;
     }
 
     /**
-     * Attach in-memory Language models onto an already-loaded translations collection.
+     * Lazily hydrate and memoize a single Language model only when a loaded translation references it.
+     *
+     * @param  array<int, LanguagePayload>  $activePayloadsById
+     */
+    private function resolveHydratedLanguage(int $languageId, array $activePayloadsById): ?Language
+    {
+        if (! isset($activePayloadsById[$languageId])) {
+            unset($this->hydratedLanguages[$languageId]);
+
+            return null;
+        }
+
+        $payload = $activePayloadsById[$languageId];
+
+        if (
+            isset($this->hydratedLanguages[$languageId])
+            && $this->hydratedLanguages[$languageId]['payload'] === $payload
+        ) {
+            return $this->hydratedLanguages[$languageId]['model'];
+        }
+
+        $direction = TextDirection::tryFromMixed($payload['direction']) ?? TextDirection::Rtl;
+
+        /** @var Language $language */
+        $language = (new Language)->newFromBuilder([
+            'id' => $payload['id'],
+            'code' => $payload['code'],
+            'name' => $payload['name'],
+            'direction' => $direction->value,
+            'is_active' => true,
+            'is_default' => $payload['is_default'],
+        ]);
+
+        $this->hydratedLanguages[$languageId] = [
+            'payload' => $payload,
+            'model' => $language,
+        ];
+
+        return $language;
+    }
+
+    /**
+     * Attach lazily hydrated Language models onto an already-loaded translations collection.
      *
      * @param  iterable<int, Model>  $translations
-     * @param  array<int, Language>  $activeLanguagesById
+     * @param  array<int, LanguagePayload>  $activePayloadsById
      */
-    private function attachLanguagesToTranslations(iterable $translations, array $activeLanguagesById): void
+    private function attachLanguagesToTranslations(iterable $translations, array $activePayloadsById): void
     {
         foreach ($translations as $translation) {
             $languageId = (int) $translation->getAttribute('language_id');
+            $language = $this->resolveHydratedLanguage($languageId, $activePayloadsById);
 
-            if (isset($activeLanguagesById[$languageId])) {
-                $translation->setRelation('language', $activeLanguagesById[$languageId]);
+            if ($language !== null) {
+                $translation->setRelation('language', $language);
             }
         }
     }
 
     /**
-     * Attach in-memory Language models onto a parent model's loaded `translations` relationship.
+     * Attach lazily hydrated Language models onto a parent model's loaded `translations` relationship.
      *
-     * @param  array<int, Language>  $activeLanguagesById
+     * @param  array<int, LanguagePayload>  $activePayloadsById
      */
-    private function attachLanguagesToModelTranslations(Model $model, array $activeLanguagesById): void
+    private function attachLanguagesToModelTranslations(Model $model, array $activePayloadsById): void
     {
         if (! $model->relationLoaded('translations')) {
             return;
@@ -513,18 +554,18 @@ final class PublishedQuestionDetailService
 
         if (is_iterable($translations)) {
             /** @var iterable<int, Model> $translations */
-            $this->attachLanguagesToTranslations($translations, $activeLanguagesById);
+            $this->attachLanguagesToTranslations($translations, $activePayloadsById);
         }
     }
 
     /**
-     * @param  array<int, Language>  $activeLanguagesById
+     * @param  array<int, LanguagePayload>  $activePayloadsById
      * @return list<int>
      */
     private function resolveCandidateLanguageIds(
         Question $question,
         QuestionTranslation $displayedTranslation,
-        array $activeLanguagesById,
+        array $activePayloadsById,
     ): array {
         $displayedLanguageId = $displayedTranslation->language_id;
 
@@ -543,8 +584,8 @@ final class PublishedQuestionDetailService
             }
         }
 
-        foreach ($activeLanguagesById as $languageId => $language) {
-            if ($language->is_default && $languageId !== $displayedLanguageId) {
+        foreach ($activePayloadsById as $languageId => $payload) {
+            if ($payload['is_default'] && $languageId !== $displayedLanguageId) {
                 return [$displayedLanguageId, $languageId];
             }
         }

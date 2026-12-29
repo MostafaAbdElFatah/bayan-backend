@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
+            'auth' => fn (): array => [
                 'user' => $this->userSharedDataResolver->resolve($request->user()),
             ],
             'locale' => $this->resolveLocaleData($request),
