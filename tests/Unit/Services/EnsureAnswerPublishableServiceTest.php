@@ -183,3 +183,118 @@ it('throws UnpublishableAnswerException (HTTP 422 UNPUBLISHABLE_ANSWER) listing 
         expect($exception->context()['error_code'])->toBe(UnpublishableAnswerException::ERROR_CODE);
     }
 });
+
+it('rejects steps with blank description, duplicate or non-positive step_order, or invalid raw methodology_type', function (): void {
+    $service = new EnsureAnswerPublishableService;
+
+    $blankDescriptionAnswer = makeHydratedAnswerForPublishability(
+        steps: [
+            [
+                'step_order' => 1,
+                'methodology_type' => MethodologyType::Analytical,
+                'name' => 'Valid step title',
+                'description' => " \t\n ",
+            ],
+        ],
+    );
+
+    $duplicateOrderAnswer = makeHydratedAnswerForPublishability(
+        steps: [
+            [
+                'step_order' => 1,
+                'methodology_type' => MethodologyType::Descriptive,
+                'name' => 'First step',
+                'description' => 'First step description.',
+            ],
+            [
+                'step_order' => 1,
+                'methodology_type' => MethodologyType::Deductive,
+                'name' => 'Conflicting duplicate step',
+                'description' => 'Second step reusing step_order 1.',
+            ],
+        ],
+    );
+
+    $nonPositiveOrderAnswer = makeHydratedAnswerForPublishability(
+        steps: [
+            [
+                'step_order' => 0,
+                'methodology_type' => MethodologyType::Historical,
+                'name' => 'Zero-order step',
+                'description' => 'Step order below 1.',
+            ],
+        ],
+    );
+
+    $invalidRawMethodologyAnswer = makeHydratedAnswerForPublishability();
+    /** @var Collection<int, ResponseMethodologyStep> $hydratedSteps */
+    $hydratedSteps = $invalidRawMethodologyAnswer->getRelation('methodologySteps');
+    $hydratedSteps->firstOrFail()->setRawAttributes([
+        'id' => 100,
+        'answer_id' => 42,
+        'methodology_type' => 99,
+        'step_order' => 1,
+    ]);
+
+    expect($service->missingRequirements($blankDescriptionAnswer))->toBe(['methodology_steps']);
+    expect($service->missingRequirements($duplicateOrderAnswer))->toBe(['methodology_steps']);
+    expect($service->missingRequirements($nonPositiveOrderAnswer))->toBe(['methodology_steps']);
+    expect($service->missingRequirements($invalidRawMethodologyAnswer))->toBe(['methodology_steps']);
+});
+
+it('evaluates explicit target language IDs and prevents cross-language false positives when no single language is complete', function (): void {
+    $service = new EnsureAnswerPublishableService;
+
+    $answer = new Answer([
+        'question_id' => 10,
+        'user_id' => 5,
+        'status' => ContentStatus::Pending,
+    ]);
+
+    $arabicCompleteText = new AnswerTranslation([
+        'language_id' => 1,
+        'short_answer' => 'خلاصة عربية مكتملة.',
+        'detailed_answer' => 'تفصيل عربي مكتمل.',
+        'status' => ContentStatus::Pending,
+        'translated_by' => 5,
+    ]);
+    $englishIncompleteText = new AnswerTranslation([
+        'language_id' => 2,
+        'short_answer' => '   ',
+        'detailed_answer' => 'English detailed body.',
+        'status' => ContentStatus::Pending,
+        'translated_by' => 5,
+    ]);
+    $answer->setRelation('translations', new Collection([$arabicCompleteText, $englishIncompleteText]));
+
+    $englishOnlyStep = new ResponseMethodologyStep([
+        'methodology_type' => MethodologyType::Comparative,
+        'step_order' => 1,
+    ]);
+    $englishOnlyStep->setRelation('translations', new Collection([
+        new ResponseMethodologyStepTranslation([
+            'language_id' => 2,
+            'name' => 'Comparative step',
+            'description' => 'Translated only in English while Arabic lacks steps.',
+            'status' => ContentStatus::Pending,
+            'translated_by' => 5,
+        ]),
+    ]));
+    $answer->setRelation('methodologySteps', new Collection([$englishOnlyStep]));
+
+    expect($service->missingRequirements($answer))->not->toBe([]);
+    expect($service->missingRequirements($answer, languageId: 1))->toBe(['methodology_steps']);
+    expect($service->missingRequirements($answer, languageId: 2))->toBe(['short_answer']);
+    expect($service->missingRequirements($answer, languageId: 3))->toBe([
+        'short_answer',
+        'detailed_answer',
+        'methodology_steps',
+    ]);
+
+    $unloadedEmptyAnswer = new Answer;
+    expect($service->missingRequirements($unloadedEmptyAnswer))->toBe([
+        'short_answer',
+        'detailed_answer',
+        'methodology_steps',
+    ]);
+});
