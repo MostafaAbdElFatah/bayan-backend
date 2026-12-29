@@ -187,9 +187,9 @@ export type QuestionLanguageOption = {
 
 export type QuestionCreatePageProps = {
     canAssignEditorialMetadata?: boolean;
-    languages: QuestionLanguageOption[];
-    questionCategories: QuestionCategoryNode[];
-    tags: QuestionTagOption[];
+    languages?: QuestionLanguageOption[];
+    questionCategories?: QuestionCategoryNode[];
+    tags?: QuestionTagOption[];
 };
 
 export type QuestionShowPageProps = {

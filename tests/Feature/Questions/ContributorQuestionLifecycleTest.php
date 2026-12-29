@@ -250,12 +250,13 @@ describe('Authenticated contributor question submission', function (): void {
         $this->assertDatabaseCount('questions', 0);
     });
 
-    it('renders the Inertia contributor question creation page and submits pending questions over web routes', function (): void {
+    it('exposes editorial language, category, and tag controls on GET /questions/create only to admin and questions.moderate actors while keeping regular contributors auto-detected', function (): void {
         Notification::fake();
         config()->set('inertia.testing.ensure_pages_exist', false);
 
         $this->seed(RoleAndPermissionSeeder::class);
-        $arabic = Language::factory()->arabic()->create();
+        $arabic = Language::factory()->arabic()->default()->create();
+        $english = Language::factory()->english()->create();
         $questionCategory = Category::factory()->forQuestions()->create(['slug' => 'theology']);
         CategoryTranslation::factory()->approved()->create([
             'category_id' => $questionCategory->id,
@@ -275,45 +276,91 @@ describe('Authenticated contributor question submission', function (): void {
         $contributor = User::factory()->create();
         $contributor->assignRole(RoleName::User->value);
 
+        $translator = User::factory()->translator()->create();
         $reviewer = User::factory()->reviewer()->create();
+        $admin = User::factory()->admin()->create();
 
-        $this->actingAs($contributor)
-            ->get('/questions/create')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/create')
-                ->where('canAssignEditorialMetadata', false)
-                ->where('languages', [])
-                ->where('questionCategories', [])
-                ->where('tags', []),
-            );
+        foreach ([$contributor, $translator] as $nonEditorialActor) {
+            $this->actingAs($nonEditorialActor)
+                ->get('/questions/create')
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('questions/create')
+                    ->where('canAssignEditorialMetadata', false)
+                    ->where('languages', [])
+                    ->where('questionCategories', [])
+                    ->where('tags', []),
+                );
+        }
 
-        $this->actingAs($reviewer)
-            ->get('/questions/create')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('questions/create')
-                ->where('canAssignEditorialMetadata', true)
-                ->has('languages', 1)
-                ->has('questionCategories', 1)
-                ->has('tags', 1),
-            );
+        foreach ([$reviewer, $admin] as $editorialActor) {
+            $this->actingAs($editorialActor)
+                ->get('/questions/create')
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('questions/create')
+                    ->where('canAssignEditorialMetadata', true)
+                    ->has('languages', 2)
+                    ->has('questionCategories', 1)
+                    ->has('tags', 1),
+                );
+        }
 
-        $webStoreResponse = $this->actingAs($contributor)->post('/questions', [
-            'title' => 'سؤال مرسل عبر واجهة الويب التفاعلية',
-            'body' => 'تفاصيل السؤال المرسل عبر مسار الويب للتحقق من حفظه في حالة المراجعة المعلقة.',
+        // Regular contributor submitting tampered editorial fields has them ignored and language detected dynamically.
+        $contributorStoreResponse = $this->actingAs($contributor)->post('/questions?lang=ar', [
+            'language_id' => $arabic->id,
+            'title' => 'What are the methodological criteria for historical verification?',
+            'body' => 'Submitted through the web creation form where regular contributors have language detected dynamically.',
+            'category_ids' => [$questionCategory->id],
+            'tag_ids' => [$tag->id],
         ]);
 
-        $webStoreResponse->assertSessionHasNoErrors()
+        $contributorStoreResponse->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertDatabaseHas('questions', [
-            'user_id' => $contributor->id,
-            'status' => ContentStatus::Pending->value,
-        ]);
+        $contributorQuestion = Question::query()->where('user_id', $contributor->id)->firstOrFail();
+
+        expect($contributorQuestion->status)->toBe(ContentStatus::Pending);
         $this->assertDatabaseHas('question_translations', [
+            'question_id' => $contributorQuestion->id,
+            'language_id' => $english->id,
+            'title' => 'What are the methodological criteria for historical verification?',
+        ]);
+        $this->assertDatabaseMissing('categorizables', [
+            'categorizable_id' => $contributorQuestion->id,
+        ]);
+        $this->assertDatabaseMissing('question_tags', [
+            'question_id' => $contributorQuestion->id,
+        ]);
+
+        // Reviewer holding questions.moderate assigns categories, tags, and explicit language over web POST /questions.
+        $reviewerStoreResponse = $this->actingAs($reviewer)->post('/questions?lang=ar', [
             'language_id' => $arabic->id,
-            'title' => 'سؤال مرسل عبر واجهة الويب التفاعلية',
+            'title' => 'ما المنهج العلمي في تحقيق النصوص التراثية وتوثيقها؟',
+            'body' => 'سؤال مرسل عبر واجهة الويب التفاعلية بواسطة مراجع يملك صلاحية تصنيف السؤال وإضافة الوسوم.',
+            'category_ids' => [$questionCategory->id],
+            'tag_ids' => [$tag->id],
+        ]);
+
+        $reviewerStoreResponse->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $reviewerQuestion = Question::query()->where('user_id', $reviewer->id)->firstOrFail();
+
+        expect($reviewerQuestion->status)->toBe(ContentStatus::Pending);
+        $this->assertDatabaseHas('question_translations', [
+            'question_id' => $reviewerQuestion->id,
+            'language_id' => $arabic->id,
+            'title' => 'ما المنهج العلمي في تحقيق النصوص التراثية وتوثيقها؟',
+        ]);
+        $this->assertDatabaseHas('categorizables', [
+            'category_id' => $questionCategory->id,
+            'categorizable_type' => $reviewerQuestion->getMorphClass(),
+            'categorizable_id' => $reviewerQuestion->id,
+        ]);
+        $this->assertDatabaseHas('question_tags', [
+            'question_id' => $reviewerQuestion->id,
+            'tag_id' => $tag->id,
         ]);
     });
 });

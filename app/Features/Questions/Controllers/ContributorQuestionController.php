@@ -28,7 +28,11 @@ class ContributorQuestionController
     ) {}
 
     /**
-     * Render the Inertia contributor question submission page.
+     * Render the Inertia question submission page.
+     *
+     * Regular contributors submit only title and body with automatic language detection,
+     * while editorial actors (`questions.moderate` or `questions.publish`) receive language,
+     * category, and tag options for optional editorial assignment at creation time.
      */
     public function create(Request $request): Response
     {
@@ -39,24 +43,27 @@ class ContributorQuestionController
         $canAssignEditorialMetadata = Gate::forUser($actor)->allows('moderate', Question::class)
             || Gate::forUser($actor)->allows('publish', Question::class);
 
+        if (! $canAssignEditorialMetadata) {
+            return Inertia::render('questions/create', [
+                'canAssignEditorialMetadata' => false,
+                'languages' => [],
+                'questionCategories' => [],
+                'tags' => [],
+            ]);
+        }
+
         $activeLanguageId = $this->activeLanguageResolver->resolve($request);
 
         return Inertia::render('questions/create', [
-            'canAssignEditorialMetadata' => $canAssignEditorialMetadata,
-            'languages' => $canAssignEditorialMetadata
-                ? $this->publishedQuestionDetailService->getActiveLanguageOptions()
-                : [],
-            'questionCategories' => $canAssignEditorialMetadata
-                ? $this->publishedQuestionDetailService->getQuestionCategoryTree($activeLanguageId)
-                : [],
-            'tags' => $canAssignEditorialMetadata
-                ? $this->publishedQuestionDetailService->getTagFilterOptions($activeLanguageId)
-                : [],
+            'canAssignEditorialMetadata' => true,
+            'languages' => $this->publishedQuestionDetailService->getActiveLanguageOptions(),
+            'questionCategories' => $this->publishedQuestionDetailService->getQuestionCategoryTree($activeLanguageId),
+            'tags' => $this->publishedQuestionDetailService->getTagFilterOptions($activeLanguageId),
         ]);
     }
 
     /**
-     * Store a newly submitted contributor question over web/Inertia.
+     * Store a newly submitted question over web/Inertia.
      */
     public function store(
         StoreQuestionRequest $request,

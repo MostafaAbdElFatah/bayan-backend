@@ -257,11 +257,17 @@ final class QuestionLanguageDetectorService
             'thai' => $this->countRegexMatches('/\p{Thai}/u', $combined),
         ];
 
-        arsort($scriptCounts);
-        $dominantScript = array_key_first($scriptCounts);
-        $dominantCount = $dominantScript !== null ? $scriptCounts[$dominantScript] : 0;
+        $dominantScript = null;
+        $dominantCount = 0;
 
-        if ($dominantScript === null || $dominantCount <= 0) {
+        foreach ($scriptCounts as $script => $count) {
+            if ($count > $dominantCount) {
+                $dominantCount = $count;
+                $dominantScript = $script;
+            }
+        }
+
+        if ($dominantScript === null) {
             return $resolvedFallback;
         }
 
@@ -277,7 +283,6 @@ final class QuestionLanguageDetectorService
             'greek' => $this->pickFirstActive(['el'], $activeMap),
             'devanagari' => $this->pickFirstActive(['hi'], $activeMap),
             'thai' => $this->pickFirstActive(['th'], $activeMap),
-            default => null,
         };
 
         return $candidate ?? $resolvedFallback;
@@ -367,9 +372,7 @@ final class QuestionLanguageDetectorService
                 $score += $this->countRegexMatches(self::LATIN_DIACRITIC_PATTERNS[$code], $text) * 3;
             }
 
-            if (isset(self::LATIN_STOPWORDS[$code])) {
-                $score += $this->countStopwordHits($tokens, self::LATIN_STOPWORDS[$code]) * 2;
-            }
+            $score += $this->countStopwordHits($tokens, self::LATIN_STOPWORDS[$code]) * 2;
 
             if ($score > $bestScore) {
                 $bestScore = $score;
@@ -381,7 +384,7 @@ final class QuestionLanguageDetectorService
             }
         }
 
-        if ($bestCode !== null && $bestScore > 0) {
+        if ($bestCode !== null) {
             return $activeMap[$bestCode];
         }
 
@@ -457,7 +460,7 @@ final class QuestionLanguageDetectorService
     {
         $parts = preg_split('/[^\p{L}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY);
 
-        return is_array($parts) ? array_values($parts) : [];
+        return is_array($parts) ? $parts : [];
     }
 
     /**

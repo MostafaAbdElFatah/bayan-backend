@@ -1,6 +1,6 @@
 import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ShieldAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import InputError from '@/shared/components/feedback/input-error';
 import { Button } from '@/shared/components/ui/button/button';
@@ -13,7 +13,11 @@ import {
 } from '@/shared/lib/localization';
 import type { BreadcrumbItem } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
-import type { QuestionCreatePageProps } from '../types/question.types';
+import type {
+    QuestionCreatePageProps,
+    QuestionLanguageOption,
+} from '../types/question.types';
+import { detectQuestionLanguage } from '../utils/detect-question-language';
 
 function resolveFirstFieldError(
     errors: Record<string, string | undefined>,
@@ -32,9 +36,9 @@ function resolveFirstFieldError(
 
 export default function QuestionCreatePage({
     canAssignEditorialMetadata,
-    languages,
-    questionCategories,
-    tags,
+    languages = [],
+    questionCategories = [],
+    tags = [],
 }: QuestionCreatePageProps) {
     const { auth, locale } = usePage().props;
     const { t, i18n: activeI18n } = useTranslation(['questions', 'common']);
@@ -50,28 +54,57 @@ export default function QuestionCreatePage({
     const userPermissions = auth.user?.permissions ?? [];
     const userRoles = auth.user?.roles ?? [];
     const isSuperAdmin = userRoles.includes('super-admin');
+    const isAdmin = userRoles.includes('admin') || isSuperAdmin;
     const canPublishDirectly =
         userPermissions.includes('questions.publish') || isSuperAdmin;
     const hasEditorialMetadataAccess =
         canAssignEditorialMetadata ??
-        (canPublishDirectly || userPermissions.includes('questions.moderate'));
+        (isAdmin ||
+            canPublishDirectly ||
+            userPermissions.includes('questions.moderate'));
 
     const [selectedLanguageId, setSelectedLanguageId] = useState<string>('');
+    const [titleValue, setTitleValue] = useState<string>('');
+    const [bodyValue, setBodyValue] = useState<string>('');
+
+    const availableLanguageOptions = useMemo<QuestionLanguageOption[]>(() => {
+        if (languages.length > 0) {
+            return languages;
+        }
+
+        return (locale?.available ?? []).filter(
+            (language): language is QuestionLanguageOption =>
+                typeof language.id === 'number',
+        );
+    }, [languages, locale?.available]);
 
     const activeSelectedLanguage =
         selectedLanguageId !== ''
-            ? languages.find(
+            ? availableLanguageOptions.find(
                   (language) => String(language.id) === selectedLanguageId,
               )
             : undefined;
 
-    const contentLang = activeSelectedLanguage?.code;
+    const detectedLanguage = useMemo(
+        () =>
+            detectQuestionLanguage(
+                titleValue,
+                bodyValue,
+                locale?.available,
+                activeCode,
+            ),
+        [activeCode, bodyValue, locale?.available, titleValue],
+    );
+
+    const contentLang = activeSelectedLanguage
+        ? activeSelectedLanguage.code
+        : detectedLanguage.code;
     const contentDir = activeSelectedLanguage
         ? getLocaleDirection(
               activeSelectedLanguage.code,
               activeSelectedLanguage.direction,
           )
-        : 'auto';
+        : detectedLanguage.direction;
 
     const questionsIndexTitle = t('questions:page.title');
     const createPageTitle = t('questions:create.pageTitle');
@@ -121,7 +154,7 @@ export default function QuestionCreatePage({
                     </p>
                 </header>
 
-                {/* Clarification Q1 Pending-Approval Notice */}
+                {/* Clarification Q1 Pending-Approval & Reviewer Taxonomy Notice */}
                 <aside
                     role="status"
                     className="flex items-start gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-foreground"
@@ -171,6 +204,10 @@ export default function QuestionCreatePage({
                                         type="text"
                                         required
                                         maxLength={255}
+                                        value={titleValue}
+                                        onChange={(event) =>
+                                            setTitleValue(event.target.value)
+                                        }
                                         lang={contentLang}
                                         dir={contentDir}
                                         placeholder={t(
@@ -192,6 +229,10 @@ export default function QuestionCreatePage({
                                         required
                                         minLength={20}
                                         rows={6}
+                                        value={bodyValue}
+                                        onChange={(event) =>
+                                            setBodyValue(event.target.value)
+                                        }
                                         lang={contentLang}
                                         dir={contentDir}
                                         placeholder={t(
@@ -206,6 +247,7 @@ export default function QuestionCreatePage({
                                     <InputError message={errors.body} />
                                 </div>
 
+                                {/* Editorial Metadata Controls (Admin & questions.moderate reviewers only) */}
                                 {hasEditorialMetadataAccess && (
                                     <>
                                         {/* Optional Editorial Language Override */}
@@ -232,17 +274,19 @@ export default function QuestionCreatePage({
                                                         'questions:create.fields.languageAutoDetect',
                                                     )}
                                                 </option>
-                                                {languages.map((language) => (
-                                                    <option
-                                                        key={language.id}
-                                                        value={language.id}
-                                                    >
-                                                        {resolveLocaleDisplayName(
-                                                            language.code,
-                                                            locale?.available,
-                                                        ) || language.name}
-                                                    </option>
-                                                ))}
+                                                {availableLanguageOptions.map(
+                                                    (language) => (
+                                                        <option
+                                                            key={language.id}
+                                                            value={language.id}
+                                                        >
+                                                            {resolveLocaleDisplayName(
+                                                                language.code,
+                                                                locale?.available,
+                                                            ) || language.name}
+                                                        </option>
+                                                    ),
+                                                )}
                                             </select>
                                             <InputError
                                                 message={errors.language_id}
