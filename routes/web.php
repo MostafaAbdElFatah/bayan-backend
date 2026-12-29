@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Dbml\Controllers\DbmlStudioController;
 use App\Features\Questions\Controllers\PublicQuestionController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,10 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())->group(function ()
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dbml', [DbmlStudioController::class, 'index'])->name('dbml.index');
+    Route::post('/dbml/generate', [DbmlStudioController::class, 'generate'])
+        ->middleware('throttle:20,1')
+        ->name('dbml.generate');
 });
 
 require __DIR__.'/settings.php';

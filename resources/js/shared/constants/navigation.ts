@@ -1,6 +1,13 @@
-import { BookOpen, BookOpenText, Folder, LayoutGrid } from 'lucide-react';
+import {
+    BookOpen,
+    BookOpenText,
+    Database,
+    Folder,
+    LayoutGrid,
+} from 'lucide-react';
 import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
+import { index as dbmlIndex } from '@/routes/dbml';
 import { edit as editProfile } from '@/routes/profile';
 import { index as questionsIndex } from '@/routes/questions';
 import { edit as editSecurity } from '@/routes/security';
@@ -21,6 +28,12 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
         titleKey: 'navigation.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'DBML Studio',
+        titleKey: 'navigation.dbmlStudio',
+        href: dbmlIndex(),
+        icon: Database,
     },
 ];
 

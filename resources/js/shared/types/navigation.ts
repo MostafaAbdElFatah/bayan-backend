@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 export type NavigationTranslationKey =
     | 'navigation.questions'
     | 'navigation.dashboard'
+    | 'navigation.dbmlStudio'
     | 'navigation.profile'
     | 'navigation.security'
     | 'navigation.appearance'
