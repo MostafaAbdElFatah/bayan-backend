@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Features\Questions\Services;
 
 use App\Features\Categories\Enums\CategoryType;
+use App\Features\Languages\Models\Language;
 use App\Features\Questions\DTOs\SearchFilterData;
 use App\Features\Questions\Models\Question;
+use App\Features\Questions\Models\QuestionTranslation;
 use App\Shared\Enums\ContentStatus;
+use App\Shared\Enums\TextDirection;
+use App\Shared\Localization\AvailableLanguageProvider;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,6 +42,10 @@ final class SearchKnowledgeBaseService
 
     private const string VECTOR_CATEGORY = 'category';
 
+    public function __construct(
+        private readonly AvailableLanguageProvider $availableLanguageProvider,
+    ) {}
+
     /**
      * Execute a paginated, strictly approved active-language search.
      *
@@ -45,77 +55,112 @@ final class SearchKnowledgeBaseService
     {
         $languageId = $filters->languageId;
         $isPostgres = DB::connection()->getDriverName() === 'pgsql';
+        $questionMorphAlias = (new Question)->getMorphClass();
 
         $query = Question::query()
-            ->select('questions.*')
+            ->select([
+                'questions.id',
+                'questions.user_id',
+                'questions.status',
+                'questions.created_at',
+            ])
+            ->join('question_translations', static function (JoinClause $join) use ($languageId): void {
+                $join->on('question_translations.question_id', '=', 'questions.id')
+                    ->where('question_translations.language_id', '=', $languageId)
+                    ->where('question_translations.status', '=', ContentStatus::Approved->value);
+            })
             ->where('questions.status', ContentStatus::Approved->value)
-            ->whereHas(
-                'translations',
-                static fn (Builder $translationQuery): Builder => $translationQuery
-                    ->where('language_id', $languageId)
-                    ->where('status', ContentStatus::Approved->value),
-            )
             ->with([
                 'author:id,name',
                 'translations' => static function (HasMany $translationQuery) use ($languageId): void {
                     $translationQuery
+                        ->select([
+                            'id',
+                            'question_id',
+                            'language_id',
+                            'title',
+                            'body',
+                            'status',
+                            'reviewed_at',
+                        ])
                         ->where('language_id', $languageId)
-                        ->where('status', ContentStatus::Approved->value)
-                        ->with('language:id,code,name,direction,is_default');
+                        ->where('status', ContentStatus::Approved->value);
                 },
             ]);
 
         if ($filters->categorySlug !== null) {
             $categorySlug = $filters->categorySlug;
 
-            $query->whereHas(
-                'categories',
-                static fn (Builder $categoryQuery): Builder => $categoryQuery
+            $query->whereExists(static function (QueryBuilder $subquery) use (
+                $categorySlug,
+                $languageId,
+                $questionMorphAlias,
+            ): void {
+                $subquery->selectRaw('1')
+                    ->from('categorizables')
+                    ->join('categories', 'categories.id', '=', 'categorizables.category_id')
+                    ->join('category_translations', 'category_translations.category_id', '=', 'categories.id')
+                    ->where('categorizables.categorizable_type', $questionMorphAlias)
+                    ->whereColumn('categorizables.categorizable_id', 'questions.id')
                     ->where('categories.slug', $categorySlug)
                     ->where('categories.type', CategoryType::Question->value)
-                    ->whereHas(
-                        'translations',
-                        static fn (Builder $translationQuery): Builder => $translationQuery
-                            ->where('language_id', $languageId)
-                            ->where('status', ContentStatus::Approved->value),
-                    ),
-            );
+                    ->where('category_translations.language_id', $languageId)
+                    ->where('category_translations.status', ContentStatus::Approved->value);
+            });
         }
 
         if ($filters->tagSlug !== null) {
             $tagSlug = $filters->tagSlug;
 
-            $query->whereHas(
-                'tags',
-                static fn (Builder $tagQuery): Builder => $tagQuery
+            $query->whereExists(static function (QueryBuilder $subquery) use ($tagSlug, $languageId): void {
+                $subquery->selectRaw('1')
+                    ->from('question_tags')
+                    ->join('tags', 'tags.id', '=', 'question_tags.tag_id')
+                    ->join('tag_translations', 'tag_translations.tag_id', '=', 'tags.id')
+                    ->whereColumn('question_tags.question_id', 'questions.id')
                     ->where('tags.slug', $tagSlug)
-                    ->whereHas(
-                        'translations',
-                        static fn (Builder $translationQuery): Builder => $translationQuery
-                            ->where('language_id', $languageId)
-                            ->where('status', ContentStatus::Approved->value),
-                    ),
-            );
+                    ->where('tag_translations.language_id', $languageId)
+                    ->where('tag_translations.status', ContentStatus::Approved->value);
+            });
         }
 
         $hasSearchTerm = $filters->hasQuery();
 
         if ($hasSearchTerm && $filters->q !== null) {
             $searchTerm = $filters->q;
+            [$questionVectorSql, $questionVectorBinding] = $this->buildJoinedQuestionVectorPredicate(
+                $searchTerm,
+                $isPostgres,
+            );
 
-            $vectorSubqueries = [
-                self::VECTOR_QUESTION => $this->buildQuestionVectorSubquery($searchTerm, $languageId, $isPostgres),
+            $query->selectRaw(
+                "CASE WHEN {$questionVectorSql} THEN 1 ELSE 0 END AS matched_".self::VECTOR_QUESTION,
+                [$questionVectorBinding],
+            );
+
+            $relatedVectorSubqueries = [
                 self::VECTOR_ANSWER => $this->buildAnswerVectorSubquery($searchTerm, $languageId, $isPostgres),
                 self::VECTOR_TAG => $this->buildTagVectorSubquery($searchTerm, $languageId, $isPostgres),
-                self::VECTOR_CATEGORY => $this->buildCategoryVectorSubquery($searchTerm, $languageId, $isPostgres),
+                self::VECTOR_CATEGORY => $this->buildCategoryVectorSubquery(
+                    $searchTerm,
+                    $languageId,
+                    $isPostgres,
+                    $questionMorphAlias,
+                ),
             ];
 
-            foreach ($vectorSubqueries as $vector => $subquery) {
+            foreach ($relatedVectorSubqueries as $vector => $subquery) {
                 $query->selectSub((clone $subquery)->limit(1), "matched_{$vector}");
             }
 
-            $query->where(static function (Builder $outerQuery) use ($vectorSubqueries): void {
-                foreach ($vectorSubqueries as $subquery) {
+            $query->where(static function (Builder $outerQuery) use (
+                $questionVectorSql,
+                $questionVectorBinding,
+                $relatedVectorSubqueries,
+            ): void {
+                $outerQuery->whereRaw($questionVectorSql, [$questionVectorBinding]);
+
+                foreach ($relatedVectorSubqueries as $subquery) {
                     $outerQuery->orWhereExists(clone $subquery);
                 }
             });
@@ -128,8 +173,19 @@ final class SearchKnowledgeBaseService
             ->orderBy('questions.id', $sortDirection)
             ->paginate($filters->perPage);
 
-        if ($hasSearchTerm) {
-            foreach ($paginator->getCollection() as $question) {
+        $languageModel = $paginator->isEmpty() ? null : $this->resolveLanguageModel($languageId);
+
+        foreach ($paginator->getCollection() as $question) {
+            if ($languageModel !== null && $question->relationLoaded('translations')) {
+                /** @var Collection<int, QuestionTranslation> $translations */
+                $translations = $question->getRelation('translations');
+
+                foreach ($translations as $translation) {
+                    $translation->setRelation('language', $languageModel);
+                }
+            }
+
+            if ($hasSearchTerm) {
                 $question->setAttribute('matched_vectors', $this->extractMatchedVectors($question));
             }
         }
@@ -138,27 +194,23 @@ final class SearchKnowledgeBaseService
     }
 
     /**
-     * Build the correlated subquery for Vector 1: approved question translations.
+     * Build the SQL predicate and scalar binding for Vector 1 directly against the joined question_translations row.
+     *
+     * @return array{0: literal-string, 1: string}
      */
-    private function buildQuestionVectorSubquery(string $term, int $languageId, bool $isPostgres): QueryBuilder
+    private function buildJoinedQuestionVectorPredicate(string $term, bool $isPostgres): array
     {
-        $subquery = DB::table('question_translations')
-            ->selectRaw('1')
-            ->whereColumn('question_translations.question_id', 'questions.id')
-            ->where('question_translations.language_id', $languageId)
-            ->where('question_translations.status', ContentStatus::Approved->value);
-
         if ($isPostgres) {
-            return $subquery->whereRaw(
+            return [
                 "to_tsvector('simple', coalesce(question_translations.title, '') || ' ' || coalesce(question_translations.body, '')) @@ plainto_tsquery('simple', ?)",
-                [$term],
-            );
+                $term,
+            ];
         }
 
-        return $subquery->whereRaw(
+        return [
             "LOWER(coalesce(question_translations.title, '') || ' ' || coalesce(question_translations.body, '')) LIKE ? ESCAPE '\\'",
-            [$this->toLikePattern($term)],
-        );
+            $this->toLikePattern($term),
+        ];
     }
 
     /**
@@ -216,12 +268,16 @@ final class SearchKnowledgeBaseService
     /**
      * Build the correlated subquery for Vector 4: approved category translations.
      */
-    private function buildCategoryVectorSubquery(string $term, int $languageId, bool $isPostgres): QueryBuilder
-    {
+    private function buildCategoryVectorSubquery(
+        string $term,
+        int $languageId,
+        bool $isPostgres,
+        string $questionMorphAlias,
+    ): QueryBuilder {
         $subquery = DB::table('categorizables')
             ->selectRaw('1')
             ->join('category_translations', 'category_translations.category_id', '=', 'categorizables.category_id')
-            ->where('categorizables.categorizable_type', (new Question)->getMorphClass())
+            ->where('categorizables.categorizable_type', $questionMorphAlias)
             ->whereColumn('categorizables.categorizable_id', 'questions.id')
             ->where('category_translations.language_id', $languageId)
             ->where('category_translations.status', ContentStatus::Approved->value);
@@ -237,6 +293,38 @@ final class SearchKnowledgeBaseService
             "LOWER(coalesce(category_translations.name, '') || ' ' || coalesce(category_translations.description, '')) LIKE ? ESCAPE '\\'",
             [$this->toLikePattern($term)],
         );
+    }
+
+    /**
+     * Resolve the active Language model from memoized cache without hitting the languages table.
+     */
+    private function resolveLanguageModel(int $languageId): ?Language
+    {
+        if ($languageId < 1) {
+            return null;
+        }
+
+        foreach ($this->availableLanguageProvider->getAvailableLanguages() as $payload) {
+            if ($payload['id'] !== $languageId) {
+                continue;
+            }
+
+            $direction = TextDirection::tryFromMixed($payload['direction']) ?? TextDirection::Rtl;
+
+            /** @var Language $language */
+            $language = (new Language)->newFromBuilder([
+                'id' => $payload['id'],
+                'code' => $payload['code'],
+                'name' => $payload['name'],
+                'direction' => $direction->value,
+                'is_active' => true,
+                'is_default' => $payload['is_default'],
+            ]);
+
+            return $language;
+        }
+
+        return Language::query()->find($languageId, ['id', 'code', 'name', 'direction', 'is_default']);
     }
 
     /**

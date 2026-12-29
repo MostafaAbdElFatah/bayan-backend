@@ -25,7 +25,7 @@ class AvailableLanguageProvider
     public function getAvailableLanguages(): array
     {
         /** @var list<LanguagePayload> $languages */
-        $languages = Cache::rememberForever(
+        $languages = Cache::memo()->rememberForever(
             self::CACHE_KEY,
             static function (): array {
                 return DB::table('languages')
@@ -54,6 +54,6 @@ class AvailableLanguageProvider
      */
     public function clearCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 }

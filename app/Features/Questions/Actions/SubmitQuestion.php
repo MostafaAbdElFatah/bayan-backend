@@ -6,6 +6,7 @@ namespace App\Features\Questions\Actions;
 
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
+use App\Features\Questions\Services\QuestionLanguageDetectorService;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
 use App\Features\Versioning\Notifications\SubmissionQueuedForReviewNotification;
@@ -17,14 +18,21 @@ use Illuminate\Support\Facades\Notification;
 
 final class SubmitQuestion
 {
+    public function __construct(
+        private readonly QuestionLanguageDetectorService $languageDetector = new QuestionLanguageDetectorService,
+    ) {}
+
     /**
      * Persist a newly submitted question, its initial localized translation, taxonomy links, and Version #1 audit snapshots.
      *
-     * Actors holding `questions.publish` who pass `publish_immediately = true` publish directly as `approved`;
-     * all other submissions remain `pending` and notify active `questions.moderate` reviewers after commit.
+     * Regular contributors submit only `title` and `body`: `language_id` is detected dynamically from the inquiry text
+     * (falling back to `$fallbackLanguageId` and the platform default language), while `category_ids` and `tag_ids`
+     * remain empty for editorial assignment during review. Actors holding `questions.moderate` or `questions.publish`
+     * may assign `category_ids`, `tag_ids`, and an explicit `language_id` override (or omit `language_id` for auto-detection).
+     * Actors holding `questions.publish` who pass `publish_immediately = true` publish directly as `approved`.
      *
      * @param  array{
-     *     language_id: int,
+     *     language_id?: int|null,
      *     title: string,
      *     body: string,
      *     category_ids?: array<int, int|string>,
@@ -32,21 +40,36 @@ final class SubmitQuestion
      *     publish_immediately?: bool,
      * }  $attributes
      */
-    public function handle(User $actor, array $attributes): Question
+    public function handle(User $actor, array $attributes, ?int $fallbackLanguageId = null): Question
     {
+        $canPublishImmediately = Gate::forUser($actor)->allows('publish', Question::class);
+        $canAssignEditorialMetadata = $canPublishImmediately
+            || Gate::forUser($actor)->allows('moderate', Question::class);
+
         $shouldPublishImmediately = ($attributes['publish_immediately'] ?? false) === true
-            && Gate::forUser($actor)->allows('publish', Question::class);
+            && $canPublishImmediately;
 
         $contentStatus = $shouldPublishImmediately ? ContentStatus::Approved : ContentStatus::Pending;
         $versionStatus = $shouldPublishImmediately ? VersionStatus::Approved : VersionStatus::Pending;
         $reviewedBy = $shouldPublishImmediately ? $actor->id : null;
         $reviewedAt = $shouldPublishImmediately ? now() : null;
 
-        $languageId = (int) $attributes['language_id'];
         $title = $attributes['title'];
         $body = $attributes['body'];
-        $categoryIds = $this->normalizeIds($attributes['category_ids'] ?? []);
-        $tagIds = $this->normalizeIds($attributes['tag_ids'] ?? []);
+
+        $explicitLanguageId = $canAssignEditorialMetadata && isset($attributes['language_id'])
+            ? (int) $attributes['language_id']
+            : null;
+        $languageId = ($explicitLanguageId !== null && $explicitLanguageId > 0)
+            ? $explicitLanguageId
+            : $this->languageDetector->resolveLanguageId($title, $body, $fallbackLanguageId);
+
+        $categoryIds = $canAssignEditorialMetadata
+            ? $this->normalizeIds($attributes['category_ids'] ?? [])
+            : [];
+        $tagIds = $canAssignEditorialMetadata
+            ? $this->normalizeIds($attributes['tag_ids'] ?? [])
+            : [];
 
         return DB::transaction(static function () use (
             $actor,

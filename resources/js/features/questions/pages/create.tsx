@@ -31,6 +31,7 @@ function resolveFirstFieldError(
 }
 
 export default function QuestionCreatePage({
+    canAssignEditorialMetadata,
     languages,
     questionCategories,
     tags,
@@ -46,31 +47,31 @@ export default function QuestionCreatePage({
     );
     const isRtl = activeDirection === 'rtl';
 
-    const initialLanguage =
-        languages.find((language) => language.code === activeCode) ??
-        languages.find((language) => language.is_default) ??
-        languages[0];
-
-    const [selectedLanguageId, setSelectedLanguageId] = useState<string>(
-        initialLanguage ? String(initialLanguage.id) : '',
-    );
-
-    const activeSelectedLanguage =
-        languages.find(
-            (language) => String(language.id) === selectedLanguageId,
-        ) ?? initialLanguage;
-
-    const contentLang = activeSelectedLanguage?.code ?? activeCode;
-    const contentDir = getLocaleDirection(
-        contentLang,
-        activeSelectedLanguage?.direction ?? activeDirection,
-    );
-
     const userPermissions = auth.user?.permissions ?? [];
     const userRoles = auth.user?.roles ?? [];
+    const isSuperAdmin = userRoles.includes('super-admin');
     const canPublishDirectly =
-        userPermissions.includes('questions.publish') ||
-        userRoles.includes('super-admin');
+        userPermissions.includes('questions.publish') || isSuperAdmin;
+    const hasEditorialMetadataAccess =
+        canAssignEditorialMetadata ??
+        (canPublishDirectly || userPermissions.includes('questions.moderate'));
+
+    const [selectedLanguageId, setSelectedLanguageId] = useState<string>('');
+
+    const activeSelectedLanguage =
+        selectedLanguageId !== ''
+            ? languages.find(
+                  (language) => String(language.id) === selectedLanguageId,
+              )
+            : undefined;
+
+    const contentLang = activeSelectedLanguage?.code;
+    const contentDir = activeSelectedLanguage
+        ? getLocaleDirection(
+              activeSelectedLanguage.code,
+              activeSelectedLanguage.direction,
+          )
+        : 'auto';
 
     const questionsIndexTitle = t('questions:page.title');
     const createPageTitle = t('questions:create.pageTitle');
@@ -157,41 +158,6 @@ export default function QuestionCreatePage({
 
                         return (
                             <>
-                                {/* Language Selector */}
-                                <div className="grid gap-2">
-                                    <Label htmlFor="question-language-id">
-                                        {t(
-                                            'questions:create.fields.languageLabel',
-                                        )}
-                                    </Label>
-                                    <select
-                                        id="question-language-id"
-                                        name="language_id"
-                                        value={selectedLanguageId}
-                                        onChange={(event) =>
-                                            setSelectedLanguageId(
-                                                event.target.value,
-                                            )
-                                        }
-                                        required
-                                        className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-xs transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
-                                        data-test="question-language-select"
-                                    >
-                                        {languages.map((language) => (
-                                            <option
-                                                key={language.id}
-                                                value={language.id}
-                                            >
-                                                {resolveLocaleDisplayName(
-                                                    language.code,
-                                                    locale?.available,
-                                                ) || language.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <InputError message={errors.language_id} />
-                                </div>
-
                                 {/* Title */}
                                 <div className="grid gap-2">
                                     <Label htmlFor="question-title">
@@ -240,118 +206,175 @@ export default function QuestionCreatePage({
                                     <InputError message={errors.body} />
                                 </div>
 
-                                {/* Question Categories */}
-                                <fieldset className="grid gap-3">
-                                    <legend className="text-sm font-medium text-foreground">
-                                        {t(
-                                            'questions:create.fields.categoriesLabel',
-                                        )}
-                                    </legend>
-
-                                    {questionCategories.length === 0 ? (
-                                        <p className="text-xs text-muted-foreground">
-                                            {t(
-                                                'questions:create.fields.categoriesEmpty',
-                                            )}
-                                        </p>
-                                    ) : (
-                                        <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:grid-cols-2">
-                                            {questionCategories.map(
-                                                (category) => (
-                                                    <div
-                                                        key={category.id}
-                                                        className="flex flex-col gap-2"
+                                {hasEditorialMetadataAccess && (
+                                    <>
+                                        {/* Optional Editorial Language Override */}
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="question-language-id">
+                                                {t(
+                                                    'questions:create.fields.languageLabel',
+                                                )}
+                                            </Label>
+                                            <select
+                                                id="question-language-id"
+                                                name="language_id"
+                                                value={selectedLanguageId}
+                                                onChange={(event) =>
+                                                    setSelectedLanguageId(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground shadow-xs transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+                                                data-test="question-language-select"
+                                            >
+                                                <option value="">
+                                                    {t(
+                                                        'questions:create.fields.languageAutoDetect',
+                                                    )}
+                                                </option>
+                                                {languages.map((language) => (
+                                                    <option
+                                                        key={language.id}
+                                                        value={language.id}
                                                     >
-                                                        <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
-                                                            <input
-                                                                type="checkbox"
-                                                                name="category_ids[]"
-                                                                value={
+                                                        {resolveLocaleDisplayName(
+                                                            language.code,
+                                                            locale?.available,
+                                                        ) || language.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <InputError
+                                                message={errors.language_id}
+                                            />
+                                        </div>
+
+                                        {/* Editorial Question Categories */}
+                                        <fieldset className="grid gap-3">
+                                            <legend className="text-sm font-medium text-foreground">
+                                                {t(
+                                                    'questions:create.fields.categoriesLabel',
+                                                )}
+                                            </legend>
+
+                                            {questionCategories.length === 0 ? (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {t(
+                                                        'questions:create.fields.categoriesEmpty',
+                                                    )}
+                                                </p>
+                                            ) : (
+                                                <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/20 p-4 sm:grid-cols-2">
+                                                    {questionCategories.map(
+                                                        (category) => (
+                                                            <div
+                                                                key={
                                                                     category.id
                                                                 }
-                                                                className="size-4 rounded border-input accent-primary"
-                                                                data-test={`question-category-checkbox-${category.id}`}
-                                                            />
-                                                            <span>
-                                                                {category.name ??
-                                                                    category.slug}
-                                                            </span>
-                                                        </label>
+                                                                className="flex flex-col gap-2"
+                                                            >
+                                                                <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="category_ids[]"
+                                                                        value={
+                                                                            category.id
+                                                                        }
+                                                                        className="size-4 rounded border-input accent-primary"
+                                                                        data-test={`question-category-checkbox-${category.id}`}
+                                                                    />
+                                                                    <span>
+                                                                        {category.name ??
+                                                                            category.slug}
+                                                                    </span>
+                                                                </label>
 
-                                                        {category.children
-                                                            .length > 0 && (
-                                                            <div className="ms-5 flex flex-col gap-1.5 border-s border-border ps-3">
-                                                                {category.children.map(
-                                                                    (child) => (
-                                                                        <label
-                                                                            key={
-                                                                                child.id
-                                                                            }
-                                                                            className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
-                                                                        >
-                                                                            <input
-                                                                                type="checkbox"
-                                                                                name="category_ids[]"
-                                                                                value={
-                                                                                    child.id
-                                                                                }
-                                                                                className="size-3.5 rounded border-input accent-primary"
-                                                                                data-test={`question-category-checkbox-${child.id}`}
-                                                                            />
-                                                                            <span>
-                                                                                {child.name ??
-                                                                                    child.slug}
-                                                                            </span>
-                                                                        </label>
-                                                                    ),
+                                                                {category
+                                                                    .children
+                                                                    .length >
+                                                                    0 && (
+                                                                    <div className="ms-5 flex flex-col gap-1.5 border-s border-border ps-3">
+                                                                        {category.children.map(
+                                                                            (
+                                                                                child,
+                                                                            ) => (
+                                                                                <label
+                                                                                    key={
+                                                                                        child.id
+                                                                                    }
+                                                                                    className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+                                                                                >
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        name="category_ids[]"
+                                                                                        value={
+                                                                                            child.id
+                                                                                        }
+                                                                                        className="size-3.5 rounded border-input accent-primary"
+                                                                                        data-test={`question-category-checkbox-${child.id}`}
+                                                                                    />
+                                                                                    <span>
+                                                                                        {child.name ??
+                                                                                            child.slug}
+                                                                                    </span>
+                                                                                </label>
+                                                                            ),
+                                                                        )}
+                                                                    </div>
                                                                 )}
                                                             </div>
-                                                        )}
-                                                    </div>
-                                                ),
+                                                        ),
+                                                    )}
+                                                </div>
                                             )}
-                                        </div>
-                                    )}
 
-                                    <InputError message={categoryError} />
-                                </fieldset>
+                                            <InputError
+                                                message={categoryError}
+                                            />
+                                        </fieldset>
 
-                                {/* Tags */}
-                                <fieldset className="grid gap-3">
-                                    <legend className="text-sm font-medium text-foreground">
-                                        {t('questions:create.fields.tagsLabel')}
-                                    </legend>
+                                        {/* Editorial Thematic Tags */}
+                                        <fieldset className="grid gap-3">
+                                            <legend className="text-sm font-medium text-foreground">
+                                                {t(
+                                                    'questions:create.fields.tagsLabel',
+                                                )}
+                                            </legend>
 
-                                    {tags.length === 0 ? (
-                                        <p className="text-xs text-muted-foreground">
-                                            {t(
-                                                'questions:create.fields.tagsEmpty',
+                                            {tags.length === 0 ? (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {t(
+                                                        'questions:create.fields.tagsEmpty',
+                                                    )}
+                                                </p>
+                                            ) : (
+                                                <div className="flex flex-wrap gap-2">
+                                                    {tags.map((tag) => (
+                                                        <label
+                                                            key={tag.id}
+                                                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                name="tag_ids[]"
+                                                                value={tag.id}
+                                                                className="size-3.5 rounded border-input accent-primary"
+                                                                data-test={`question-tag-checkbox-${tag.id}`}
+                                                            />
+                                                            <span>
+                                                                #
+                                                                {tag.name ??
+                                                                    tag.slug}
+                                                            </span>
+                                                        </label>
+                                                    ))}
+                                                </div>
                                             )}
-                                        </p>
-                                    ) : (
-                                        <div className="flex flex-wrap gap-2">
-                                            {tags.map((tag) => (
-                                                <label
-                                                    key={tag.id}
-                                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        name="tag_ids[]"
-                                                        value={tag.id}
-                                                        className="size-3.5 rounded border-input accent-primary"
-                                                        data-test={`question-tag-checkbox-${tag.id}`}
-                                                    />
-                                                    <span>
-                                                        #{tag.name ?? tag.slug}
-                                                    </span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                    )}
 
-                                    <InputError message={tagError} />
-                                </fieldset>
+                                            <InputError message={tagError} />
+                                        </fieldset>
+                                    </>
+                                )}
 
                                 {/* Direct Publish Option (questions.publish actors only) */}
                                 {canPublishDirectly && (

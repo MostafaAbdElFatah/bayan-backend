@@ -96,11 +96,11 @@ class QuestionController
     {
         /** @var User $actor */
         $actor = $request->user();
-        /** @var array{language_id: int, title: string, body: string, category_ids?: array<int, int|string>, tag_ids?: array<int, int|string>, publish_immediately?: bool} $validated */
+        /** @var array{language_id?: int|null, title: string, body: string, category_ids?: array<int, int|string>, tag_ids?: array<int, int|string>, publish_immediately?: bool} $validated */
         $validated = $request->validated();
-
-        $question = $submitQuestion->handle($actor, $validated);
         $activeLanguage = $this->activeLanguageResolver->resolvePayload($request);
+
+        $question = $submitQuestion->handle($actor, $validated, $activeLanguage['id'] ?? null);
 
         if ($question->status === ContentStatus::Approved) {
             $displayedTranslation = $this->publishedQuestionDetailService->resolveDisplayableTranslation(

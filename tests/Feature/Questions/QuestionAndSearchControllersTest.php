@@ -18,6 +18,7 @@ use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\Tag;
 use App\Features\Tags\Models\TagTranslation;
 use App\Features\Users\Models\User;
+use App\Shared\Localization\AvailableLanguageProvider;
 use App\Shared\Middleware\ResolveActiveLanguage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -250,6 +251,7 @@ describe('QuestionController::show', function (): void {
         $controller = app(QuestionController::class);
         $freshQuestion = Question::query()->findOrFail($question->id);
         $request = makeLocalizedApiRequest($english, "/api/v1/questions/{$question->id}");
+        app(AvailableLanguageProvider::class)->getAvailableLanguages();
 
         DB::flushQueryLog();
         DB::enableQueryLog();

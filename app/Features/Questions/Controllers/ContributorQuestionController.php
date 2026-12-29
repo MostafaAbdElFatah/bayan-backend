@@ -34,12 +34,24 @@ class ContributorQuestionController
     {
         Gate::authorize('create', Question::class);
 
+        /** @var User $actor */
+        $actor = $request->user();
+        $canAssignEditorialMetadata = Gate::forUser($actor)->allows('moderate', Question::class)
+            || Gate::forUser($actor)->allows('publish', Question::class);
+
         $activeLanguageId = $this->activeLanguageResolver->resolve($request);
 
         return Inertia::render('questions/create', [
-            'languages' => $this->publishedQuestionDetailService->getActiveLanguageOptions(),
-            'questionCategories' => $this->publishedQuestionDetailService->getQuestionCategoryTree($activeLanguageId),
-            'tags' => $this->publishedQuestionDetailService->getTagFilterOptions($activeLanguageId),
+            'canAssignEditorialMetadata' => $canAssignEditorialMetadata,
+            'languages' => $canAssignEditorialMetadata
+                ? $this->publishedQuestionDetailService->getActiveLanguageOptions()
+                : [],
+            'questionCategories' => $canAssignEditorialMetadata
+                ? $this->publishedQuestionDetailService->getQuestionCategoryTree($activeLanguageId)
+                : [],
+            'tags' => $canAssignEditorialMetadata
+                ? $this->publishedQuestionDetailService->getTagFilterOptions($activeLanguageId)
+                : [],
         ]);
     }
 
@@ -52,10 +64,11 @@ class ContributorQuestionController
     ): RedirectResponse {
         /** @var User $actor */
         $actor = $request->user();
-        /** @var array{language_id: int, title: string, body: string, category_ids?: array<int, int|string>, tag_ids?: array<int, int|string>, publish_immediately?: bool} $validated */
+        /** @var array{language_id?: int|null, title: string, body: string, category_ids?: array<int, int|string>, tag_ids?: array<int, int|string>, publish_immediately?: bool} $validated */
         $validated = $request->validated();
+        $activeLanguageId = $this->activeLanguageResolver->resolve($request);
 
-        $question = $submitQuestion->handle($actor, $validated);
+        $question = $submitQuestion->handle($actor, $validated, $activeLanguageId);
 
         Inertia::flash('toast', [
             'type' => 'success',

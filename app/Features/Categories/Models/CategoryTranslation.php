@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Categories\Models;
 
+use App\Features\Categories\Observers\CategoryTranslationObserver;
 use App\Features\Languages\Models\Language;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
@@ -11,6 +12,7 @@ use App\Shared\Enums\ContentStatus;
 use App\Shared\Traits\HasVersions;
 use Database\Factories\CategoryTranslationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +42,7 @@ use Illuminate\Support\Carbon;
     'reviewed_by',
     'reviewed_at',
 ])]
+#[ObservedBy(CategoryTranslationObserver::class)]
 #[UseFactory(CategoryTranslationFactory::class)]
 class CategoryTranslation extends Model
 {

@@ -39,7 +39,8 @@ final class StoreQuestionRequest extends FormRequest
     {
         return [
             'language_id' => [
-                'required',
+                'sometimes',
+                'nullable',
                 'integer',
                 Rule::exists('languages', 'id')->where(
                     static fn (Builder $query): Builder => $query->where('is_active', true),

@@ -56,11 +56,12 @@ describe('Authenticated contributor question submission', function (): void {
         $this->assertDatabaseCount('questions', 0);
     });
 
-    it('creates a pending question, pending initial translation, Version #1 records, taxonomy links, and notifies questions.moderate reviewers', function (): void {
+    it('creates a pending question with dynamically detected language, defers taxonomy assignment to reviewers, records Version #1 snapshots, and notifies questions.moderate reviewers', function (): void {
         Notification::fake();
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $arabic = Language::factory()->arabic()->create();
+        $arabic = Language::factory()->arabic()->default()->create();
+        Language::factory()->english()->create();
         $questionCategory = Category::factory()->forQuestions()->create(['slug' => 'epistemology']);
         $tag = Tag::factory()->create(['slug' => 'historical-transmission']);
 
@@ -75,8 +76,7 @@ describe('Authenticated contributor question submission', function (): void {
         $peerContributor->assignRole(RoleName::User->value);
         $inactiveReviewer = User::factory()->reviewer()->inactive()->create();
 
-        $response = $this->actingAs($contributor)->postJson('/api/v1/questions', [
-            'language_id' => $arabic->id,
+        $response = $this->actingAs($contributor)->postJson('/api/v1/questions?lang=en', [
             'title' => 'ما معيار التواتر في نقل الأخبار التاريخية؟',
             'body' => 'نرجو بيان الشروط المعرفية للتواتر وكيفية تمييزه عن أخبار الآحاد في المصادر المعتمدة.',
             'category_ids' => [$questionCategory->id],
@@ -104,15 +104,8 @@ describe('Authenticated contributor question submission', function (): void {
         expect($translation->translated_by)->toBe($contributor->id);
         expect($translation->reviewed_by)->toBeNull();
 
-        $this->assertDatabaseHas('categorizables', [
-            'category_id' => $questionCategory->id,
-            'categorizable_type' => 'question',
-            'categorizable_id' => $question->id,
-        ]);
-        $this->assertDatabaseHas('question_tags', [
-            'question_id' => $question->id,
-            'tag_id' => $tag->id,
-        ]);
+        $this->assertDatabaseCount('categorizables', 0);
+        $this->assertDatabaseCount('question_tags', 0);
         $this->assertDatabaseHas('versions', [
             'versionable_type' => 'question',
             'versionable_id' => $question->id,
@@ -282,22 +275,33 @@ describe('Authenticated contributor question submission', function (): void {
         $contributor = User::factory()->create();
         $contributor->assignRole(RoleName::User->value);
 
+        $reviewer = User::factory()->reviewer()->create();
+
         $this->actingAs($contributor)
             ->get('/questions/create')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('questions/create')
-                ->has('languages')
-                ->has('questionCategories')
-                ->has('tags'),
+                ->where('canAssignEditorialMetadata', false)
+                ->where('languages', [])
+                ->where('questionCategories', [])
+                ->where('tags', []),
+            );
+
+        $this->actingAs($reviewer)
+            ->get('/questions/create')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('questions/create')
+                ->where('canAssignEditorialMetadata', true)
+                ->has('languages', 1)
+                ->has('questionCategories', 1)
+                ->has('tags', 1),
             );
 
         $webStoreResponse = $this->actingAs($contributor)->post('/questions', [
-            'language_id' => $arabic->id,
             'title' => 'سؤال مرسل عبر واجهة الويب التفاعلية',
             'body' => 'تفاصيل السؤال المرسل عبر مسار الويب للتحقق من حفظه في حالة المراجعة المعلقة.',
-            'category_ids' => [$questionCategory->id],
-            'tag_ids' => [$tag->id],
         ]);
 
         $webStoreResponse->assertSessionHasNoErrors()
@@ -306,6 +310,10 @@ describe('Authenticated contributor question submission', function (): void {
         $this->assertDatabaseHas('questions', [
             'user_id' => $contributor->id,
             'status' => ContentStatus::Pending->value,
+        ]);
+        $this->assertDatabaseHas('question_translations', [
+            'language_id' => $arabic->id,
+            'title' => 'سؤال مرسل عبر واجهة الويب التفاعلية',
         ]);
     });
 });

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Features\Tags\Models;
 
 use App\Features\Questions\Models\Question;
+use App\Features\Tags\Observers\TagObserver;
 use App\Shared\Traits\HasTranslations;
 use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['slug'])]
+#[ObservedBy(TagObserver::class)]
 #[UseFactory(TagFactory::class)]
 class Tag extends Model
 {

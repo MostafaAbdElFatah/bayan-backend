@@ -48,7 +48,33 @@ describe('StoreQuestionRequest authorization', function (): void {
 });
 
 describe('StoreQuestionRequest validation and privilege-attribute stripping', function (): void {
-    it('accepts valid question payloads and strips null prohibited attributes from validated data', function (): void {
+    it('accepts contributor title-and-body payloads without language_id, category_ids, or tag_ids as well as null language_id for auto-detection', function (): void {
+        $minimalValidator = Validator::make([
+            'title' => 'ما معيار التواتر في نقل الأخبار التاريخية؟',
+            'body' => 'نرجو بيان الشروط المعرفية للتواتر وكيفية تمييزه عن أخبار الآحاد في المصادر المعتمدة.',
+        ], (new StoreQuestionRequest)->rules());
+
+        expect($minimalValidator->passes())->toBeTrue();
+        expect($minimalValidator->validated())->toBe([
+            'title' => 'ما معيار التواتر في نقل الأخبار التاريخية؟',
+            'body' => 'نرجو بيان الشروط المعرفية للتواتر وكيفية تمييزه عن أخبار الآحاد في المصادر المعتمدة.',
+        ]);
+
+        $autoDetectValidator = Validator::make([
+            'language_id' => null,
+            'title' => 'What is the epistemic criterion for corroboration?',
+            'body' => 'Please clarify how independent transmission chains establish epistemic certainty.',
+        ], (new StoreQuestionRequest)->rules());
+
+        expect($autoDetectValidator->passes())->toBeTrue();
+        expect($autoDetectValidator->validated())->toBe([
+            'language_id' => null,
+            'title' => 'What is the epistemic criterion for corroboration?',
+            'body' => 'Please clarify how independent transmission chains establish epistemic certainty.',
+        ]);
+    });
+
+    it('accepts valid editorial question payloads and strips null prohibited attributes from validated data', function (): void {
         $arabic = Language::factory()->arabic()->create();
         $questionCategory = Category::factory()->forQuestions()->create();
         $tag = Tag::factory()->create();

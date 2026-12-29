@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Features\Tags\Models;
 
 use App\Features\Languages\Models\Language;
+use App\Features\Tags\Observers\TagTranslationObserver;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Traits\HasVersions;
 use Database\Factories\TagTranslationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +40,7 @@ use Illuminate\Support\Carbon;
     'reviewed_by',
     'reviewed_at',
 ])]
+#[ObservedBy(TagTranslationObserver::class)]
 #[UseFactory(TagTranslationFactory::class)]
 class TagTranslation extends Model
 {

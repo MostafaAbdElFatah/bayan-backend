@@ -4,27 +4,48 @@ declare(strict_types=1);
 
 namespace App\Features\Questions\Services;
 
+use App\Features\Answers\Models\Answer;
+use App\Features\Answers\Models\ResponseMethodologyStep;
 use App\Features\Categories\Enums\CategoryType;
 use App\Features\Categories\Models\Category;
-use App\Features\Categories\Models\CategoryTranslation;
 use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\Tag;
-use App\Features\Tags\Models\TagTranslation;
 use App\Shared\Enums\ContentStatus;
+use App\Shared\Enums\TextDirection;
+use App\Shared\Localization\AvailableLanguageProvider;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Cohesive read service for published question detail graphs, Q3 language fallback, and discovery taxonomy filters.
+ * Cohesive read service for published question detail graphs, Q3 language fallback, and cached discovery taxonomy filters.
+ *
+ * @phpstan-type CategoryTreeChildNode array{id: int, slug: string, name: string|null, description: string|null}
+ * @phpstan-type CategoryTreeNode array{id: int, slug: string, name: string|null, description: string|null, children: list<CategoryTreeChildNode>}
+ * @phpstan-type TagFilterOption array{id: int, slug: string, name: string|null}
  */
 final class PublishedQuestionDetailService
 {
+    private const string CATEGORY_TREE_CACHE_PREFIX = 'questions.taxonomy.categories.';
+
+    private const string CACHED_CATEGORY_LANGUAGES_KEY = 'questions.taxonomy.categories.languages';
+
+    private const string TAG_OPTIONS_CACHE_PREFIX = 'questions.taxonomy.tags.';
+
+    private const string CACHED_TAG_LANGUAGES_KEY = 'questions.taxonomy.tags.languages';
+
+    public function __construct(
+        private readonly AvailableLanguageProvider $availableLanguageProvider,
+    ) {}
+
     /**
      * Verify public visibility, load approved question translations, and resolve the displayed translation (with Q3 fallback).
      */
@@ -34,21 +55,35 @@ final class PublishedQuestionDetailService
             return null;
         }
 
+        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+
+        if ($activeLanguagesById === []) {
+            return null;
+        }
+
+        $activeLanguageIds = array_keys($activeLanguagesById);
+
         $question->load([
             'author:id,name',
-            'translations' => static function (HasMany $query): void {
+            'translations' => static function (HasMany $query) use ($activeLanguageIds): void {
                 $query
+                    ->select([
+                        'id',
+                        'question_id',
+                        'language_id',
+                        'title',
+                        'body',
+                        'status',
+                        'reviewed_at',
+                    ])
                     ->where('status', ContentStatus::Approved->value)
-                    ->whereHas(
-                        'language',
-                        static fn (Builder $languageQuery): Builder => $languageQuery->where('is_active', true),
-                    )
-                    ->with('language:id,code,name,direction,is_default');
+                    ->whereIn('language_id', $activeLanguageIds);
             },
         ]);
 
         /** @var Collection<int, QuestionTranslation> $translations */
         $translations = $question->getRelation('translations');
+        $this->attachLanguagesToTranslations($translations, $activeLanguagesById);
 
         foreach ($translations as $translation) {
             if ($activeLanguageId === null || $translation->language_id === $activeLanguageId) {
@@ -70,12 +105,18 @@ final class PublishedQuestionDetailService
      */
     public function loadCoreDetailRelations(Question $question, QuestionTranslation $displayedTranslation): void
     {
-        $candidateLanguageIds = $this->resolveCandidateLanguageIds($question, $displayedTranslation);
+        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+        $candidateLanguageIds = $this->resolveCandidateLanguageIds(
+            $question,
+            $displayedTranslation,
+            $activeLanguagesById,
+        );
         $withFallbackLanguage = count($candidateLanguageIds) > 1;
 
         $question->load([
-            'categories' => function (MorphToMany $categoryQuery) use ($candidateLanguageIds, $withFallbackLanguage): void {
+            'categories' => function (MorphToMany $categoryQuery) use ($candidateLanguageIds): void {
                 $categoryQuery
+                    ->select(['categories.id', 'categories.slug'])
                     ->where('categories.type', CategoryType::Question->value)
                     ->whereHas(
                         'translations',
@@ -85,13 +126,14 @@ final class PublishedQuestionDetailService
                         'translations' => fn (HasMany $q) => $this->eagerApprovedTranslations(
                             $q,
                             $candidateLanguageIds,
-                            $withFallbackLanguage,
+                            ['id', 'category_id', 'language_id', 'name', 'status'],
                         ),
                     ])
                     ->orderBy('categories.slug');
             },
-            'tags' => function (BelongsToMany $tagQuery) use ($candidateLanguageIds, $withFallbackLanguage): void {
+            'tags' => function (BelongsToMany $tagQuery) use ($candidateLanguageIds): void {
                 $tagQuery
+                    ->select(['tags.id', 'tags.slug'])
                     ->whereHas(
                         'translations',
                         fn (Builder $q) => $this->scopeApprovedTranslations($q, $candidateLanguageIds),
@@ -100,13 +142,21 @@ final class PublishedQuestionDetailService
                         'translations' => fn (HasMany $q) => $this->eagerApprovedTranslations(
                             $q,
                             $candidateLanguageIds,
-                            $withFallbackLanguage,
+                            ['id', 'tag_id', 'language_id', 'name', 'status'],
                         ),
                     ])
                     ->orderBy('tags.slug');
             },
-            'answers' => function (HasMany $answerQuery) use ($candidateLanguageIds, $withFallbackLanguage): void {
+            'answers' => function (HasMany $answerQuery) use ($candidateLanguageIds): void {
                 $answerQuery
+                    ->select([
+                        'answers.id',
+                        'answers.question_id',
+                        'answers.user_id',
+                        'answers.status',
+                        'answers.created_at',
+                        'answers.deleted_at',
+                    ])
                     ->where('answers.status', ContentStatus::Approved->value)
                     ->whereHas(
                         'translations',
@@ -119,13 +169,19 @@ final class PublishedQuestionDetailService
                         'translations' => fn (HasMany $q) => $this->eagerApprovedTranslations(
                             $q,
                             $candidateLanguageIds,
-                            true,
+                            [
+                                'id',
+                                'answer_id',
+                                'language_id',
+                                'short_answer',
+                                'detailed_answer',
+                                'status',
+                                'reviewed_at',
+                            ],
                         ),
-                        'methodologySteps' => function (HasMany $stepQuery) use (
-                            $candidateLanguageIds,
-                            $withFallbackLanguage,
-                        ): void {
+                        'methodologySteps' => function (HasMany $stepQuery) use ($candidateLanguageIds): void {
                             $stepQuery
+                                ->select(['id', 'answer_id', 'methodology_type', 'step_order'])
                                 ->whereHas(
                                     'translations',
                                     fn (Builder $q) => $this->scopeApprovedTranslations($q, $candidateLanguageIds),
@@ -135,13 +191,41 @@ final class PublishedQuestionDetailService
                                     'translations' => fn (HasMany $q) => $this->eagerApprovedTranslations(
                                         $q,
                                         $candidateLanguageIds,
-                                        $withFallbackLanguage,
+                                        ['id', 'step_id', 'language_id', 'name', 'description', 'status'],
                                     ),
                                 ]);
                         },
                     ]);
             },
         ]);
+
+        if ($withFallbackLanguage) {
+            /** @var Collection<int, Category> $categories */
+            $categories = $question->getRelation('categories');
+            foreach ($categories as $category) {
+                $this->attachLanguagesToModelTranslations($category, $activeLanguagesById);
+            }
+
+            /** @var Collection<int, Tag> $tags */
+            $tags = $question->getRelation('tags');
+            foreach ($tags as $tag) {
+                $this->attachLanguagesToModelTranslations($tag, $activeLanguagesById);
+            }
+        }
+
+        /** @var Collection<int, Answer> $answers */
+        $answers = $question->getRelation('answers');
+        foreach ($answers as $answer) {
+            $this->attachLanguagesToModelTranslations($answer, $activeLanguagesById);
+
+            if ($withFallbackLanguage && $answer->relationLoaded('methodologySteps')) {
+                /** @var Collection<int, ResponseMethodologyStep> $steps */
+                $steps = $answer->getRelation('methodologySteps');
+                foreach ($steps as $step) {
+                    $this->attachLanguagesToModelTranslations($step, $activeLanguagesById);
+                }
+            }
+        }
     }
 
     /**
@@ -149,14 +233,17 @@ final class PublishedQuestionDetailService
      */
     public function loadRelatedQuestions(Question $question, QuestionTranslation $displayedTranslation): void
     {
-        $candidateLanguageIds = $this->resolveCandidateLanguageIds($question, $displayedTranslation);
+        $activeLanguagesById = $this->resolveActiveLanguageModelsById();
+        $candidateLanguageIds = $this->resolveCandidateLanguageIds(
+            $question,
+            $displayedTranslation,
+            $activeLanguagesById,
+        );
         $withFallbackLanguage = count($candidateLanguageIds) > 1;
 
-        $constrainRelatedQuestions = function (BelongsToMany $relatedQuery) use (
-            $candidateLanguageIds,
-            $withFallbackLanguage,
-        ): void {
+        $constrainRelatedQuestions = function (BelongsToMany $relatedQuery) use ($candidateLanguageIds): void {
             $relatedQuery
+                ->select(['questions.id', 'questions.status', 'questions.deleted_at'])
                 ->where('questions.status', ContentStatus::Approved->value)
                 ->whereHas(
                     'translations',
@@ -166,7 +253,7 @@ final class PublishedQuestionDetailService
                     'translations' => fn (Relation $q) => $this->eagerApprovedTranslations(
                         $q,
                         $candidateLanguageIds,
-                        $withFallbackLanguage,
+                        ['id', 'question_id', 'language_id', 'title', 'status'],
                     ),
                 ])
                 ->orderBy('questions.id');
@@ -176,6 +263,16 @@ final class PublishedQuestionDetailService
             'relatedQuestions' => $constrainRelatedQuestions,
             'inverseRelatedQuestions' => $constrainRelatedQuestions,
         ]);
+
+        if ($withFallbackLanguage) {
+            foreach (['relatedQuestions', 'inverseRelatedQuestions'] as $relation) {
+                /** @var Collection<int, Question> $relatedQuestions */
+                $relatedQuestions = $question->getRelation($relation);
+                foreach ($relatedQuestions as $relatedQuestion) {
+                    $this->attachLanguagesToModelTranslations($relatedQuestion, $activeLanguagesById);
+                }
+            }
+        }
     }
 
     /**
@@ -186,6 +283,7 @@ final class PublishedQuestionDetailService
         $question->load([
             'comments' => static function (HasMany $commentQuery): void {
                 $commentQuery
+                    ->select(['id', 'question_id', 'user_id', 'body', 'created_at', 'deleted_at'])
                     ->orderBy('created_at')
                     ->orderBy('id')
                     ->with('author:id,name');
@@ -194,180 +292,264 @@ final class PublishedQuestionDetailService
     }
 
     /**
-     * List active platform languages ordered with the default language first.
+     * List active platform languages ordered with the default language first from the memoized language cache.
      *
      * @return list<array{id: int, code: string, name: string, direction: string, is_default: bool}>
      */
     public function getActiveLanguageOptions(): array
     {
-        $languages = Language::query()
-            ->active()
-            ->orderByDesc('is_default')
-            ->orderBy('code')
-            ->get(['id', 'code', 'name', 'direction', 'is_default']);
-
-        $options = [];
-
-        foreach ($languages as $language) {
-            $options[] = [
-                'id' => $language->id,
-                'code' => $language->code,
-                'name' => $language->name,
-                'direction' => $language->direction->wireValue(),
-                'is_default' => $language->is_default,
-            ];
-        }
-
-        return $options;
+        return $this->availableLanguageProvider->getAvailableLanguages();
     }
 
     /**
-     * Build the hierarchical question category filter tree strictly for approved translations in the active language.
+     * Build and cache the hierarchical question category filter tree strictly for approved translations in the active language.
      *
-     * @return list<array{id: int, slug: string, name: string|null, description: string|null, children: list<array{id: int, slug: string, name: string|null, description: string|null}>}>
+     * @return list<CategoryTreeNode>
      */
     public function getQuestionCategoryTree(?int $activeLanguageId): array
     {
-        $languageFilterId = $activeLanguageId ?? 0;
+        if ($activeLanguageId === null || $activeLanguageId < 1) {
+            return [];
+        }
 
-        $categories = Category::query()
-            ->whereNull('parent_id')
-            ->where('type', CategoryType::Question->value)
-            ->whereHas(
-                'translations',
-                static fn (Builder $q): Builder => $q
-                    ->where('language_id', $languageFilterId)
-                    ->where('status', ContentStatus::Approved->value),
-            )
-            ->with([
-                'translations' => static function (HasMany $q) use ($languageFilterId): void {
-                    $q->where('language_id', $languageFilterId)
-                        ->where('status', ContentStatus::Approved->value);
-                },
-                'children' => static function (HasMany $childrenQuery) use ($languageFilterId): void {
-                    $childrenQuery
-                        ->where('type', CategoryType::Question->value)
-                        ->whereHas(
-                            'translations',
-                            static fn (Builder $q): Builder => $q
-                                ->where('language_id', $languageFilterId)
-                                ->where('status', ContentStatus::Approved->value),
-                        )
-                        ->with([
-                            'translations' => static function (HasMany $q) use ($languageFilterId): void {
-                                $q->where('language_id', $languageFilterId)
-                                    ->where('status', ContentStatus::Approved->value);
-                            },
-                        ])
-                        ->orderBy('slug');
-                },
-            ])
-            ->orderBy('slug')
-            ->get();
+        $cacheKey = self::CATEGORY_TREE_CACHE_PREFIX.$activeLanguageId;
+        $cached = Cache::memo()->get($cacheKey);
+
+        if (is_array($cached)) {
+            /** @var list<CategoryTreeNode> $cached */
+            return $cached;
+        }
+
+        $rows = DB::table('categories')
+            ->join('category_translations', 'category_translations.category_id', '=', 'categories.id')
+            ->where('categories.type', CategoryType::Question->value)
+            ->where('category_translations.language_id', $activeLanguageId)
+            ->where('category_translations.status', ContentStatus::Approved->value)
+            ->orderBy('categories.slug')
+            ->get([
+                'categories.id',
+                'categories.parent_id',
+                'categories.slug',
+                'category_translations.name',
+                'category_translations.description',
+            ]);
+
+        /** @var list<object{id: int|string, parent_id: int|string|null, slug: string, name: string|null, description: string|null}> $roots */
+        $roots = [];
+        /** @var array<int, list<CategoryTreeChildNode>> $childrenByParent */
+        $childrenByParent = [];
+
+        foreach ($rows as $row) {
+            if ($row->parent_id === null) {
+                $roots[] = $row;
+
+                continue;
+            }
+
+            $parentId = (int) $row->parent_id;
+            $childrenByParent[$parentId][] = [
+                'id' => (int) $row->id,
+                'slug' => (string) $row->slug,
+                'name' => is_string($row->name) ? $row->name : null,
+                'description' => is_string($row->description) ? $row->description : null,
+            ];
+        }
 
         $tree = [];
 
-        foreach ($categories as $category) {
-            /** @var Collection<int, CategoryTranslation> $translations */
-            $translations = $category->getRelation('translations');
-            $translation = $translations->first();
-
-            /** @var Collection<int, Category> $children */
-            $children = $category->getRelation('children');
-            $childNodes = [];
-
-            foreach ($children as $child) {
-                /** @var Collection<int, CategoryTranslation> $childTranslations */
-                $childTranslations = $child->getRelation('translations');
-                $childTranslation = $childTranslations->first();
-
-                $childNodes[] = [
-                    'id' => $child->id,
-                    'slug' => $child->slug,
-                    'name' => $childTranslation?->name,
-                    'description' => $childTranslation?->description,
-                ];
-            }
-
+        foreach ($roots as $root) {
+            $rootId = (int) $root->id;
             $tree[] = [
-                'id' => $category->id,
-                'slug' => $category->slug,
-                'name' => $translation?->name,
-                'description' => $translation?->description,
-                'children' => $childNodes,
+                'id' => $rootId,
+                'slug' => (string) $root->slug,
+                'name' => is_string($root->name) ? $root->name : null,
+                'description' => is_string($root->description) ? $root->description : null,
+                'children' => $childrenByParent[$rootId] ?? [],
             ];
         }
+
+        Cache::memo()->forever($cacheKey, $tree);
+        $this->registerCachedLanguage(self::CACHED_CATEGORY_LANGUAGES_KEY, $activeLanguageId);
 
         return $tree;
     }
 
     /**
-     * List active tag filter options strictly having an approved translation in the active language.
+     * List and cache active tag filter options strictly having an approved translation in the active language.
      *
-     * @return list<array{id: int, slug: string, name: string|null}>
+     * @return list<TagFilterOption>
      */
     public function getTagFilterOptions(?int $activeLanguageId): array
     {
-        $languageFilterId = $activeLanguageId ?? 0;
+        if ($activeLanguageId === null || $activeLanguageId < 1) {
+            return [];
+        }
 
-        $tags = Tag::query()
-            ->whereHas(
-                'translations',
-                static fn (Builder $q): Builder => $q
-                    ->where('language_id', $languageFilterId)
-                    ->where('status', ContentStatus::Approved->value),
-            )
-            ->with([
-                'translations' => static function (HasMany $q) use ($languageFilterId): void {
-                    $q->where('language_id', $languageFilterId)
-                        ->where('status', ContentStatus::Approved->value);
-                },
-            ])
-            ->orderBy('slug')
-            ->get();
+        $cacheKey = self::TAG_OPTIONS_CACHE_PREFIX.$activeLanguageId;
+        $cached = Cache::memo()->get($cacheKey);
+
+        if (is_array($cached)) {
+            /** @var list<TagFilterOption> $cached */
+            return $cached;
+        }
+
+        $rows = DB::table('tags')
+            ->join('tag_translations', 'tag_translations.tag_id', '=', 'tags.id')
+            ->where('tag_translations.language_id', $activeLanguageId)
+            ->where('tag_translations.status', ContentStatus::Approved->value)
+            ->orderBy('tags.slug')
+            ->get([
+                'tags.id',
+                'tags.slug',
+                'tag_translations.name',
+            ]);
 
         $items = [];
 
-        foreach ($tags as $tag) {
-            /** @var Collection<int, TagTranslation> $translations */
-            $translations = $tag->getRelation('translations');
-            $translation = $translations->first();
-
+        foreach ($rows as $row) {
             $items[] = [
-                'id' => $tag->id,
-                'slug' => $tag->slug,
-                'name' => $translation?->name,
+                'id' => (int) $row->id,
+                'slug' => (string) $row->slug,
+                'name' => is_string($row->name) ? $row->name : null,
             ];
         }
+
+        Cache::memo()->forever($cacheKey, $items);
+        $this->registerCachedLanguage(self::CACHED_TAG_LANGUAGES_KEY, $activeLanguageId);
 
         return $items;
     }
 
     /**
+     * Invalidate cached question category filter trees for one language or all cached languages.
+     */
+    public function clearQuestionCategoryCache(?int $languageId = null): void
+    {
+        $this->invalidateLanguageScopedCache(
+            self::CACHED_CATEGORY_LANGUAGES_KEY,
+            self::CATEGORY_TREE_CACHE_PREFIX,
+            $languageId,
+        );
+    }
+
+    /**
+     * Invalidate cached tag filter options for one language or all cached languages.
+     */
+    public function clearTagFilterCache(?int $languageId = null): void
+    {
+        $this->invalidateLanguageScopedCache(
+            self::CACHED_TAG_LANGUAGES_KEY,
+            self::TAG_OPTIONS_CACHE_PREFIX,
+            $languageId,
+        );
+    }
+
+    /**
+     * Invalidate both cached question category trees and tag filter options.
+     */
+    public function clearTaxonomyCache(?int $languageId = null): void
+    {
+        $this->clearQuestionCategoryCache($languageId);
+        $this->clearTagFilterCache($languageId);
+    }
+
+    /**
+     * Hydrate active Language models in memory from the cached AvailableLanguageProvider payload.
+     *
+     * @return array<int, Language>
+     */
+    private function resolveActiveLanguageModelsById(): array
+    {
+        $models = [];
+
+        foreach ($this->availableLanguageProvider->getAvailableLanguages() as $payload) {
+            $direction = TextDirection::tryFromMixed($payload['direction']) ?? TextDirection::Rtl;
+
+            /** @var Language $language */
+            $language = (new Language)->newFromBuilder([
+                'id' => $payload['id'],
+                'code' => $payload['code'],
+                'name' => $payload['name'],
+                'direction' => $direction->value,
+                'is_active' => true,
+                'is_default' => $payload['is_default'],
+            ]);
+
+            $models[$payload['id']] = $language;
+        }
+
+        return $models;
+    }
+
+    /**
+     * Attach in-memory Language models onto an already-loaded translations collection.
+     *
+     * @param  iterable<int, Model>  $translations
+     * @param  array<int, Language>  $activeLanguagesById
+     */
+    private function attachLanguagesToTranslations(iterable $translations, array $activeLanguagesById): void
+    {
+        foreach ($translations as $translation) {
+            $languageId = (int) $translation->getAttribute('language_id');
+
+            if (isset($activeLanguagesById[$languageId])) {
+                $translation->setRelation('language', $activeLanguagesById[$languageId]);
+            }
+        }
+    }
+
+    /**
+     * Attach in-memory Language models onto a parent model's loaded `translations` relationship.
+     *
+     * @param  array<int, Language>  $activeLanguagesById
+     */
+    private function attachLanguagesToModelTranslations(Model $model, array $activeLanguagesById): void
+    {
+        if (! $model->relationLoaded('translations')) {
+            return;
+        }
+
+        $translations = $model->getRelation('translations');
+
+        if (is_iterable($translations)) {
+            /** @var iterable<int, Model> $translations */
+            $this->attachLanguagesToTranslations($translations, $activeLanguagesById);
+        }
+    }
+
+    /**
+     * @param  array<int, Language>  $activeLanguagesById
      * @return list<int>
      */
-    private function resolveCandidateLanguageIds(Question $question, QuestionTranslation $displayedTranslation): array
-    {
+    private function resolveCandidateLanguageIds(
+        Question $question,
+        QuestionTranslation $displayedTranslation,
+        array $activeLanguagesById,
+    ): array {
         $displayedLanguageId = $displayedTranslation->language_id;
 
         if ($displayedTranslation->relationLoaded('language') && $displayedTranslation->language->is_default) {
             return [$displayedLanguageId];
         }
 
-        /** @var Collection<int, QuestionTranslation> $translations */
-        $translations = $question->getRelation('translations');
+        if ($question->relationLoaded('translations')) {
+            /** @var Collection<int, QuestionTranslation> $translations */
+            $translations = $question->getRelation('translations');
 
-        foreach ($translations as $translation) {
-            if ($translation->relationLoaded('language') && $translation->language->is_default) {
-                return array_values(array_unique([$displayedLanguageId, $translation->language_id]));
+            foreach ($translations as $translation) {
+                if ($translation->relationLoaded('language') && $translation->language->is_default) {
+                    return array_values(array_unique([$displayedLanguageId, $translation->language_id]));
+                }
             }
         }
 
-        $defaultLanguageId = Language::query()->active()->default()->value('id');
+        foreach ($activeLanguagesById as $languageId => $language) {
+            if ($language->is_default && $languageId !== $displayedLanguageId) {
+                return [$displayedLanguageId, $languageId];
+            }
+        }
 
-        return is_int($defaultLanguageId) && $defaultLanguageId !== $displayedLanguageId
-            ? [$displayedLanguageId, $defaultLanguageId]
-            : [$displayedLanguageId];
+        return [$displayedLanguageId];
     }
 
     /**
@@ -384,18 +566,66 @@ final class PublishedQuestionDetailService
     /**
      * @param  Relation<*, *, *>  $translationQuery
      * @param  list<int>  $candidateLanguageIds
+     * @param  list<string>  $columns
      */
     private function eagerApprovedTranslations(
         Relation $translationQuery,
         array $candidateLanguageIds,
-        bool $withLanguage,
+        array $columns,
     ): void {
         $translationQuery
+            ->select($columns)
             ->whereIn('language_id', $candidateLanguageIds)
             ->where('status', ContentStatus::Approved->value);
+    }
 
-        if ($withLanguage) {
-            $translationQuery->with('language:id,code,name,direction,is_default');
+    /**
+     * Track a language ID in the cached-languages index so full invalidation works on stores without cache tags.
+     */
+    private function registerCachedLanguage(string $indexKey, int $languageId): void
+    {
+        $existing = Cache::get($indexKey);
+        /** @var array<int, true> $indexed */
+        $indexed = is_array($existing) ? $existing : [];
+
+        if (isset($indexed[$languageId])) {
+            return;
         }
+
+        $indexed[$languageId] = true;
+        Cache::memo()->forever($indexKey, $indexed);
+    }
+
+    /**
+     * Forget either a single language cache key or every tracked language key under an index.
+     */
+    private function invalidateLanguageScopedCache(
+        string $indexKey,
+        string $keyPrefix,
+        ?int $languageId,
+    ): void {
+        if ($languageId !== null) {
+            if ($languageId > 0) {
+                Cache::memo()->forget($keyPrefix.$languageId);
+            }
+
+            return;
+        }
+
+        $tracked = Cache::get($indexKey);
+
+        if (is_array($tracked)) {
+            foreach (array_keys($tracked) as $cachedLanguageId) {
+                if (is_int($cachedLanguageId) || is_numeric($cachedLanguageId)) {
+                    Cache::memo()->forget($keyPrefix.(int) $cachedLanguageId);
+                }
+            }
+        }
+
+        foreach ($this->availableLanguageProvider->getAvailableLanguages() as $language) {
+            Cache::memo()->forget($keyPrefix.$language['id']);
+        }
+
+        Cache::memo()->forget($indexKey);
     }
 }

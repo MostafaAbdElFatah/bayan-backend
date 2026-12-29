@@ -6,10 +6,12 @@ namespace App\Features\Categories\Models;
 
 use App\Features\Answers\Models\Answer;
 use App\Features\Categories\Enums\CategoryType;
+use App\Features\Categories\Observers\CategoryObserver;
 use App\Features\Questions\Models\Question;
 use App\Shared\Traits\HasTranslations;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['parent_id', 'type', 'slug'])]
+#[ObservedBy(CategoryObserver::class)]
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model
 {
