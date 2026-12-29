@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Comments\Models\Comment;
+use App\Features\Comments\Policies\CommentPolicy;
+use App\Features\Languages\Models\Language;
+use App\Features\Questions\Models\Question;
+use App\Features\Users\Models\User;
+use App\Shared\Enums\RoleName;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\PermissionRegistrar;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+beforeEach(function (): void {
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    $this->seed(RoleAndPermissionSeeder::class);
+});
+
+describe('CommentPolicy viewing abilities', function (): void {
+    it('resolves CommentPolicy automatically via Gate and allows guests to view non-deleted comments on approved questions', function (): void {
+        $arabic = Language::factory()->arabic()->create();
+        $approvedQuestion = Question::factory()->approved()->create();
+        $pendingQuestion = Question::factory()->pending()->create();
+
+        $publicComment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'language_code' => $arabic->code,
+        ]);
+        $deletedComment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'language_code' => $arabic->code,
+        ]);
+        $deletedComment->delete();
+
+        $commentOnPendingQuestion = Comment::factory()->create([
+            'question_id' => $pendingQuestion->id,
+            'language_code' => $arabic->code,
+        ]);
+
+        expect(Gate::getPolicyFor(Comment::class))->toBeInstanceOf(CommentPolicy::class);
+        expect(Gate::allows('viewAny', Comment::class))->toBeTrue();
+        expect(Gate::allows('view', $publicComment))->toBeTrue();
+        expect(Gate::allows('view', $deletedComment))->toBeFalse();
+        expect(Gate::allows('view', $commentOnPendingQuestion))->toBeFalse();
+    });
+
+    it('restricts comments on unapproved questions to active owners and moderators while hiding comments on soft-deleted questions', function (): void {
+        $arabic = Language::factory()->arabic()->create();
+
+        $questionOwner = User::factory()->create();
+        $questionOwner->assignRole(RoleName::User->value);
+
+        $commentAuthor = User::factory()->create();
+        $commentAuthor->assignRole(RoleName::User->value);
+
+        $outsider = User::factory()->create();
+        $outsider->assignRole(RoleName::User->value);
+
+        $reviewer = User::factory()->reviewer()->create();
+
+        $pendingQuestion = Question::factory()->pending()->create(['user_id' => $questionOwner->id]);
+        $commentOnPending = Comment::factory()->create([
+            'question_id' => $pendingQuestion->id,
+            'user_id' => $commentAuthor->id,
+            'language_code' => $arabic->code,
+        ]);
+
+        $deletedQuestion = Question::factory()->approved()->create();
+        $commentOnDeletedQuestion = Comment::factory()->create([
+            'question_id' => $deletedQuestion->id,
+            'user_id' => $commentAuthor->id,
+            'language_code' => $arabic->code,
+        ]);
+        $deletedQuestion->delete();
+        $commentOnDeletedQuestion->unsetRelation('question');
+
+        expect(Gate::forUser($questionOwner)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($commentAuthor)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($outsider)->allows('view', $commentOnPending))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('view', $commentOnDeletedQuestion))->toBeFalse();
+    });
+});
+
+describe('CommentPolicy creation rules', function (): void {
+    it('requires active accounts holding comments.create and allows commenting only on non-trashed approved questions', function (): void {
+        $unprivilegedUser = User::factory()->create();
+
+        $contributor = User::factory()->create();
+        $contributor->assignRole(RoleName::User->value);
+
+        $inactiveContributor = User::factory()->inactive()->create();
+        $inactiveContributor->assignRole(RoleName::User->value);
+
+        $approvedQuestion = Question::factory()->approved()->create();
+
+        expect(Gate::allows('create', Comment::class))->toBeFalse();
+        expect(Gate::forUser($unprivilegedUser)->allows('create', [Comment::class, $approvedQuestion]))->toBeFalse();
+        expect(Gate::forUser($inactiveContributor)->allows('create', [Comment::class, $approvedQuestion]))->toBeFalse();
+        expect(Gate::forUser($contributor)->allows('create', Comment::class))->toBeTrue();
+        expect(Gate::forUser($contributor)->allows('create', [Comment::class, $approvedQuestion]))->toBeTrue();
+    });
+
+    it('denies commenting on soft-deleted or third-party unapproved questions with 404 status to avoid draft enumeration', function (): void {
+        $contributor = User::factory()->create();
+        $contributor->assignRole(RoleName::User->value);
+
+        $deletedQuestion = Question::factory()->approved()->create();
+        $deletedQuestion->delete();
+
+        $thirdPartyPendingQuestion = Question::factory()->pending()->create();
+        $ownPendingQuestion = Question::factory()->pending()->create(['user_id' => $contributor->id]);
+
+        $deletedInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $deletedQuestion]);
+        $thirdPartyPendingInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $thirdPartyPendingQuestion]);
+        $ownPendingInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $ownPendingQuestion]);
+
+        expect($deletedInspection->allowed())->toBeFalse();
+        expect($deletedInspection->status())->toBe(HttpResponse::HTTP_NOT_FOUND);
+
+        expect($thirdPartyPendingInspection->allowed())->toBeFalse();
+        expect($thirdPartyPendingInspection->status())->toBe(HttpResponse::HTTP_NOT_FOUND);
+
+        expect($ownPendingInspection->allowed())->toBeFalse();
+        expect($ownPendingInspection->status())->toBeNull();
+
+        try {
+            Gate::forUser($contributor)->authorize('create', [Comment::class, $thirdPartyPendingQuestion]);
+            $this->fail('Expected AuthorizationException was not thrown.');
+        } catch (AuthorizationException $exception) {
+            expect($exception->status())->toBe(HttpResponse::HTTP_NOT_FOUND);
+        }
+    });
+});
+
+describe('CommentPolicy ownership and comments.moderate update/delete rules', function (): void {
+    it('allows active authors with comments.create and comments.moderate actors to update and soft-delete non-trashed comments while denying other contributors', function (): void {
+        $arabic = Language::factory()->arabic()->create();
+        $approvedQuestion = Question::factory()->approved()->create();
+
+        $author = User::factory()->create();
+        $author->assignRole(RoleName::User->value);
+
+        $otherContributor = User::factory()->create();
+        $otherContributor->assignRole(RoleName::User->value);
+
+        $translator = User::factory()->translator()->create();
+        $reviewer = User::factory()->reviewer()->create();
+        $admin = User::factory()->admin()->create();
+        $unprivilegedAuthor = User::factory()->create();
+        $inactiveAuthor = User::factory()->inactive()->create();
+        $inactiveAuthor->assignRole(RoleName::User->value);
+
+        $comment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'user_id' => $author->id,
+            'language_code' => $arabic->code,
+        ]);
+        $unprivilegedComment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'user_id' => $unprivilegedAuthor->id,
+            'language_code' => $arabic->code,
+        ]);
+        $inactiveComment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'user_id' => $inactiveAuthor->id,
+            'language_code' => $arabic->code,
+        ]);
+        $deletedComment = Comment::factory()->create([
+            'question_id' => $approvedQuestion->id,
+            'user_id' => $author->id,
+            'language_code' => $arabic->code,
+        ]);
+        $deletedComment->delete();
+
+        expect(Gate::forUser($author)->allows('update', $comment))->toBeTrue();
+        expect(Gate::forUser($author)->allows('delete', $comment))->toBeTrue();
+
+        expect(Gate::forUser($otherContributor)->allows('update', $comment))->toBeFalse();
+        expect(Gate::forUser($otherContributor)->allows('delete', $comment))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('update', $comment))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('delete', $comment))->toBeFalse();
+
+        expect(Gate::forUser($reviewer)->allows('update', $comment))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('delete', $comment))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('moderate', $comment))->toBeTrue();
+        expect(Gate::forUser($admin)->allows('delete', $comment))->toBeTrue();
+        expect(Gate::forUser($translator)->allows('moderate', $comment))->toBeFalse();
+
+        expect(Gate::forUser($unprivilegedAuthor)->allows('update', $unprivilegedComment))->toBeFalse();
+        expect(Gate::forUser($unprivilegedAuthor)->allows('delete', $unprivilegedComment))->toBeFalse();
+        expect(Gate::forUser($inactiveAuthor)->allows('update', $inactiveComment))->toBeFalse();
+        expect(Gate::forUser($inactiveAuthor)->allows('delete', $inactiveComment))->toBeFalse();
+
+        expect(Gate::forUser($author)->allows('update', $deletedComment))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('delete', $deletedComment))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('moderate', $deletedComment))->toBeFalse();
+    });
+});
