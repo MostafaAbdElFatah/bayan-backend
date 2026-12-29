@@ -166,7 +166,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 4C: US2 Single-Purpose Actions (6 Small Tasks)
 
 - [X] T074 [US2] Implement `SubmitQuestion` Action (`DB::transaction`: creates `Question (pending)`, initial `QuestionTranslation (pending)`, `Version #1 (pending)`, syncs categories/tags, dispatches `SubmissionQueuedForReviewNotification`; supports direct `approved` publish when actor holds `questions.publish`) in `app/Features/Questions/Actions/SubmitQuestion.php`
-- [ ] T075 [US2] Implement `SoftDeleteQuestion` Action (`DB::transaction` + `lockForUpdate()`: throws `QuestionHasAnswersDeletionException` unless actor holds `questions.moderate` when answers exist) in `app/Features/Questions/Actions/SoftDeleteQuestion.php`
+- [X] T075 [US2] Implement `SoftDeleteQuestion` Action (`DB::transaction` + `lockForUpdate()`: throws `QuestionHasAnswersDeletionException` unless actor holds `questions.moderate` when answers exist) in `app/Features/Questions/Actions/SoftDeleteQuestion.php`
 - [ ] T076 [P] [US2] Implement `CreateComment` Action (records `Comment` and `Version #1`) in `app/Features/Comments/Actions/CreateComment.php`
 - [ ] T077 [P] [US2] Implement `UpdateComment` and `SoftDeleteComment` Actions in `app/Features/Comments/Actions/UpdateComment.php` and `app/Features/Comments/Actions/SoftDeleteComment.php`
 - [ ] T078 [US2] Implement `DeactivateOrAnonymizeUser` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException`, detaches Spatie roles/permissions, scrubs PII, revokes passkeys/sessions/2FA, sets `is_active = false` & `anonymized_at` when historical records exist) in `app/Features/Users/Actions/DeactivateOrAnonymizeUser.php`
