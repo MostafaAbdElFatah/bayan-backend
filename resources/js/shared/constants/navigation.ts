@@ -37,12 +37,16 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
-    {
-        title: 'DBML Studio',
-        titleKey: 'navigation.dbmlStudio',
-        href: dbmlIndex(),
-        icon: Database,
-    },
+    ...(import.meta.env.DEV
+        ? [
+              {
+                  title: 'DBML Studio',
+                  titleKey: 'navigation.dbmlStudio' as const,
+                  href: dbmlIndex(),
+                  icon: Database,
+              },
+          ]
+        : []),
 ];
 
 export const HEADER_EXTERNAL_NAV_ITEMS: NavItem[] = [

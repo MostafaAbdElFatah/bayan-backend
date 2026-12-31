@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace App\Features\Dbml\Requests;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 final class GenerateDbmlRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return $this->user() !== null;
+        if (! app()->isLocal()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $this->user() !== null
+            ? Response::allow()
+            : Response::deny();
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Shared\Middleware\EnsureUserIsActive;
 use App\Shared\Middleware\HandleAppearance;
 use App\Shared\Middleware\HandleInertiaRequests;
@@ -24,6 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'locale']);
+
+        $middleware->prependToPriorityList(
+            before: StartSession::class,
+            prepend: EnsureLocalDbmlEnvironment::class,
+        );
 
         $middleware->appendToPriorityList(
             after: StartSession::class,

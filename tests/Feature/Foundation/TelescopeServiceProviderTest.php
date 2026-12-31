@@ -76,4 +76,15 @@ describe('Telescope local profiling and authorization', function (): void {
             ->and(config('debugbar.except'))->toContain('telescope*')
             ->and(app(LaravelDebugbar::class)->isEnabled())->toBeFalse();
     });
+
+    it('hides sensitive credentials, connection URLs, and MFA tokens from Telescope request logging outside local', function (): void {
+        expect(Telescope::$hiddenRequestParameters)->toContain(
+            '_token',
+            'current_password',
+            'connection_url',
+            'code',
+            'recovery_code',
+            'credential',
+        );
+    });
 });

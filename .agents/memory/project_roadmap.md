@@ -34,3 +34,19 @@
 | `ADR-15` | ربط ترجمات المنهجيات بمعرِّفات `MethodologyType` النصية المستقرة (`DESCRIPTIVE`/`Descriptive` ← `descriptive`) | فك الارتباط بأرقام قاعدة البيانات مع الحفاظ الكامل على عقد استجابة `MethodologyStepResource` | معتمد ومنفَّذ |
 | `ADR-16` | تفعيل تحليل `Accept-Language` الموزون لكل طلب حصرياً على مسارات `api/*` واستثناء كوكي `locale` من التشفير | مزامنة طلبات `API` بدون تسريب حالة بين الطلبات المتزامنة، مع الحفاظ على تجاهل `Accept-Language` التلقائي للمتصفح على مسارات `web` | معتمد ومنفَّذ |
 | `ADR-17` | فصل حزمة البيانات الضخمة في `Seeders` توسعية مستقلة دون تعديل `TaxonomySeeder` و`RoleAndPermissionSeeder` | حماية تأكيدات العدد الصارمة في `FactoriesAndSeedersTest` مع تمكين `Idempotent Batch Upsert` لأكثر من `8,400` سجل | معتمد ومنفَّذ |
+
+- [ ] **المرحلة ٧ — خطة الإصلاح المعماري والأمني والأدائي الشاملة (`Comprehensive Audit Remediation`):**
+  - [x] **٧.١** عزل `DbmlStudio` حصرياً في بيئة `local` وتعقيم `PDO DSN` ودمج استعلامات الفحص وتأمين حقول `Telescope` (`SEC-01`, `SEC-04`, `PERF-03`).
+  - [ ] **٧.٢** تصفير أخطاء `PHPStan Level 7` الـ ٢٢ وتفعيل `strict_types` و`Model::shouldBeStrict` (`PHP-01`..`PHP-04`).
+  - [ ] **٧.٣** توحيد استثناءات النطاق تحت `DomainHttpException` لدعم `Inertia` وتأمين `Version::fillVersionable` (`LAR-03`, `DRY-04`, `SEC-03`).
+  - [ ] **٧.٤** إصلاح عقد `LocalizedJsonResource` و`ResolvesApprovedTranslations` وإزالة ازدواجية `ActiveLanguageResolver` (`LAR-02`, `DRY-03`).
+  - [ ] **٧.٥** نقل خدمات `Cache` التصنيفات والوسوم إلى ميزتَي `Categories` و`Tags` (`SOLID-01`, `PERF-06`, `LAR-04`).
+  - [ ] **٧.٦** تركيب `AnswerResource` و`CommentResource` داخل `QuestionDetailResource` وتوحيد تفويض الحذف والإنشاء (`DRY-01`, `DRY-02`, `DRY-05`, `AUTH-01`).
+  - [ ] **٧.٧** تأسيس مصادقة `Laravel Sanctum` مع `'verified'` على مسارات الكتابة في `/api/v1` (`SEC-02`).
+  - [ ] **٧.٨** استكمال إجراءات ومسارات `Answers` و`Moderation` وإخراج إرسال الإشعارات لما بعد التزام المعاملة (`LAR-01`, `PERF-04`, `SOLID-02`, `TEST-01`).
+  - [ ] **٧.٩** تهجير فهارس أداء PostgreSQL الإضافية وتحسين `DeactivateOrAnonymizeUser` والبحث والتحقق (`PERF-01`, `PERF-02`, `PERF-05`, `VAL-01`, `DRY-06`, `DRY-07`).
+
+| `ADR-18` | حصر مسارات `/dbml` بالكامل في البيئة المحلية `local` فقط مع تعقيم `PDO DSN` | إغلاق ثغرة `SSRF` وكشف ملفات النظام ومخطط الإنتاج نهائياً | معتمد ومنفَّذ |
+| `ADR-19` | اعتماد `Laravel Sanctum` (`statefulApi` + `HasApiTokens`) وشرط `verified` على `/api/v1` | دعم واجهة المتصفح الحالية وتطبيقات الجوال والعملاء الخارجيين مستقبلاً | معتمد |
+| `ADR-20` | تركيب `AnswerResource` و`CommentResource` في `QuestionDetailResource` ونقل `Cache` التصنيفات والوسوم لوحداتها | إلغاء تكرار تحويل `JSON` وإعادة اتجاه الاعتماديات لمخطط `DAG` أحادي سليم | معتمد |
+| `ADR-21` | توحيد استثناءات النطاق تحت `DomainHttpException` لمعالجة `JSON` و`Inertia` معاً | منع انهيار `HTTP 500` في المتصفح وتوحيد قالب الاستثناءات الستة | معتمد |

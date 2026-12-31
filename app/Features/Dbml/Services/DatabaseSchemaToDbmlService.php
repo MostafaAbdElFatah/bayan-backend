@@ -30,11 +30,13 @@ final class DatabaseSchemaToDbmlService
     /**
      * @var list<string>
      */
-    private const ALLOWED_DRIVERS = [
-        'pgsql',
-        'mysql',
-        'mariadb',
-        'sqlite',
+    private const ALLOWED_POSTGRES_SSLMODES = [
+        'disable',
+        'allow',
+        'prefer',
+        'require',
+        'verify-ca',
+        'verify-full',
     ];
 
     /**
@@ -42,6 +44,8 @@ final class DatabaseSchemaToDbmlService
      */
     public function describeDefaultConnection(): array
     {
+        $this->ensureLocalEnvironment();
+
         $connectionName = (string) Config::get('database.default', 'pgsql');
         /** @var array<string, mixed> $connectionConfig */
         $connectionConfig = (array) Config::get("database.connections.{$connectionName}", []);
@@ -82,6 +86,8 @@ final class DatabaseSchemaToDbmlService
      */
     public function generate(array $options): array
     {
+        $this->ensureLocalEnvironment();
+
         $includeSystemTables = (bool) ($options['include_system_tables'] ?? false);
         $includeIndexes = (bool) ($options['include_indexes'] ?? true);
         $requestedSchema = isset($options['schema']) && trim((string) $options['schema']) !== ''
@@ -206,18 +212,30 @@ final class DatabaseSchemaToDbmlService
             default => '',
         };
 
-        if ($driver === '' || ! in_array($driver, self::ALLOWED_DRIVERS, true)) {
+        if ($driver === '') {
             throw new InvalidArgumentException("Unsupported connection scheme \"{$scheme}\". Allowed: pgsql, mysql, mariadb, sqlite.");
         }
 
         $host = $parts['host'] ?? '127.0.0.1';
         $port = $parts['port'] ?? ($driver === 'pgsql' ? 5432 : 3306);
-        $database = isset($parts['path']) ? ltrim($parts['path'], '/') : '';
-        $username = isset($parts['user']) ? urldecode($parts['user']) : '';
-        $password = isset($parts['pass']) ? urldecode($parts['pass']) : '';
+        $database = isset($parts['path']) ? rawurldecode(ltrim($parts['path'], '/')) : '';
+        $username = isset($parts['user']) ? rawurldecode($parts['user']) : '';
+        $password = isset($parts['pass']) ? rawurldecode($parts['pass']) : '';
 
         if ($database === '') {
             throw new InvalidArgumentException('Database name is missing in the connection URL.');
+        }
+
+        if (preg_match('/[;\s\x00-\x1f]/', $host) === 1) {
+            throw new InvalidArgumentException('Invalid database host in connection URL.');
+        }
+
+        if ($port < 1) {
+            throw new InvalidArgumentException('Database port must be between 1 and 65535.');
+        }
+
+        if (preg_match('/[;\x00-\x1f]/', $database) === 1) {
+            throw new InvalidArgumentException('Invalid database name in connection URL.');
         }
 
         $query = [];
@@ -230,7 +248,13 @@ final class DatabaseSchemaToDbmlService
             $dsn = "pgsql:host={$host};port={$port};dbname={$database}";
 
             if (isset($query['sslmode']) && is_string($query['sslmode']) && $query['sslmode'] !== '') {
-                $dsn .= ';sslmode='.$query['sslmode'];
+                $sslMode = strtolower(trim($query['sslmode']));
+
+                if (! in_array($sslMode, self::ALLOWED_POSTGRES_SSLMODES, true)) {
+                    throw new InvalidArgumentException('Invalid PostgreSQL sslmode option in connection URL.');
+                }
+
+                $dsn .= ';sslmode='.$sslMode;
             }
         } else {
             $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
@@ -257,6 +281,13 @@ final class DatabaseSchemaToDbmlService
             'driver' => $driver,
             'database' => $database,
         ];
+    }
+
+    private function ensureLocalEnvironment(): void
+    {
+        if (! app()->isLocal()) {
+            throw new RuntimeException('DBML schema introspection is restricted to the local environment.');
+        }
     }
 
     private function resolveSqlitePath(string $connectionUrl): string
@@ -348,8 +379,80 @@ final class DatabaseSchemaToDbmlService
         $tablesStmt->execute(['schema' => $schema]);
         $tableRows = $tablesStmt->fetchAll();
 
+        $pkStmt = $pdo->prepare(<<<'SQL'
+            SELECT tc.table_name, kcu.column_name
+            FROM information_schema.table_constraints tc
+            JOIN information_schema.key_column_usage kcu
+                ON tc.constraint_name = kcu.constraint_name
+                AND tc.table_schema = kcu.table_schema
+                AND tc.table_name = kcu.table_name
+            WHERE tc.table_schema = :schema
+                AND tc.constraint_type = 'PRIMARY KEY'
+            ORDER BY tc.table_name, kcu.ordinal_position
+        SQL);
+        $pkStmt->execute(['schema' => $schema]);
+        /** @var array<string, list<string>> $pksByTable */
+        $pksByTable = [];
+
+        foreach ($pkStmt->fetchAll() as $pkRow) {
+            $pksByTable[(string) $pkRow['table_name']][] = (string) $pkRow['column_name'];
+        }
+
+        $idxStmt = $pdo->prepare(<<<'SQL'
+            SELECT
+                t.relname AS table_name,
+                i.relname AS index_name,
+                ix.indisunique AS is_unique,
+                ix.indisprimary AS is_primary,
+                (ix.indpred IS NOT NULL) AS is_partial,
+                array_agg(a.attname ORDER BY array_position(ix.indkey, a.attnum)) AS column_names
+            FROM pg_class t
+            JOIN pg_namespace n ON n.oid = t.relnamespace
+            JOIN pg_index ix ON t.oid = ix.indrelid
+            JOIN pg_class i ON i.oid = ix.indexrelid
+            JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ANY(ix.indkey)
+            WHERE n.nspname = :schema AND t.relkind IN ('r', 'p')
+            GROUP BY t.relname, i.relname, ix.indisunique, ix.indisprimary, ix.indpred
+            ORDER BY t.relname, i.relname
+        SQL);
+        $idxStmt->execute(['schema' => $schema]);
+        /** @var array<string, list<array<string, mixed>>> $idxRowsByTable */
+        $idxRowsByTable = [];
+
+        foreach ($idxStmt->fetchAll() as $idxRow) {
+            $idxRowsByTable[(string) $idxRow['table_name']][] = $idxRow;
+        }
+
+        $colStmt = $pdo->prepare(<<<'SQL'
+            SELECT
+                c.table_name,
+                c.column_name,
+                c.data_type,
+                c.udt_name,
+                c.character_maximum_length,
+                c.numeric_precision,
+                c.numeric_scale,
+                c.is_nullable,
+                c.column_default,
+                pgd.description AS column_note
+            FROM information_schema.columns c
+            JOIN pg_class cls ON cls.relname = c.table_name AND cls.relkind IN ('r', 'p')
+            JOIN pg_namespace ns ON ns.oid = cls.relnamespace AND ns.nspname = c.table_schema
+            LEFT JOIN pg_description pgd ON pgd.objoid = cls.oid AND pgd.objsubid = c.ordinal_position
+            WHERE c.table_schema = :schema
+            ORDER BY c.table_name, c.ordinal_position
+        SQL);
+        $colStmt->execute(['schema' => $schema]);
+        /** @var array<string, list<array<string, mixed>>> $colRowsByTable */
+        $colRowsByTable = [];
+
+        foreach ($colStmt->fetchAll() as $colRow) {
+            $colRowsByTable[(string) $colRow['table_name']][] = $colRow;
+        }
+
         $tables = [];
         $uniqueColumnMap = [];
+        /** @var array<string, list<string>> $pkColumnMap */
         $pkColumnMap = [];
         $notNullColumnMap = [];
 
@@ -360,45 +463,14 @@ final class DatabaseSchemaToDbmlService
                 continue;
             }
 
-            $pkStmt = $pdo->prepare(<<<'SQL'
-                SELECT kcu.column_name
-                FROM information_schema.table_constraints tc
-                JOIN information_schema.key_column_usage kcu
-                    ON tc.constraint_name = kcu.constraint_name
-                    AND tc.table_schema = kcu.table_schema
-                    AND tc.table_name = kcu.table_name
-                WHERE tc.table_schema = :schema
-                    AND tc.table_name = :table
-                    AND tc.constraint_type = 'PRIMARY KEY'
-                ORDER BY kcu.ordinal_position
-            SQL);
-            $pkStmt->execute(['schema' => $schema, 'table' => $tableName]);
-            $pks = array_map(static fn (array $row): string => (string) $row['column_name'], $pkStmt->fetchAll());
+            $pks = $pksByTable[$tableName] ?? [];
             $pkColumnMap[$tableName] = $pks;
             $isCompositePk = count($pks) > 1;
-
-            $idxStmt = $pdo->prepare(<<<'SQL'
-                SELECT
-                    i.relname AS index_name,
-                    ix.indisunique AS is_unique,
-                    ix.indisprimary AS is_primary,
-                    (ix.indpred IS NOT NULL) AS is_partial,
-                    array_agg(a.attname ORDER BY array_position(ix.indkey, a.attnum)) AS column_names
-                FROM pg_class t
-                JOIN pg_namespace n ON n.oid = t.relnamespace
-                JOIN pg_index ix ON t.oid = ix.indrelid
-                JOIN pg_class i ON i.oid = ix.indexrelid
-                JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ANY(ix.indkey)
-                WHERE n.nspname = :schema AND t.relname = :table
-                GROUP BY i.relname, ix.indisunique, ix.indisprimary, ix.indpred
-                ORDER BY i.relname
-            SQL);
-            $idxStmt->execute(['schema' => $schema, 'table' => $tableName]);
 
             $singleUniqueCols = [];
             $indexes = [];
 
-            foreach ($idxStmt->fetchAll() as $idxRow) {
+            foreach ($idxRowsByTable[$tableName] ?? [] as $idxRow) {
                 if ((bool) $idxRow['is_primary']) {
                     continue;
                 }
@@ -428,29 +500,9 @@ final class DatabaseSchemaToDbmlService
                 ]);
             }
 
-            $colStmt = $pdo->prepare(<<<'SQL'
-                SELECT
-                    c.column_name,
-                    c.data_type,
-                    c.udt_name,
-                    c.character_maximum_length,
-                    c.numeric_precision,
-                    c.numeric_scale,
-                    c.is_nullable,
-                    c.column_default,
-                    pgd.description AS column_note
-                FROM information_schema.columns c
-                JOIN pg_class cls ON cls.relname = c.table_name
-                JOIN pg_namespace ns ON ns.oid = cls.relnamespace AND ns.nspname = c.table_schema
-                LEFT JOIN pg_description pgd ON pgd.objoid = cls.oid AND pgd.objsubid = c.ordinal_position
-                WHERE c.table_schema = :schema AND c.table_name = :table
-                ORDER BY c.ordinal_position
-            SQL);
-            $colStmt->execute(['schema' => $schema, 'table' => $tableName]);
-
             $columns = [];
 
-            foreach ($colStmt->fetchAll() as $colRow) {
+            foreach ($colRowsByTable[$tableName] ?? [] as $colRow) {
                 $colName = (string) $colRow['column_name'];
                 $default = $colRow['column_default'] !== null ? (string) $colRow['column_default'] : null;
                 $isIncrement = $default !== null && (str_contains($default, 'nextval(') || str_contains($default, 'identity'));
@@ -514,8 +566,9 @@ final class DatabaseSchemaToDbmlService
             }
 
             $fromCol = (string) $fkRow['from_column'];
+            $tablePks = $pkColumnMap[$fromTable] ?? [];
             $isOneToOne = in_array($fromCol, $uniqueColumnMap[$fromTable] ?? [], true)
-                || (count($pkColumnMap[$fromTable] ?? []) === 1 && ($pkColumnMap[$fromTable][0] ?? '') === $fromCol);
+                || (count($tablePks) === 1 && $tablePks[0] === $fromCol);
             $isNullable = ! ($notNullColumnMap[$fromTable][$fromCol] ?? true);
 
             $references[] = [
@@ -574,32 +627,54 @@ final class DatabaseSchemaToDbmlService
             ORDER BY TABLE_NAME
         SQL);
         $tablesStmt->execute(['schema' => $schema]);
+        $tableRows = $tablesStmt->fetchAll();
+
+        $idxStmt = $pdo->prepare(<<<'SQL'
+            SELECT TABLE_NAME AS table_name, INDEX_NAME AS index_name, NON_UNIQUE AS non_unique, COLUMN_NAME AS column_name, SEQ_IN_INDEX AS seq
+            FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = :schema
+            ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX
+        SQL);
+        $idxStmt->execute(['schema' => $schema]);
+        /** @var array<string, list<array<string, mixed>>> $idxRowsByTable */
+        $idxRowsByTable = [];
+
+        foreach ($idxStmt->fetchAll() as $idxRow) {
+            $idxRowsByTable[(string) $idxRow['table_name']][] = $idxRow;
+        }
+
+        $colStmt = $pdo->prepare(<<<'SQL'
+            SELECT TABLE_NAME AS table_name, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY, COLUMN_DEFAULT, EXTRA, COLUMN_COMMENT
+            FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = :schema
+            ORDER BY TABLE_NAME, ORDINAL_POSITION
+        SQL);
+        $colStmt->execute(['schema' => $schema]);
+        /** @var array<string, list<array<string, mixed>>> $colRowsByTable */
+        $colRowsByTable = [];
+
+        foreach ($colStmt->fetchAll() as $colRow) {
+            $colRowsByTable[(string) $colRow['table_name']][] = $colRow;
+        }
 
         $tables = [];
         $uniqueColumnMap = [];
+        /** @var array<string, list<string>> $pkColumnMap */
         $pkColumnMap = [];
         $notNullColumnMap = [];
 
-        foreach ($tablesStmt->fetchAll() as $tableRow) {
+        foreach ($tableRows as $tableRow) {
             $tableName = (string) $tableRow['table_name'];
 
             if (! $includeSystemTables && in_array($tableName, self::SYSTEM_TABLES, true)) {
                 continue;
             }
 
-            $idxStmt = $pdo->prepare(<<<'SQL'
-                SELECT INDEX_NAME AS index_name, NON_UNIQUE AS non_unique, COLUMN_NAME AS column_name, SEQ_IN_INDEX AS seq
-                FROM information_schema.STATISTICS
-                WHERE TABLE_SCHEMA = :schema AND TABLE_NAME = :table
-                ORDER BY INDEX_NAME, SEQ_IN_INDEX
-            SQL);
-            $idxStmt->execute(['schema' => $schema, 'table' => $tableName]);
-
             /** @var array<string, array{unique: bool, columns: list<string>}> $groupedIndexes */
             $groupedIndexes = [];
             $primaryCols = [];
 
-            foreach ($idxStmt->fetchAll() as $idxRow) {
+            foreach ($idxRowsByTable[$tableName] ?? [] as $idxRow) {
                 $idxName = (string) $idxRow['index_name'];
 
                 if ($idxName === 'PRIMARY') {
@@ -639,18 +714,10 @@ final class DatabaseSchemaToDbmlService
                 ]);
             }
 
-            $colStmt = $pdo->prepare(<<<'SQL'
-                SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY, COLUMN_DEFAULT, EXTRA, COLUMN_COMMENT
-                FROM information_schema.COLUMNS
-                WHERE TABLE_SCHEMA = :schema AND TABLE_NAME = :table
-                ORDER BY ORDINAL_POSITION
-            SQL);
-            $colStmt->execute(['schema' => $schema, 'table' => $tableName]);
-
             $columns = [];
             $pks = [];
 
-            foreach ($colStmt->fetchAll() as $colRow) {
+            foreach ($colRowsByTable[$tableName] ?? [] as $colRow) {
                 $colName = (string) $colRow['COLUMN_NAME'];
                 $isPk = $colRow['COLUMN_KEY'] === 'PRI' || in_array($colName, $primaryCols, true);
 
@@ -717,8 +784,9 @@ final class DatabaseSchemaToDbmlService
             }
 
             $fromCol = (string) $fkRow['from_column'];
+            $tablePks = $pkColumnMap[$fromTable] ?? [];
             $isOneToOne = in_array($fromCol, $uniqueColumnMap[$fromTable] ?? [], true)
-                || (count($pkColumnMap[$fromTable] ?? []) === 1 && ($pkColumnMap[$fromTable][0] ?? '') === $fromCol);
+                || (count($tablePks) === 1 && $tablePks[0] === $fromCol);
             $isNullable = ! ($notNullColumnMap[$fromTable][$fromCol] ?? true);
 
             $references[] = [
@@ -915,8 +983,9 @@ final class DatabaseSchemaToDbmlService
                 continue;
             }
 
+            $tablePks = $pkColumnMap[$ref['from_table']] ?? [];
             $isOneToOne = in_array($ref['from_column'], $uniqueColumnMap[$ref['from_table']] ?? [], true)
-                || (count($pkColumnMap[$ref['from_table']] ?? []) === 1 && ($pkColumnMap[$ref['from_table']][0] ?? '') === $ref['from_column']);
+                || (count($tablePks) === 1 && $tablePks[0] === $ref['from_column']);
             $isNullable = ! ($notNullColumnMap[$ref['from_table']][$ref['from_column']] ?? true);
 
             $references[] = [
@@ -950,13 +1019,13 @@ final class DatabaseSchemaToDbmlService
         }
 
         if ($dataType === 'character varying') {
-            return isset($colRow['character_maximum_length']) && $colRow['character_maximum_length'] !== null
+            return isset($colRow['character_maximum_length'])
                 ? "varchar({$colRow['character_maximum_length']})"
                 : 'varchar';
         }
 
         if ($dataType === 'character') {
-            return isset($colRow['character_maximum_length']) && $colRow['character_maximum_length'] !== null
+            return isset($colRow['character_maximum_length'])
                 ? "char({$colRow['character_maximum_length']})"
                 : 'char';
         }

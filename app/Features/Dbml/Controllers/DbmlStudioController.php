@@ -12,11 +12,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 final class DbmlStudioController extends Controller
 {
     public function index(DatabaseSchemaToDbmlService $service): Response
     {
+        abort_unless(app()->isLocal(), HttpResponse::HTTP_NOT_FOUND);
+
         return Inertia::render('dbml', [
             'defaultConnection' => $service->describeDefaultConnection(),
         ]);
@@ -26,6 +29,8 @@ final class DbmlStudioController extends Controller
         GenerateDbmlRequest $request,
         DatabaseSchemaToDbmlService $service,
     ): JsonResponse {
+        abort_unless(app()->isLocal(), HttpResponse::HTTP_NOT_FOUND);
+
         /** @var array{
          *     mode: 'default'|'custom',
          *     connection_url?: string|null,

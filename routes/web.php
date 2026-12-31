@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Features\Answers\Controllers\ContributorAnswerController;
 use App\Features\Comments\Controllers\ContributorCommentController;
 use App\Features\Dbml\Controllers\DbmlStudioController;
+use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
 use App\Features\Versioning\Controllers\MySubmissionsPageController;
@@ -19,12 +20,15 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())->group(function ()
         ->name('questions.show');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::middleware([EnsureLocalDbmlEnvironment::class, 'auth', 'verified'])->group(function (): void {
     Route::get('/dbml', [DbmlStudioController::class, 'index'])->name('dbml.index');
     Route::post('/dbml/generate', [DbmlStudioController::class, 'generate'])
         ->middleware('throttle:20,1')
         ->name('dbml.generate');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::get('/my/submissions', [MySubmissionsPageController::class, 'index'])
         ->name('submissions.index');
 

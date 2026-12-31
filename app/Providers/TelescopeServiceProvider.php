@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\Features\Users\Models\User;
@@ -11,6 +13,20 @@ use Laravel\Telescope\TelescopeApplicationServiceProvider;
 
 class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
 {
+    /**
+     * Sensitive request body fields hidden from Telescope persistence outside local development.
+     *
+     * @var list<string>
+     */
+    public const array HIDDEN_REQUEST_PARAMETERS = [
+        '_token',
+        'current_password',
+        'connection_url',
+        'code',
+        'recovery_code',
+        'credential',
+    ];
+
     /**
      * Register any application services.
      */
@@ -41,7 +57,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
             return;
         }
 
-        Telescope::hideRequestParameters(['_token']);
+        Telescope::hideRequestParameters(self::HIDDEN_REQUEST_PARAMETERS);
 
         Telescope::hideRequestHeaders([
             'cookie',
