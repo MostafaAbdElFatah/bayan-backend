@@ -199,7 +199,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [X] T087 [P] [US3] Create `DistinctMethodologyStepOrder` validation rule (rejects duplicate `step_order` or `methodology_type` outside `1..7`) in `app/Features/Answers/Rules/DistinctMethodologyStepOrder.php`
 - [X] T088 [P] [US3] Implement `EnsureAnswerPublishableService` checking non-blank `short_answer`, `detailed_answer`, and `>= 1` translated `ResponseMethodologyStep` (`1..7`) in `app/Features/Answers/Services/EnsureAnswerPublishableService.php`
-- [ ] T089 [P] [US3] Create `AnswerPolicy` checking Spatie `answers.submit`, `answers.publish`, and `answers.moderate` permissions plus `pending` owner visibility in `app/Features/Answers/Policies/AnswerPolicy.php`
+- [X] T089 [P] [US3] Create `AnswerPolicy` checking Spatie `answers.submit`, `answers.publish`, and `answers.moderate` permissions plus `pending` owner visibility in `app/Features/Answers/Policies/AnswerPolicy.php`
 - [ ] T090 [P] [US3] Create `StoreAnswerRequest` and `RejectSubmissionRequest` (requiring `comment_type` `rejection`\|`change_request` and non-empty `body`) in `app/Features/Answers/Requests/StoreAnswerRequest.php` and `app/Features/Versioning/Requests/RejectSubmissionRequest.php`
 
 ### Sub-Phase 5C: US3 Focused Answer & Initial-Submission Review Actions (5 Small Tasks)

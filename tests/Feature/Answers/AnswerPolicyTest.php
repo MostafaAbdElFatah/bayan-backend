@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Answers\Models\Answer;
+use App\Features\Answers\Policies\AnswerPolicy;
+use App\Features\Users\Models\User;
+use App\Shared\Enums\PermissionName;
+use App\Shared\Enums\RoleName;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\PermissionRegistrar;
+
+beforeEach(function (): void {
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    $this->seed(RoleAndPermissionSeeder::class);
+});
+
+describe('AnswerPolicy viewing abilities', function (): void {
+    it('resolves AnswerPolicy automatically via Gate for Answer models and allows guests to browse and view approved answers', function (): void {
+        $approvedAnswer = Answer::factory()->approved()->create();
+        $pendingAnswer = Answer::factory()->pending()->create();
+        $rejectedAnswer = Answer::factory()->rejected()->create();
+        $deletedAnswer = Answer::factory()->approved()->create();
+        $deletedAnswer->delete();
+
+        expect(Gate::getPolicyFor(Answer::class))->toBeInstanceOf(AnswerPolicy::class);
+        expect(Gate::allows('viewAny', Answer::class))->toBeTrue();
+        expect(Gate::allows('view', $approvedAnswer))->toBeTrue();
+        expect(Gate::allows('view', $pendingAnswer))->toBeFalse();
+        expect(Gate::allows('view', $rejectedAnswer))->toBeFalse();
+        expect(Gate::allows('view', $deletedAnswer))->toBeFalse();
+    });
+
+    it('restricts pending and rejected answers to active owners and answers.moderate reviewers', function (): void {
+        $owner = User::factory()->create();
+        $owner->assignRole(RoleName::User->value);
+
+        $inactiveOwner = User::factory()->inactive()->create();
+        $inactiveOwner->assignRole(RoleName::User->value);
+
+        $otherContributor = User::factory()->create();
+        $otherContributor->assignRole(RoleName::User->value);
+
+        $translator = User::factory()->translator()->create();
+        $reviewer = User::factory()->reviewer()->create();
+
+        $ownerPendingAnswer = Answer::factory()->pending()->create(['user_id' => $owner->id]);
+        $ownerRejectedAnswer = Answer::factory()->rejected()->create(['user_id' => $owner->id]);
+        $inactiveOwnerPendingAnswer = Answer::factory()->pending()->create(['user_id' => $inactiveOwner->id]);
+
+        expect(Gate::forUser($owner)->allows('view', $ownerPendingAnswer))->toBeTrue();
+        expect(Gate::forUser($owner)->allows('view', $ownerRejectedAnswer))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('view', $ownerPendingAnswer))->toBeTrue();
+        expect(Gate::forUser($otherContributor)->allows('view', $ownerPendingAnswer))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('view', $ownerPendingAnswer))->toBeFalse();
+        expect(Gate::forUser($inactiveOwner)->allows('view', $inactiveOwnerPendingAnswer))->toBeFalse();
+    });
+});
+
+describe('AnswerPolicy creation, direct publishing, and moderation capabilities', function (): void {
+    it('enforces answers.submit, answers.publish, and answers.moderate across roles and active account states', function (): void {
+        $unprivilegedUser = User::factory()->create();
+
+        $contributor = User::factory()->create();
+        $contributor->assignRole(RoleName::User->value);
+
+        $inactiveContributor = User::factory()->inactive()->create();
+        $inactiveContributor->assignRole(RoleName::User->value);
+
+        $directPublishOnlyUser = User::factory()->create();
+        $directPublishOnlyUser->givePermissionTo(PermissionName::AnswersPublish->value);
+
+        $translator = User::factory()->translator()->create();
+        $reviewer = User::factory()->reviewer()->create();
+        $admin = User::factory()->admin()->create();
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $pendingAnswer = Answer::factory()->pending()->create();
+        $deletedAnswer = Answer::factory()->pending()->create();
+        $deletedAnswer->delete();
+
+        expect(Gate::allows('create', Answer::class))->toBeFalse();
+        expect(Gate::forUser($unprivilegedUser)->allows('create', Answer::class))->toBeFalse();
+        expect(Gate::forUser($inactiveContributor)->allows('create', Answer::class))->toBeFalse();
+        expect(Gate::forUser($contributor)->allows('create', Answer::class))->toBeTrue();
+        expect(Gate::forUser($directPublishOnlyUser)->allows('create', Answer::class))->toBeTrue();
+
+        expect(Gate::forUser($contributor)->allows('publish', Answer::class))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('publish', Answer::class))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('publish', Answer::class))->toBeFalse();
+        expect(Gate::forUser($admin)->allows('publish', Answer::class))->toBeTrue();
+        expect(Gate::forUser($directPublishOnlyUser)->allows('publish', Answer::class))->toBeTrue();
+
+        expect(Gate::forUser($contributor)->allows('moderate', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('moderate', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('moderate', $pendingAnswer))->toBeTrue();
+        expect(Gate::forUser($admin)->allows('moderate', $pendingAnswer))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('moderate', $deletedAnswer))->toBeFalse();
+        expect(Gate::forUser($superAdmin)->allows('moderate', $pendingAnswer))->toBeTrue();
+    });
+});
+
+describe('AnswerPolicy update and delete rules', function (): void {
+    it('allows active owners with contributor permissions and answers.moderate actors to update non-trashed answers', function (): void {
+        $owner = User::factory()->create();
+        $owner->assignRole(RoleName::User->value);
+
+        $otherContributor = User::factory()->create();
+        $otherContributor->assignRole(RoleName::User->value);
+
+        $unprivilegedOwner = User::factory()->create();
+        $versionProposerOwner = User::factory()->create();
+        $versionProposerOwner->givePermissionTo(PermissionName::VersionsPropose->value);
+
+        $reviewer = User::factory()->reviewer()->create();
+
+        $ownerAnswer = Answer::factory()->approved()->create(['user_id' => $owner->id]);
+        $unprivilegedAnswer = Answer::factory()->approved()->create(['user_id' => $unprivilegedOwner->id]);
+        $proposerAnswer = Answer::factory()->approved()->create(['user_id' => $versionProposerOwner->id]);
+        $deletedAnswer = Answer::factory()->approved()->create(['user_id' => $owner->id]);
+        $deletedAnswer->delete();
+
+        expect(Gate::forUser($owner)->allows('update', $ownerAnswer))->toBeTrue();
+        expect(Gate::forUser($versionProposerOwner)->allows('update', $proposerAnswer))->toBeTrue();
+        expect(Gate::forUser($unprivilegedOwner)->allows('update', $unprivilegedAnswer))->toBeFalse();
+        expect(Gate::forUser($otherContributor)->allows('update', $ownerAnswer))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('update', $ownerAnswer))->toBeTrue();
+        expect(Gate::forUser($owner)->allows('update', $deletedAnswer))->toBeFalse();
+    });
+
+    it('allows authors to soft-delete only their own unapproved answers and allows answers.moderate actors to delete any non-trashed answer', function (): void {
+        $owner = User::factory()->create();
+        $owner->assignRole(RoleName::User->value);
+
+        $otherContributor = User::factory()->create();
+        $otherContributor->assignRole(RoleName::User->value);
+
+        $translator = User::factory()->translator()->create();
+        $reviewer = User::factory()->reviewer()->create();
+
+        $pendingAnswer = Answer::factory()->pending()->create(['user_id' => $owner->id]);
+        $rejectedAnswer = Answer::factory()->rejected()->create(['user_id' => $owner->id]);
+        $approvedAnswer = Answer::factory()->approved()->create(['user_id' => $owner->id]);
+        $deletedAnswer = Answer::factory()->pending()->create(['user_id' => $owner->id]);
+        $deletedAnswer->delete();
+
+        expect(Gate::forUser($owner)->allows('delete', $pendingAnswer))->toBeTrue();
+        expect(Gate::forUser($owner)->allows('delete', $rejectedAnswer))->toBeTrue();
+        expect(Gate::forUser($owner)->allows('delete', $approvedAnswer))->toBeFalse();
+        expect(Gate::forUser($owner)->allows('delete', $deletedAnswer))->toBeFalse();
+        expect(Gate::forUser($otherContributor)->allows('delete', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($translator)->allows('delete', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('delete', $approvedAnswer))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('delete', $deletedAnswer))->toBeFalse();
+    });
+});
