@@ -228,8 +228,8 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 6A: US4 Automated Pest Tests (2 Small Tasks)
 
-- [ ] T099 [P] [US4] Write non-destructive edit proposal and new-language translation proposal tests across all 9 versionable types (including own-published-question edit Q1) in `tests/Feature/Versions/ProposeVersionEditTest.php`
-- [ ] T100 [P] [US4] Write role/permission-scoped revision history visibility tests (Guest approved-only lineage vs. Owner/`translator`/`reviewer`/`admin` visibility `FR-015`) in `tests/Feature/Versions/VersionHistoryVisibilityTest.php`
+- [X] T099 [P] [US4] Write non-destructive edit proposal and new-language translation proposal tests across all 9 versionable types (including own-published-question edit Q1) in `tests/Feature/Versions/ProposeVersionEditTest.php`
+- [X] T100 [P] [US4] Write role/permission-scoped revision history visibility tests (Guest approved-only lineage vs. Owner/`translator`/`reviewer`/`admin` visibility `FR-015`) in `tests/Feature/Versions/VersionHistoryVisibilityTest.php`
 
 ### Sub-Phase 6B: US4 Snapshot DTO, Policy & Validation Request (3 Small Tasks)
 
