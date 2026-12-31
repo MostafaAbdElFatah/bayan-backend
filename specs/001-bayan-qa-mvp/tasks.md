@@ -205,10 +205,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 5C: US3 Focused Answer & Initial-Submission Review Actions (5 Small Tasks)
 
 - [X] T091 [US3] Implement `SubmitAnswer` Action (`DB::transaction`: creates `pending` `Answer`, `AnswerTranslation`, optional `ResponseMethodologySteps` + translations, `Version #1 (pending)`, notifies `answers.moderate` reviewers) in `app/Features/Answers/Actions/SubmitAnswer.php`
-- [ ] T092 [US3] Implement `PublishOfficialAnswer` Action (`answers.publish`: direct publish enforcing `EnsureAnswerPublishableService`, `reviewed_by`, `reviewed_at`) in `app/Features/Answers/Actions/PublishOfficialAnswer.php`
-- [ ] T093 [US3] Implement `ApproveAnswer` and `RejectAnswer` Actions (`DB::transaction` + `lockForUpdate()`, enforces `EnsureAnswerPublishableService` on approve and mandatory `VersionComment` on reject, notifies author) in `app/Features/Answers/Actions/ApproveAnswer.php` and `app/Features/Answers/Actions/RejectAnswer.php`
-- [ ] T094 [P] [US3] Implement `SoftDeleteAnswer` Action (unapproved author or `answers.moderate`) in `app/Features/Answers/Actions/SoftDeleteAnswer.php`
-- [ ] T095 [P] [US3] Implement `ApproveQuestion` (accepting optional reviewer-assigned `category_ids`, `tag_ids`, and `language_id` override) and `RejectQuestion` Actions (`questions.moderate`, `DB::transaction` + `lockForUpdate()`, mandatory `VersionComment` on reject, notifies author) in `app/Features/Questions/Actions/ApproveQuestion.php` and `app/Features/Questions/Actions/RejectQuestion.php`
+- [X] T092 [US3] Implement `PublishOfficialAnswer` Action (`answers.publish`: direct publish enforcing `EnsureAnswerPublishableService`, `reviewed_by`, `reviewed_at`) in `app/Features/Answers/Actions/PublishOfficialAnswer.php`
+- [X] T093 [US3] Implement `ApproveAnswer` and `RejectAnswer` Actions (`DB::transaction` + `lockForUpdate()`, enforces `EnsureAnswerPublishableService` on approve and mandatory `VersionComment` on reject, notifies author) in `app/Features/Answers/Actions/ApproveAnswer.php` and `app/Features/Answers/Actions/RejectAnswer.php`
+- [X] T094 [P] [US3] Implement `SoftDeleteAnswer` Action (unapproved author or `answers.moderate`) in `app/Features/Answers/Actions/SoftDeleteAnswer.php`
+- [X] T095 [P] [US3] Implement `ApproveQuestion` (accepting optional reviewer-assigned `category_ids`, `tag_ids`, and `language_id` override) and `RejectQuestion` Actions (`questions.moderate`, `DB::transaction` + `lockForUpdate()`, mandatory `VersionComment` on reject, notifies author) in `app/Features/Questions/Actions/ApproveQuestion.php` and `app/Features/Questions/Actions/RejectQuestion.php`
 
 ### Sub-Phase 5D: US3 API/Web Endpoints & Answer Composer UI (3 Small Tasks)
 
