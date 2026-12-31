@@ -204,7 +204,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 5C: US3 Focused Answer & Initial-Submission Review Actions (5 Small Tasks)
 
-- [ ] T091 [US3] Implement `SubmitAnswer` Action (`DB::transaction`: creates `pending` `Answer`, `AnswerTranslation`, optional `ResponseMethodologySteps` + translations, `Version #1 (pending)`, notifies `answers.moderate` reviewers) in `app/Features/Answers/Actions/SubmitAnswer.php`
+- [X] T091 [US3] Implement `SubmitAnswer` Action (`DB::transaction`: creates `pending` `Answer`, `AnswerTranslation`, optional `ResponseMethodologySteps` + translations, `Version #1 (pending)`, notifies `answers.moderate` reviewers) in `app/Features/Answers/Actions/SubmitAnswer.php`
 - [ ] T092 [US3] Implement `PublishOfficialAnswer` Action (`answers.publish`: direct publish enforcing `EnsureAnswerPublishableService`, `reviewed_by`, `reviewed_at`) in `app/Features/Answers/Actions/PublishOfficialAnswer.php`
 - [ ] T093 [US3] Implement `ApproveAnswer` and `RejectAnswer` Actions (`DB::transaction` + `lockForUpdate()`, enforces `EnsureAnswerPublishableService` on approve and mandatory `VersionComment` on reject, notifies author) in `app/Features/Answers/Actions/ApproveAnswer.php` and `app/Features/Answers/Actions/RejectAnswer.php`
 - [ ] T094 [P] [US3] Implement `SoftDeleteAnswer` Action (unapproved author or `answers.moderate`) in `app/Features/Answers/Actions/SoftDeleteAnswer.php`
