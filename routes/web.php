@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Features\Answers\Controllers\ContributorAnswerController;
 use App\Features\Comments\Controllers\ContributorCommentController;
 use App\Features\Dbml\Controllers\DbmlStudioController;
 use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
+use App\Features\Versioning\Controllers\MySubmissionsPageController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dbml/generate', [DbmlStudioController::class, 'generate'])
         ->middleware('throttle:20,1')
         ->name('dbml.generate');
+    Route::get('/my/submissions', [MySubmissionsPageController::class, 'index'])
+        ->name('submissions.index');
 
     Route::middleware(RateLimiterType::AUTHENTICATED_WRITE->middleware())->group(function (): void {
         Route::get('/questions/create', [ContributorQuestionController::class, 'create'])
@@ -35,6 +39,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('question')
             ->middleware('permission:questions.submit|questions.moderate')
             ->name('questions.destroy');
+
+        Route::post('/questions/{question}/answers', [ContributorAnswerController::class, 'store'])
+            ->whereNumber('question')
+            ->middleware('permission:answers.submit|answers.publish')
+            ->name('questions.answers.store');
+        Route::delete('/answers/{answer}', [ContributorAnswerController::class, 'destroy'])
+            ->whereNumber('answer')
+            ->middleware('permission:answers.submit|answers.moderate')
+            ->name('answers.destroy');
 
         Route::post('/questions/{question}/comments', [ContributorCommentController::class, 'store'])
             ->whereNumber('question')

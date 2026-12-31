@@ -28,6 +28,7 @@ class AnswerResource extends LocalizedJsonResource
 
         return [
             'id' => $this->id,
+            'status' => $this->status->wireValue(),
             'author' => $this->whenLoaded('author', fn (): array => [
                 'id' => $this->author->id,
                 'name' => $this->author->name,

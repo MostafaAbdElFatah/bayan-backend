@@ -1,6 +1,7 @@
 import {
     BookOpen,
     BookOpenText,
+    ClipboardList,
     Database,
     Folder,
     LayoutGrid,
@@ -11,6 +12,7 @@ import { index as dbmlIndex } from '@/routes/dbml';
 import { edit as editProfile } from '@/routes/profile';
 import { index as questionsIndex } from '@/routes/questions';
 import { edit as editSecurity } from '@/routes/security';
+import { index as submissionsIndex } from '@/routes/submissions';
 import type { NavItem } from '@/shared/types/navigation';
 
 export const MOBILE_BREAKPOINT = 768;
@@ -22,6 +24,12 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
         titleKey: 'navigation.questions',
         href: questionsIndex(),
         icon: BookOpenText,
+    },
+    {
+        title: 'My Submissions',
+        titleKey: 'navigation.mySubmissions',
+        href: submissionsIndex(),
+        icon: ClipboardList,
     },
     {
         title: 'Dashboard',

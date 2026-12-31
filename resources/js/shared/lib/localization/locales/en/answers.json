@@ -8,5 +8,38 @@
         "detailed": "Detailed Analysis",
         "ariaLabel": "{{short}} / {{detailed}}"
     },
-    "citationsHeading": "Verified Citations & References"
+    "citationsHeading": "Verified Citations & References",
+    "actions": {
+        "deleteAnswer": "Delete answer"
+    },
+    "composer": {
+        "heading": "Submit an Answer",
+        "subtitle": "Contribute a structured dual-tier answer with an executive summary and detailed evidence.",
+        "pendingNoticeTitle": "Editorial review required before publication",
+        "pendingNoticeBody": "Community answers remain pending until reviewed by an authorized moderator. Publication requires a short answer, detailed analysis, and at least one methodology step.",
+        "languageLabel": "Answer Language",
+        "shortAnswerLabel": "Short Answer",
+        "shortAnswerPlaceholder": "Write a concise executive summary of your answer...",
+        "detailedAnswerLabel": "Detailed Analysis",
+        "detailedAnswerPlaceholder": "Present the full cited proof and reasoning (use [Ref: source] for citation anchors)...",
+        "detailedAnswerHint": "Wrap inline source citations as [Ref: Author, p. 42] to display them as reference badges.",
+        "stepsHeading": "Response Methodology Steps",
+        "stepsOptionalHint": "Optional for pending submissions; reviewers can decompose or refine steps before approval.",
+        "stepsRequiredHint": "At least one complete methodology step (types 1–7) is required for immediate publication.",
+        "addStep": "Add methodology step",
+        "removeStep": "Remove step",
+        "stepNumber": "Step {{number}}",
+        "stepOrderLabel": "Order",
+        "methodologyTypeLabel": "Methodology Type",
+        "stepNameLabel": "Step Title",
+        "stepNamePlaceholder": "Concise heading for this reasoning step",
+        "stepDescriptionLabel": "Step Description",
+        "stepDescriptionPlaceholder": "Explain the evidence and analytical reasoning for this step...",
+        "publishImmediatelyLabel": "Publish officially right away",
+        "publishImmediatelyHint": "Publishes directly as approved with your reviewer attribution (requires at least one methodology step).",
+        "submitButton": "Submit Answer for Review",
+        "publishButton": "Publish Official Answer",
+        "submittingButton": "Submitting...",
+        "signInPrompt": "Sign in to contribute an answer to this question."
+    }
 }

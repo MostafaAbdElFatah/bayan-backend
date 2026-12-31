@@ -1,9 +1,11 @@
 import { home, login } from '@/routes';
+import { destroy as destroyAnswer } from '@/routes/answers';
 import {
     destroy as destroyComment,
     update as updateComment,
 } from '@/routes/comments';
 import { create, destroy, index, show, store } from '@/routes/questions';
+import { store as storeAnswer } from '@/routes/questions/answers';
 import { store as storeComment } from '@/routes/questions/comments';
 import type { QuestionSortOrder } from '../types/question.types';
 
@@ -62,6 +64,10 @@ export const questionsRoutes = {
     storeForm: store.form,
     destroy,
     destroyForm: destroy.form,
+    storeAnswer,
+    storeAnswerForm: storeAnswer.form,
+    destroyAnswer,
+    destroyAnswerForm: destroyAnswer.form,
     storeComment,
     storeCommentForm: storeComment.form,
     updateComment,

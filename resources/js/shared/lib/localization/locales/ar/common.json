@@ -28,6 +28,7 @@
         "menuTitle": "قائمة التنقل",
         "paginationAriaLabel": "التنقل بين الصفحات",
         "questions": "الأسئلة",
+        "mySubmissions": "مشاركاتي",
         "dashboard": "لوحة التحكم",
         "dbmlStudio": "استوديو DBML",
         "profile": "الملف الشخصي",
@@ -43,5 +44,44 @@
     "settings": {
         "title": "الإعدادات",
         "description": "إدارة ملفك الشخصي وإعدادات حسابك"
+    },
+    "submissions": {
+        "pageTitle": "مشاركاتي",
+        "subtitle": "تابع حالة مراجعة الأسئلة والإجابات ومقترحات التعديل التي أرسلتها.",
+        "filters": {
+            "all": "الكل",
+            "pending": "قيد المراجعة",
+            "approved": "معتمدة",
+            "rejected": "مرفوضة"
+        },
+        "statuses": {
+            "pending": "قيد المراجعة",
+            "approved": "معتمدة",
+            "rejected": "مرفوضة"
+        },
+        "sections": {
+            "questions": "الأسئلة",
+            "answers": "الإجابات",
+            "versions": "مقترحات المراجعة"
+        },
+        "empty": {
+            "questions": "لا توجد أسئلة مطابقة للتصفية الحالية.",
+            "answers": "لا توجد إجابات مطابقة للتصفية الحالية.",
+            "versions": "لا توجد مقترحات مراجعة مطابقة للتصفية الحالية."
+        },
+        "feedbackHeading": "ملاحظات المراجع",
+        "commentTypes": {
+            "general": "ملاحظة عامة",
+            "change_request": "طلب تعديل",
+            "rejection": "سبب الرفض"
+        },
+        "reviewedBy": "راجعه {{name}}",
+        "stepsCount": "{{count}} خطوات منهجية",
+        "versionLabel": "الإصدار #{{number}}",
+        "actions": {
+            "viewQuestion": "عرض السؤال",
+            "askQuestion": "إرسال سؤال",
+            "deleteAnswer": "حذف"
+        }
     }
 }

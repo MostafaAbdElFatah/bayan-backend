@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Features\Answers\Controllers\AnswerController;
 use App\Features\Categories\Controllers\CategoryController;
 use App\Features\Comments\Controllers\CommentController;
 use App\Features\Languages\Controllers\LanguageController;
 use App\Features\Questions\Controllers\QuestionController;
 use App\Features\Questions\Controllers\SearchController;
 use App\Features\Tags\Controllers\TagController;
+use App\Features\Versioning\Controllers\InitialSubmissionModerationController;
+use App\Features\Versioning\Controllers\MySubmissionsController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +37,13 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())
         Route::get('/search', [SearchController::class, 'index'])->name('search.index');
     });
 
+Route::middleware(['auth', RateLimiterType::PUBLIC_READ->middleware()])
+    ->name('api.v1.')
+    ->group(function (): void {
+        Route::get('/me/submissions', [MySubmissionsController::class, 'index'])
+            ->name('me.submissions.index');
+    });
+
 Route::middleware(['auth', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
     ->name('api.v1.')
     ->group(function (): void {
@@ -44,6 +54,15 @@ Route::middleware(['auth', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
             ->whereNumber('question')
             ->middleware('permission:questions.submit|questions.moderate')
             ->name('questions.destroy');
+
+        Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
+            ->whereNumber('question')
+            ->middleware('permission:answers.submit|answers.publish')
+            ->name('questions.answers.store');
+        Route::delete('/answers/{answer}', [AnswerController::class, 'destroy'])
+            ->whereNumber('answer')
+            ->middleware('permission:answers.submit|answers.moderate')
+            ->name('answers.destroy');
 
         Route::post('/questions/{question}/comments', [CommentController::class, 'store'])
             ->whereNumber('question')
@@ -57,4 +76,25 @@ Route::middleware(['auth', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
             ->whereNumber('comment')
             ->middleware('permission:comments.create|comments.moderate')
             ->name('comments.destroy');
+
+        Route::prefix('/admin/moderation')
+            ->name('admin.moderation.')
+            ->group(function (): void {
+                Route::post('/questions/{question}/approve', [InitialSubmissionModerationController::class, 'approveQuestion'])
+                    ->whereNumber('question')
+                    ->middleware('permission:questions.moderate')
+                    ->name('questions.approve');
+                Route::post('/questions/{question}/reject', [InitialSubmissionModerationController::class, 'rejectQuestion'])
+                    ->whereNumber('question')
+                    ->middleware('permission:questions.moderate')
+                    ->name('questions.reject');
+                Route::post('/answers/{answer}/approve', [InitialSubmissionModerationController::class, 'approveAnswer'])
+                    ->whereNumber('answer')
+                    ->middleware('permission:answers.moderate')
+                    ->name('answers.approve');
+                Route::post('/answers/{answer}/reject', [InitialSubmissionModerationController::class, 'rejectAnswer'])
+                    ->whereNumber('answer')
+                    ->middleware('permission:answers.moderate')
+                    ->name('answers.reject');
+            });
     });

@@ -23,6 +23,7 @@ import {
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem, SharedLanguage } from '@/shared/types';
 import { questionsRoutes } from '../api/questions-api';
+import { AnswerComposer } from '../components/answer-composer';
 import { FallbackTranslationBanner } from '../components/fallback-translation-banner';
 import { MethodologyStepsTimeline } from '../components/methodology-steps-timeline';
 import { QuestionCommentsSection } from '../components/question-comments-section';
@@ -38,11 +39,13 @@ function AnswerTierArticle({
     localeCode,
     defaultDirection,
     availableLanguages,
+    canModerateAnswers,
 }: {
     answer: PublishedAnswerItem;
     localeCode: string;
     defaultDirection: LocaleDirection;
     availableLanguages?: readonly SharedLanguage[];
+    canModerateAnswers: boolean;
 }) {
     const [activeTier, setActiveTier] = useState<AnswerTierMode>('short');
     const { t } = useTranslation(['answers', 'common']);
@@ -92,48 +95,76 @@ function AnswerTierArticle({
                 </div>
 
                 {/* Dual-tier Short / Detailed Answer Tabs */}
-                <div
-                    role="tablist"
-                    aria-label={t('answers:tabs.ariaLabel', {
-                        short: shortTabLabel,
-                        detailed: detailedTabLabel,
-                    })}
-                    className="inline-flex rounded-lg border border-border bg-muted/50 p-1"
-                >
-                    <button
-                        id={shortTabId}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTier === 'short'}
-                        aria-controls={panelId}
-                        onClick={() => setActiveTier('short')}
-                        className={cn(
-                            'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            activeTier === 'short'
-                                ? 'bg-background text-foreground shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                        )}
-                        data-test={`answer-${answer.id}-short-tab`}
+                <div className="flex flex-wrap items-center gap-2">
+                    <div
+                        role="tablist"
+                        aria-label={t('answers:tabs.ariaLabel', {
+                            short: shortTabLabel,
+                            detailed: detailedTabLabel,
+                        })}
+                        className="inline-flex rounded-lg border border-border bg-muted/50 p-1"
                     >
-                        {shortTabLabel}
-                    </button>
-                    <button
-                        id={detailedTabId}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTier === 'detailed'}
-                        aria-controls={panelId}
-                        onClick={() => setActiveTier('detailed')}
-                        className={cn(
-                            'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            activeTier === 'detailed'
-                                ? 'bg-background text-foreground shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                        )}
-                        data-test={`answer-${answer.id}-detailed-tab`}
-                    >
-                        {detailedTabLabel}
-                    </button>
+                        <button
+                            id={shortTabId}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTier === 'short'}
+                            aria-controls={panelId}
+                            onClick={() => setActiveTier('short')}
+                            className={cn(
+                                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                activeTier === 'short'
+                                    ? 'bg-background text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground',
+                            )}
+                            data-test={`answer-${answer.id}-short-tab`}
+                        >
+                            {shortTabLabel}
+                        </button>
+                        <button
+                            id={detailedTabId}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTier === 'detailed'}
+                            aria-controls={panelId}
+                            onClick={() => setActiveTier('detailed')}
+                            className={cn(
+                                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                activeTier === 'detailed'
+                                    ? 'bg-background text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground',
+                            )}
+                            data-test={`answer-${answer.id}-detailed-tab`}
+                        >
+                            {detailedTabLabel}
+                        </button>
+                    </div>
+
+                    {canModerateAnswers && (
+                        <Form
+                            {...questionsRoutes.destroyAnswerForm(answer.id)}
+                            options={{ preserveScroll: true }}
+                        >
+                            {({ processing }) => (
+                                <Button
+                                    type="submit"
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={processing}
+                                    className="h-8 gap-1 px-2 text-xs text-destructive hover:text-destructive"
+                                    data-test={`delete-answer-button-${answer.id}`}
+                                >
+                                    <Trash2
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {t('answers:actions.deleteAnswer')}
+                                    </span>
+                                </Button>
+                            )}
+                        </Form>
+                    )}
                 </div>
             </header>
 
@@ -229,6 +260,10 @@ export default function QuestionShowPage({
     const userPermissions = currentUser?.permissions ?? [];
     const userRoles = currentUser?.roles ?? [];
     const isSuperAdmin = userRoles.includes('super-admin');
+    const canModerateAnswers =
+        currentUser !== null &&
+        currentUser.is_active !== false &&
+        (isSuperAdmin || userPermissions.includes('answers.moderate'));
     const fallbackCanDelete =
         currentUser !== null &&
         currentUser.is_active !== false &&
@@ -478,10 +513,14 @@ export default function QuestionShowPage({
                                         localeCode={activeCode}
                                         defaultDirection={activeDirection}
                                         availableLanguages={locale?.available}
+                                        canModerateAnswers={canModerateAnswers}
                                     />
                                 ))
                             )}
                         </section>
+
+                        {/* Dual-Tier Answer & 7-Methodology Step Composer */}
+                        <AnswerComposer questionId={question.id} />
 
                         {/* Deferred Reader Comments, Inline Composer & Owner Controls */}
                         <QuestionCommentsSection

@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 
 export type NavigationTranslationKey =
     | 'navigation.questions'
+    | 'navigation.mySubmissions'
     | 'navigation.dashboard'
     | 'navigation.dbmlStudio'
     | 'navigation.profile'

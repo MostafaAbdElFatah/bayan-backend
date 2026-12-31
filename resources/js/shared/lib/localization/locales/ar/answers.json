@@ -11,5 +11,38 @@
         "detailed": "التفصيل البرهاني",
         "ariaLabel": "{{short}} / {{detailed}}"
     },
-    "citationsHeading": "المراجع والاستشهادات الموثقة"
+    "citationsHeading": "المراجع والاستشهادات الموثقة",
+    "actions": {
+        "deleteAnswer": "حذف الإجابة"
+    },
+    "composer": {
+        "heading": "إضافة إجابة علمية",
+        "subtitle": "ساهم بإجابة منظمة من مستويين تشمل الخلاصة المختصرة والتفصيل الموثق بالأدلة.",
+        "pendingNoticeTitle": "تخضع الإجابة للمراجعة التحريرية قبل النشر",
+        "pendingNoticeBody": "تبقى الإجابات المجتمعية قيد المراجعة حتى يعتمدها مراجع مخول. يشترط للنشر توافر إجابة مختصرة وإجابة تفصيلية وخطوة منهجية واحدة على الأقل.",
+        "languageLabel": "لغة الإجابة",
+        "shortAnswerLabel": "الإجابة المختصرة",
+        "shortAnswerPlaceholder": "اكتب خلاصة مركزة وواضحة للإجابة...",
+        "detailedAnswerLabel": "التفصيل البرهاني",
+        "detailedAnswerPlaceholder": "اعرض الدليل الكامل والاستدلال الموثق بالمراجع (استخدم [Ref: المصدر] لتوثيق الإحالات)...",
+        "detailedAnswerHint": "أحط كل مرجع بصيغة [Ref: المؤلف، ص 42] ليظهر كوسم مرجعي موثق.",
+        "stepsHeading": "خطوات منهجية الاستدلال",
+        "stepsOptionalHint": "اختيارية عند الإرسال للمراجعة؛ ويمكن استكمالها أو ضبطها قبل الاعتماد.",
+        "stepsRequiredHint": "يلزم إضافة خطوة منهجية مكتملة واحدة على الأقل (الأنواع 1–7) للنشر المباشر.",
+        "addStep": "إضافة خطوة منهجية",
+        "removeStep": "حذف الخطوة",
+        "stepNumber": "الخطوة {{number}}",
+        "stepOrderLabel": "الترتيب",
+        "methodologyTypeLabel": "نوع المنهجية",
+        "stepNameLabel": "عنوان الخطوة",
+        "stepNamePlaceholder": "عنوان موجز لهذه الخطوة المنهجية",
+        "stepDescriptionLabel": "وصف الخطوة",
+        "stepDescriptionPlaceholder": "بيّن وجه الاستدلال والدليل في هذه الخطوة...",
+        "publishImmediatelyLabel": "النشر الرسمي المباشر",
+        "publishImmediatelyHint": "ينشر الإجابة معتمدة فوراً باسمك كمحرر (يتطلب خطوة منهجية واحدة على الأقل).",
+        "submitButton": "إرسال الإجابة للمراجعة",
+        "publishButton": "نشر الإجابة الرسمية",
+        "submittingButton": "جارٍ الإرسال...",
+        "signInPrompt": "سجّل الدخول للمساهمة بإجابة علمية على هذا السؤال."
+    }
 }

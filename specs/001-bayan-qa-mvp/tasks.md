@@ -212,9 +212,9 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 5D: US3 API/Web Endpoints & Answer Composer UI (3 Small Tasks)
 
-- [ ] T096 [P] [US3] Create thin `app/Features/Answers/Controllers/AnswerController.php` (`store`, `destroy`), `app/Features/Versioning/Controllers/MySubmissionsController.php` (`index`), and `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php` (`approveQuestion`, `rejectQuestion`, `approveAnswer`, `rejectAnswer`)
-- [ ] T097 [US3] Create thin Inertia `app/Features/Answers/Controllers/ContributorAnswerController.php` (`store`, `destroy`) and `app/Features/Versioning/Controllers/MySubmissionsPageController.php` (`index`), register routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [ ] T098 [US3] Implement dual-tier answer + 7-methodology step composer on `resources/js/pages/questions/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/pages/submissions/index.tsx`
+- [X] T096 [P] [US3] Create thin `app/Features/Answers/Controllers/AnswerController.php` (`store`, `destroy`), `app/Features/Versioning/Controllers/MySubmissionsController.php` (`index`), and `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php` (`approveQuestion`, `rejectQuestion`, `approveAnswer`, `rejectAnswer`)
+- [X] T097 [US3] Create thin Inertia `app/Features/Answers/Controllers/ContributorAnswerController.php` (`store`, `destroy`) and `app/Features/Versioning/Controllers/MySubmissionsPageController.php` (`index`), register routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
+- [X] T098 [US3] Implement dual-tier answer + 7-methodology step composer on `resources/js/pages/questions/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/pages/submissions/index.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 3 community & official answer workflows, Q5 completeness gate, and `reviewer`/`admin` moderation pass 100%.
 

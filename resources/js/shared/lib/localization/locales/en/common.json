@@ -28,6 +28,7 @@
         "menuTitle": "Navigation menu",
         "paginationAriaLabel": "Pagination",
         "questions": "Questions",
+        "mySubmissions": "My Submissions",
         "dashboard": "Dashboard",
         "dbmlStudio": "DBML Studio",
         "profile": "Profile",
@@ -43,5 +44,44 @@
     "settings": {
         "title": "Settings",
         "description": "Manage your profile and account settings"
+    },
+    "submissions": {
+        "pageTitle": "My Submissions",
+        "subtitle": "Track the review status of your submitted questions, answers, and edit proposals.",
+        "filters": {
+            "all": "All",
+            "pending": "Pending",
+            "approved": "Approved",
+            "rejected": "Rejected"
+        },
+        "statuses": {
+            "pending": "Pending Review",
+            "approved": "Approved",
+            "rejected": "Rejected"
+        },
+        "sections": {
+            "questions": "Questions",
+            "answers": "Answers",
+            "versions": "Revision Proposals"
+        },
+        "empty": {
+            "questions": "No questions match the selected status filter.",
+            "answers": "No answers match the selected status filter.",
+            "versions": "No revision proposals match the selected status filter."
+        },
+        "feedbackHeading": "Reviewer Feedback",
+        "commentTypes": {
+            "general": "General Note",
+            "change_request": "Change Request",
+            "rejection": "Rejection Reason"
+        },
+        "reviewedBy": "Reviewed by {{name}}",
+        "stepsCount": "{{count}} methodology step(s)",
+        "versionLabel": "Version #{{number}}",
+        "actions": {
+            "viewQuestion": "View question",
+            "askQuestion": "Ask a question",
+            "deleteAnswer": "Delete"
+        }
     }
 }
