@@ -12,6 +12,7 @@ use App\Features\Tags\Models\QuestionTag;
 use App\Features\Tags\Models\Tag;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
+use App\Shared\Authorization\Contracts\OwnedResource;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Traits\HasTranslations;
 use App\Shared\Traits\HasVersions;
@@ -39,10 +40,20 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['user_id', 'status', 'reviewed_by', 'reviewed_at'])]
 #[UseFactory(QuestionFactory::class)]
-class Question extends Model
+class Question extends Model implements OwnedResource
 {
     /** @use HasFactory<QuestionFactory> */
     use HasFactory, HasTranslations, HasVersions, SoftDeletes;
+
+    /**
+     * Get the identifier of the user who owns this resource.
+     */
+    public function getOwnerId(): ?int
+    {
+        $ownerId = $this->getAttribute('user_id');
+
+        return is_int($ownerId) ? $ownerId : null;
+    }
 
     /**
      * Get the attributes that should be cast.

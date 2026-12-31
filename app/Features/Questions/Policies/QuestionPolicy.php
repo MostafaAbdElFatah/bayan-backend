@@ -7,6 +7,9 @@ namespace App\Features\Questions\Policies;
 use App\Features\Questions\Exceptions\QuestionHasAnswersDeletionException;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
+use App\Shared\Authorization\Concerns\ChecksResourceAvailability;
+use App\Shared\Authorization\Concerns\ChecksResourceOwnership;
+use App\Shared\Authorization\Concerns\ChecksUserPermissions;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\PermissionName;
 use Illuminate\Auth\Access\Response;
@@ -14,6 +17,10 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 final class QuestionPolicy
 {
+    use ChecksResourceAvailability;
+    use ChecksResourceOwnership;
+    use ChecksUserPermissions;
+
     /**
      * Determine whether any visitor (including Guests) can browse public questions.
      */
@@ -27,7 +34,7 @@ final class QuestionPolicy
      */
     public function view(?User $user, Question $question): bool
     {
-        if ($question->trashed()) {
+        if ($this->isSoftDeleted($question)) {
             return false;
         }
 
@@ -35,11 +42,11 @@ final class QuestionPolicy
             return true;
         }
 
-        if ($user === null || ! $user->isActive()) {
+        if (! $this->isActiveUser($user)) {
             return false;
         }
 
-        return $question->user_id === $user->id
+        return $this->isOwnedBy($question, $user)
             || $this->hasPermission($user, PermissionName::QuestionsModerate);
     }
 
@@ -48,8 +55,10 @@ final class QuestionPolicy
      */
     public function create(User $user): bool
     {
-        return $this->hasPermission($user, PermissionName::QuestionsSubmit)
-            || $this->hasPermission($user, PermissionName::QuestionsPublish);
+        return $this->hasAnyPermission($user, [
+            PermissionName::QuestionsSubmit,
+            PermissionName::QuestionsPublish,
+        ]);
     }
 
     /**
@@ -65,7 +74,7 @@ final class QuestionPolicy
      */
     public function moderate(User $user, ?Question $question = null): bool
     {
-        if ($question !== null && $question->trashed()) {
+        if ($question !== null && $this->isSoftDeleted($question)) {
             return false;
         }
 
@@ -77,7 +86,7 @@ final class QuestionPolicy
      */
     public function update(User $user, Question $question): bool
     {
-        if ($question->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($question) || ! $this->isActiveUser($user)) {
             return false;
         }
 
@@ -85,11 +94,11 @@ final class QuestionPolicy
             return true;
         }
 
-        return $question->user_id === $user->id
-            && (
-                $this->hasPermission($user, PermissionName::QuestionsSubmit)
-                || $this->hasPermission($user, PermissionName::VersionsPropose)
-            );
+        return $this->isOwnedBy($question, $user)
+            && $this->hasAnyPermission($user, [
+                PermissionName::QuestionsSubmit,
+                PermissionName::VersionsPropose,
+            ]);
     }
 
     /**
@@ -101,7 +110,7 @@ final class QuestionPolicy
      */
     public function delete(User $user, Question $question): Response
     {
-        if ($question->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($question) || ! $this->isActiveUser($user)) {
             return Response::deny();
         }
 
@@ -109,7 +118,7 @@ final class QuestionPolicy
             return Response::allow();
         }
 
-        if ($question->user_id !== $user->id || ! $this->hasPermission($user, PermissionName::QuestionsSubmit)) {
+        if (! $this->isOwnedBy($question, $user) || ! $this->hasPermission($user, PermissionName::QuestionsSubmit)) {
             return Response::deny();
         }
 
@@ -118,14 +127,6 @@ final class QuestionPolicy
         }
 
         return Response::allow();
-    }
-
-    /**
-     * Check whether an active user holds a specific Spatie web-guard permission without throwing when unseeded.
-     */
-    private function hasPermission(User $user, PermissionName $permission): bool
-    {
-        return $user->isActive() && $user->checkPermissionTo($permission, 'web');
     }
 
     /**

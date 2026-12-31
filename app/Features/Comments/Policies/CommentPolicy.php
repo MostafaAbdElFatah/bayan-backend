@@ -7,12 +7,19 @@ namespace App\Features\Comments\Policies;
 use App\Features\Comments\Models\Comment;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
+use App\Shared\Authorization\Concerns\ChecksResourceAvailability;
+use App\Shared\Authorization\Concerns\ChecksResourceOwnership;
+use App\Shared\Authorization\Concerns\ChecksUserPermissions;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\PermissionName;
 use Illuminate\Auth\Access\Response;
 
 final class CommentPolicy
 {
+    use ChecksResourceAvailability;
+    use ChecksResourceOwnership;
+    use ChecksUserPermissions;
+
     /**
      * Determine whether any visitor (including Guests) can list comments on published questions.
      */
@@ -26,13 +33,13 @@ final class CommentPolicy
      */
     public function view(?User $user, Comment $comment): bool
     {
-        if ($comment->trashed()) {
+        if ($this->isSoftDeleted($comment)) {
             return false;
         }
 
         $question = $comment->question;
 
-        if ($question === null || $question->trashed()) {
+        if (! $this->isResourceAvailable($question)) {
             return false;
         }
 
@@ -40,14 +47,16 @@ final class CommentPolicy
             return true;
         }
 
-        if ($user === null || ! $user->isActive()) {
+        if (! $this->isActiveUser($user)) {
             return false;
         }
 
-        return $comment->user_id === $user->id
-            || $question->user_id === $user->id
-            || $this->hasPermission($user, PermissionName::CommentsModerate)
-            || $this->hasPermission($user, PermissionName::QuestionsModerate);
+        return $this->isOwnedBy($comment, $user)
+            || $this->isOwnedBy($question, $user)
+            || $this->hasAnyPermission($user, [
+                PermissionName::CommentsModerate,
+                PermissionName::QuestionsModerate,
+            ]);
     }
 
     /**
@@ -65,12 +74,12 @@ final class CommentPolicy
             return Response::allow();
         }
 
-        if ($question->trashed()) {
+        if ($this->isSoftDeleted($question)) {
             return Response::denyAsNotFound();
         }
 
         if ($question->status !== ContentStatus::Approved) {
-            $canInspectUnapprovedQuestion = $question->user_id === $user->id
+            $canInspectUnapprovedQuestion = $this->isOwnedBy($question, $user)
                 || $this->hasPermission($user, PermissionName::QuestionsModerate);
 
             return $canInspectUnapprovedQuestion
@@ -86,7 +95,7 @@ final class CommentPolicy
      */
     public function update(User $user, Comment $comment): bool
     {
-        if ($comment->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($comment) || ! $this->isActiveUser($user)) {
             return false;
         }
 
@@ -94,7 +103,7 @@ final class CommentPolicy
             return true;
         }
 
-        return $comment->user_id === $user->id
+        return $this->isOwnedBy($comment, $user)
             && $this->hasPermission($user, PermissionName::CommentsCreate);
     }
 
@@ -103,7 +112,7 @@ final class CommentPolicy
      */
     public function delete(User $user, Comment $comment): bool
     {
-        if ($comment->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($comment) || ! $this->isActiveUser($user)) {
             return false;
         }
 
@@ -111,7 +120,7 @@ final class CommentPolicy
             return true;
         }
 
-        return $comment->user_id === $user->id
+        return $this->isOwnedBy($comment, $user)
             && $this->hasPermission($user, PermissionName::CommentsCreate);
     }
 
@@ -120,18 +129,10 @@ final class CommentPolicy
      */
     public function moderate(User $user, ?Comment $comment = null): bool
     {
-        if ($comment !== null && $comment->trashed()) {
+        if ($comment !== null && $this->isSoftDeleted($comment)) {
             return false;
         }
 
         return $this->hasPermission($user, PermissionName::CommentsModerate);
-    }
-
-    /**
-     * Check whether an active user holds a specific Spatie web-guard permission without throwing when unseeded.
-     */
-    private function hasPermission(User $user, PermissionName $permission): bool
-    {
-        return $user->isActive() && $user->checkPermissionTo($permission, 'web');
     }
 }

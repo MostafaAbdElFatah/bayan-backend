@@ -50,11 +50,15 @@ describe('QuestionPolicy viewing abilities', function (): void {
         $reviewer = User::factory()->reviewer()->create();
 
         $ownerPendingQuestion = Question::factory()->pending()->create(['user_id' => $owner->id]);
+        $ownerRejectedQuestion = Question::factory()->rejected()->create(['user_id' => $owner->id]);
         $inactiveOwnerPendingQuestion = Question::factory()->pending()->create(['user_id' => $inactiveOwner->id]);
 
         expect(Gate::forUser($owner)->allows('view', $ownerPendingQuestion))->toBeTrue();
+        expect(Gate::forUser($owner)->allows('view', $ownerRejectedQuestion))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('view', $ownerPendingQuestion))->toBeTrue();
+        expect(Gate::forUser($reviewer)->allows('view', $ownerRejectedQuestion))->toBeTrue();
         expect(Gate::forUser($otherContributor)->allows('view', $ownerPendingQuestion))->toBeFalse();
+        expect(Gate::forUser($otherContributor)->allows('view', $ownerRejectedQuestion))->toBeFalse();
         expect(Gate::forUser($translator)->allows('view', $ownerPendingQuestion))->toBeFalse();
         expect(Gate::forUser($inactiveOwner)->allows('view', $inactiveOwnerPendingQuestion))->toBeFalse();
     });
@@ -75,7 +79,11 @@ describe('QuestionPolicy creation, direct publishing, and moderation capabilitie
 
         $translator = User::factory()->translator()->create();
         $reviewer = User::factory()->reviewer()->create();
+        $inactiveReviewer = User::factory()->reviewer()->inactive()->create();
+        $softDeletedReviewer = User::factory()->reviewer()->create();
+        $softDeletedReviewer->delete();
         $admin = User::factory()->admin()->create();
+        $inactiveAdmin = User::factory()->admin()->inactive()->create();
         $superAdmin = User::factory()->superAdmin()->create();
 
         $pendingQuestion = Question::factory()->pending()->create();
@@ -83,6 +91,8 @@ describe('QuestionPolicy creation, direct publishing, and moderation capabilitie
         $deletedQuestion->delete();
 
         expect(Gate::allows('create', Question::class))->toBeFalse();
+        expect(Gate::allows('publish', Question::class))->toBeFalse();
+        expect(Gate::allows('moderate', Question::class))->toBeFalse();
         expect(Gate::forUser($unprivilegedUser)->allows('create', Question::class))->toBeFalse();
         expect(Gate::forUser($inactiveContributor)->allows('create', Question::class))->toBeFalse();
         expect(Gate::forUser($contributor)->allows('create', Question::class))->toBeTrue();
@@ -92,11 +102,18 @@ describe('QuestionPolicy creation, direct publishing, and moderation capabilitie
         expect(Gate::forUser($translator)->allows('publish', Question::class))->toBeFalse();
         expect(Gate::forUser($reviewer)->allows('publish', Question::class))->toBeFalse();
         expect(Gate::forUser($admin)->allows('publish', Question::class))->toBeTrue();
+        expect(Gate::forUser($inactiveAdmin)->allows('publish', Question::class))->toBeFalse();
         expect(Gate::forUser($directPublishOnlyUser)->allows('publish', Question::class))->toBeTrue();
 
+        expect(Gate::forUser($contributor)->allows('moderate', Question::class))->toBeFalse();
         expect(Gate::forUser($contributor)->allows('moderate', $pendingQuestion))->toBeFalse();
         expect(Gate::forUser($translator)->allows('moderate', $pendingQuestion))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('moderate', Question::class))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('moderate', $pendingQuestion))->toBeTrue();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', Question::class))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', $pendingQuestion))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('update', $pendingQuestion))->toBeFalse();
+        expect(Gate::forUser($softDeletedReviewer)->allows('moderate', Question::class))->toBeFalse();
         expect(Gate::forUser($admin)->allows('moderate', $pendingQuestion))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('moderate', $deletedQuestion))->toBeFalse();
         expect(Gate::forUser($superAdmin)->allows('moderate', $pendingQuestion))->toBeTrue();

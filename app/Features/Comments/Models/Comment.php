@@ -7,6 +7,7 @@ namespace App\Features\Comments\Models;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
 use App\Features\Versioning\Models\Version;
+use App\Shared\Authorization\Contracts\OwnedResource;
 use App\Shared\Traits\HasVersions;
 use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,10 +29,20 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['question_id', 'user_id', 'body'])]
 #[UseFactory(CommentFactory::class)]
-class Comment extends Model
+class Comment extends Model implements OwnedResource
 {
     /** @use HasFactory<CommentFactory> */
     use HasFactory, HasVersions, SoftDeletes;
+
+    /**
+     * Get the identifier of the user who owns this resource.
+     */
+    public function getOwnerId(): ?int
+    {
+        $ownerId = $this->getAttribute('user_id');
+
+        return is_int($ownerId) ? $ownerId : null;
+    }
 
     /**
      * @return class-string<Model>

@@ -6,11 +6,18 @@ namespace App\Features\Answers\Policies;
 
 use App\Features\Answers\Models\Answer;
 use App\Features\Users\Models\User;
+use App\Shared\Authorization\Concerns\ChecksResourceAvailability;
+use App\Shared\Authorization\Concerns\ChecksResourceOwnership;
+use App\Shared\Authorization\Concerns\ChecksUserPermissions;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\PermissionName;
 
 final class AnswerPolicy
 {
+    use ChecksResourceAvailability;
+    use ChecksResourceOwnership;
+    use ChecksUserPermissions;
+
     /**
      * Determine whether any visitor (including Guests) can browse public approved answers.
      */
@@ -24,7 +31,7 @@ final class AnswerPolicy
      */
     public function view(?User $user, Answer $answer): bool
     {
-        if ($answer->trashed()) {
+        if ($this->isSoftDeleted($answer)) {
             return false;
         }
 
@@ -32,11 +39,11 @@ final class AnswerPolicy
             return true;
         }
 
-        if ($user === null || ! $user->isActive()) {
+        if (! $this->isActiveUser($user)) {
             return false;
         }
 
-        return $answer->user_id === $user->id
+        return $this->isOwnedBy($answer, $user)
             || $this->hasPermission($user, PermissionName::AnswersModerate);
     }
 
@@ -45,8 +52,10 @@ final class AnswerPolicy
      */
     public function create(User $user): bool
     {
-        return $this->hasPermission($user, PermissionName::AnswersSubmit)
-            || $this->hasPermission($user, PermissionName::AnswersPublish);
+        return $this->hasAnyPermission($user, [
+            PermissionName::AnswersSubmit,
+            PermissionName::AnswersPublish,
+        ]);
     }
 
     /**
@@ -62,7 +71,7 @@ final class AnswerPolicy
      */
     public function moderate(User $user, ?Answer $answer = null): bool
     {
-        if ($answer !== null && $answer->trashed()) {
+        if ($answer !== null && $this->isSoftDeleted($answer)) {
             return false;
         }
 
@@ -74,7 +83,7 @@ final class AnswerPolicy
      */
     public function update(User $user, Answer $answer): bool
     {
-        if ($answer->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($answer) || ! $this->isActiveUser($user)) {
             return false;
         }
 
@@ -82,11 +91,11 @@ final class AnswerPolicy
             return true;
         }
 
-        return $answer->user_id === $user->id
-            && (
-                $this->hasPermission($user, PermissionName::AnswersSubmit)
-                || $this->hasPermission($user, PermissionName::VersionsPropose)
-            );
+        return $this->isOwnedBy($answer, $user)
+            && $this->hasAnyPermission($user, [
+                PermissionName::AnswersSubmit,
+                PermissionName::VersionsPropose,
+            ]);
     }
 
     /**
@@ -97,7 +106,7 @@ final class AnswerPolicy
      */
     public function delete(User $user, Answer $answer): bool
     {
-        if ($answer->trashed() || ! $user->isActive()) {
+        if ($this->isSoftDeleted($answer) || ! $this->isActiveUser($user)) {
             return false;
         }
 
@@ -105,16 +114,8 @@ final class AnswerPolicy
             return true;
         }
 
-        return $answer->user_id === $user->id
+        return $this->isOwnedBy($answer, $user)
             && $answer->status !== ContentStatus::Approved
             && $this->hasPermission($user, PermissionName::AnswersSubmit);
-    }
-
-    /**
-     * Check whether an active user holds a specific Spatie web-guard permission without throwing when unseeded.
-     */
-    private function hasPermission(User $user, PermissionName $permission): bool
-    {
-        return $user->isActive() && $user->checkPermissionTo($permission, 'web');
     }
 }

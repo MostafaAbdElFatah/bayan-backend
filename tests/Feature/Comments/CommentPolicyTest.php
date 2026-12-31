@@ -6,6 +6,7 @@ use App\Features\Comments\Models\Comment;
 use App\Features\Comments\Policies\CommentPolicy;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
+use App\Shared\Enums\PermissionName;
 use App\Shared\Enums\RoleName;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -53,6 +54,11 @@ describe('CommentPolicy viewing abilities', function (): void {
         $outsider->assignRole(RoleName::User->value);
 
         $reviewer = User::factory()->reviewer()->create();
+        $inactiveReviewer = User::factory()->reviewer()->inactive()->create();
+        $commentsModeratorOnly = User::factory()->create();
+        $commentsModeratorOnly->givePermissionTo(PermissionName::CommentsModerate->value);
+        $questionsModeratorOnly = User::factory()->create();
+        $questionsModeratorOnly->givePermissionTo(PermissionName::QuestionsModerate->value);
 
         $pendingQuestion = Question::factory()->pending()->create(['user_id' => $questionOwner->id]);
         $commentOnPending = Comment::factory()->create([
@@ -71,6 +77,9 @@ describe('CommentPolicy viewing abilities', function (): void {
         expect(Gate::forUser($questionOwner)->allows('view', $commentOnPending))->toBeTrue();
         expect(Gate::forUser($commentAuthor)->allows('view', $commentOnPending))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($commentsModeratorOnly)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($questionsModeratorOnly)->allows('view', $commentOnPending))->toBeTrue();
+        expect(Gate::forUser($inactiveReviewer)->allows('view', $commentOnPending))->toBeFalse();
         expect(Gate::forUser($outsider)->allows('view', $commentOnPending))->toBeFalse();
         expect(Gate::forUser($reviewer)->allows('view', $commentOnDeletedQuestion))->toBeFalse();
     });
@@ -104,10 +113,16 @@ describe('CommentPolicy creation rules', function (): void {
 
         $thirdPartyPendingQuestion = Question::factory()->pending()->create();
         $ownPendingQuestion = Question::factory()->pending()->create(['user_id' => $contributor->id]);
+        $questionModeratorCommenter = User::factory()->create();
+        $questionModeratorCommenter->givePermissionTo([
+            PermissionName::CommentsCreate->value,
+            PermissionName::QuestionsModerate->value,
+        ]);
 
         $deletedInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $deletedQuestion]);
         $thirdPartyPendingInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $thirdPartyPendingQuestion]);
         $ownPendingInspection = Gate::forUser($contributor)->inspect('create', [Comment::class, $ownPendingQuestion]);
+        $moderatorPendingInspection = Gate::forUser($questionModeratorCommenter)->inspect('create', [Comment::class, $thirdPartyPendingQuestion]);
 
         expect($deletedInspection->allowed())->toBeFalse();
         expect($deletedInspection->status())->toBe(HttpResponse::HTTP_NOT_FOUND);
@@ -117,6 +132,9 @@ describe('CommentPolicy creation rules', function (): void {
 
         expect($ownPendingInspection->allowed())->toBeFalse();
         expect($ownPendingInspection->status())->toBeNull();
+
+        expect($moderatorPendingInspection->allowed())->toBeFalse();
+        expect($moderatorPendingInspection->status())->toBeNull();
 
         try {
             Gate::forUser($contributor)->authorize('create', [Comment::class, $thirdPartyPendingQuestion]);
@@ -170,11 +188,18 @@ describe('CommentPolicy ownership and comments.moderate update/delete rules', fu
         expect(Gate::forUser($translator)->allows('update', $comment))->toBeFalse();
         expect(Gate::forUser($translator)->allows('delete', $comment))->toBeFalse();
 
+        expect(Gate::allows('moderate', Comment::class))->toBeFalse();
+        expect(Gate::forUser($reviewer)->allows('moderate', Comment::class))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('update', $comment))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('delete', $comment))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('moderate', $comment))->toBeTrue();
         expect(Gate::forUser($admin)->allows('delete', $comment))->toBeTrue();
+        expect(Gate::forUser($translator)->allows('moderate', Comment::class))->toBeFalse();
         expect(Gate::forUser($translator)->allows('moderate', $comment))->toBeFalse();
+
+        $inactiveReviewer = User::factory()->reviewer()->inactive()->create();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', Comment::class))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', $comment))->toBeFalse();
 
         expect(Gate::forUser($unprivilegedAuthor)->allows('update', $unprivilegedComment))->toBeFalse();
         expect(Gate::forUser($unprivilegedAuthor)->allows('delete', $unprivilegedComment))->toBeFalse();

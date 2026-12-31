@@ -154,4 +154,59 @@ describe('AnswerPolicy update and delete rules', function (): void {
         expect(Gate::forUser($reviewer)->allows('delete', $approvedAnswer))->toBeTrue();
         expect(Gate::forUser($reviewer)->allows('delete', $deletedAnswer))->toBeFalse();
     });
+
+    it('denies guests, inactive or soft-deleted actors, and unprivileged owners across mutating and moderation abilities', function (): void {
+        $unprivilegedOwner = User::factory()->create();
+
+        $softDeletedOwner = User::factory()->create();
+        $softDeletedOwner->assignRole(RoleName::User->value);
+        $softDeletedOwner->delete();
+
+        $inactiveReviewer = User::factory()->reviewer()->inactive()->create();
+        $softDeletedReviewer = User::factory()->reviewer()->create();
+        $softDeletedReviewer->delete();
+
+        $inactivePublisher = User::factory()->admin()->inactive()->create();
+
+        $submitOnlyOwner = User::factory()->create();
+        $submitOnlyOwner->givePermissionTo(PermissionName::AnswersSubmit->value);
+
+        $publishOnlyUser = User::factory()->create();
+        $publishOnlyUser->givePermissionTo(PermissionName::AnswersPublish->value);
+
+        $proposeOnlyOwner = User::factory()->create();
+        $proposeOnlyOwner->givePermissionTo(PermissionName::VersionsPropose->value);
+
+        $pendingAnswer = Answer::factory()->pending()->create(['user_id' => $unprivilegedOwner->id]);
+        $softDeletedOwnerAnswer = Answer::factory()->pending()->create(['user_id' => $softDeletedOwner->id]);
+        $submitOnlyAnswer = Answer::factory()->pending()->create(['user_id' => $submitOnlyOwner->id]);
+        $proposeOnlyAnswer = Answer::factory()->pending()->create(['user_id' => $proposeOnlyOwner->id]);
+
+        expect(Gate::allows('publish', Answer::class))->toBeFalse();
+        expect(Gate::allows('moderate', Answer::class))->toBeFalse();
+        expect(Gate::allows('moderate', $pendingAnswer))->toBeFalse();
+        expect(Gate::allows('update', $pendingAnswer))->toBeFalse();
+        expect(Gate::allows('delete', $pendingAnswer))->toBeFalse();
+
+        expect(Gate::forUser($unprivilegedOwner)->allows('delete', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($softDeletedOwner)->allows('view', $softDeletedOwnerAnswer))->toBeFalse();
+        expect(Gate::forUser($softDeletedOwner)->allows('update', $softDeletedOwnerAnswer))->toBeFalse();
+        expect(Gate::forUser($softDeletedOwner)->allows('delete', $softDeletedOwnerAnswer))->toBeFalse();
+
+        expect(Gate::forUser($inactivePublisher)->allows('publish', Answer::class))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', Answer::class))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('moderate', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('update', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($inactiveReviewer)->allows('delete', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($softDeletedReviewer)->allows('moderate', Answer::class))->toBeFalse();
+
+        expect(Gate::forUser($submitOnlyOwner)->allows('create', Answer::class))->toBeTrue();
+        expect(Gate::forUser($submitOnlyOwner)->allows('update', $submitOnlyAnswer))->toBeTrue();
+        expect(Gate::forUser($submitOnlyOwner)->allows('delete', $submitOnlyAnswer))->toBeTrue();
+        expect(Gate::forUser($publishOnlyUser)->allows('create', Answer::class))->toBeTrue();
+        expect(Gate::forUser($publishOnlyUser)->allows('update', $pendingAnswer))->toBeFalse();
+        expect(Gate::forUser($proposeOnlyOwner)->allows('create', Answer::class))->toBeFalse();
+        expect(Gate::forUser($proposeOnlyOwner)->allows('update', $proposeOnlyAnswer))->toBeTrue();
+        expect(Gate::forUser($proposeOnlyOwner)->allows('delete', $proposeOnlyAnswer))->toBeFalse();
+    });
 });
