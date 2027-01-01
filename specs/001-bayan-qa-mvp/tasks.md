@@ -256,30 +256,30 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 7A: US5 Automated Pest Concurrency, Conflict & Role-Scope Tests (4 Small Tasks)
 
-- [ ] T108 [P] [US5] Write unit tests for field-by-field bilingual snapshot diffing and stale base-version detection in `tests/Unit/Services/VersionDiffServiceTest.php`
-- [ ] T109 [P] [US5] Write atomic approval promotion, soft-deleted target block (`409 TARGET_DELETED`), and Q5 completeness-gate check during answer-related version approval in `tests/Feature/Moderation/ApproveVersionAtomicityTest.php`
-- [ ] T110 [P] [US5] Write Q2 concurrent stale `base_version_id` conflict (`409`), mandatory rejection comment (`422`), and manual `merge-resolve` feature tests in `tests/Feature/Moderation/VersionConflictResolutionTest.php`
-- [ ] T111 [P] [US5] Write `translator` (`versions.review.translations`) vs. `reviewer` (`versions.review.content`) moderation scope boundary tests in `tests/Feature/Moderation/RoleScopedModerationAccessTest.php`
+- [X] T108 [P] [US5] Write unit tests for field-by-field bilingual snapshot diffing and stale base-version detection in `tests/Unit/Services/VersionDiffServiceTest.php`
+- [X] T109 [P] [US5] Write atomic approval promotion, soft-deleted target block (`409 TARGET_DELETED`), and Q5 completeness-gate check during answer-related version approval in `tests/Feature/Moderation/ApproveVersionAtomicityTest.php`
+- [X] T110 [P] [US5] Write Q2 concurrent stale `base_version_id` conflict (`409`), mandatory rejection comment (`422`), and manual `merge-resolve` feature tests in `tests/Feature/Moderation/VersionConflictResolutionTest.php`
+- [X] T111 [P] [US5] Write `translator` (`versions.review.translations`) vs. `reviewer` (`versions.review.content`) moderation scope boundary tests in `tests/Feature/Moderation/RoleScopedModerationAccessTest.php`
 
 ### Sub-Phase 7B: US5 Diff Service, DTO & Moderation FormRequests (3 Small Tasks)
 
-- [ ] T112 [P] [US5] Implement `VersionDiffData` DTO and `VersionDiffService` computing field-level before/after diffs and `hasBaseConflict` flag (`FR-012`) in `app/Features/Versioning/DTOs/VersionDiffData.php` and `app/Features/Versioning/Services/VersionDiffService.php`
-- [ ] T113 [P] [US5] Create `VersionDiffResource` in `app/Features/Versioning/Resources/VersionDiffResource.php`
-- [ ] T114 [P] [US5] Create `RejectVersionRequest`, `MergeResolveVersionRequest`, and `StoreVersionCommentRequest` under `app/Features/Versioning/Requests/`
+- [X] T112 [P] [US5] Implement `VersionDiffData` DTO and `VersionDiffService` computing field-level before/after diffs and `hasBaseConflict` flag (`FR-012`) in `app/Features/Versioning/DTOs/VersionDiffData.php` and `app/Features/Versioning/Services/VersionDiffService.php`
+- [X] T113 [P] [US5] Create `VersionDiffResource` in `app/Features/Versioning/Resources/VersionDiffResource.php`
+- [X] T114 [P] [US5] Create `RejectVersionRequest`, `MergeResolveVersionRequest`, and `StoreVersionCommentRequest` under `app/Features/Versioning/Requests/`
 
 ### Sub-Phase 7C: US5 Transactional Moderation Actions (4 Small Tasks)
 
-- [ ] T115 [US5] Implement `ApproveVersion` Action (`DB::transaction` + `lockForUpdate()` on target & versions: checks soft-delete, verifies `base_version_id === latestApprovedVersion.id` else throws `StaleBaseVersionConflictException`, enforces `EnsureAnswerPublishableService` when answer-scoped, promotes `snapshot` to live model, notifies submitter) in `app/Features/Versioning/Actions/ApproveVersion.php`
-- [ ] T116 [P] [US5] Implement `RejectVersion` Action (`DB::transaction`: requires `rejection` or `change_request` `VersionComment`, marks `rejected`, notifies submitter `FR-014`) in `app/Features/Versioning/Actions/RejectVersion.php`
-- [ ] T117 [US5] Implement `MergeResolveVersionConflict` Action (Q2: creates & approves new merged `Version` based on current latest approved version and marks stale proposal `rejected` with mandatory explanatory `VersionComment` inside one `DB::transaction`) in `app/Features/Versioning/Actions/MergeResolveVersionConflict.php`
-- [ ] T118 [P] [US5] Implement `AddVersionComment` Action (`general`, `change_request`, `rejection`) in `app/Features/Versioning/Actions/AddVersionComment.php`
+- [X] T115 [US5] Implement `ApproveVersion` Action (`DB::transaction` + `lockForUpdate()` on target & versions: checks soft-delete, verifies `base_version_id === latestApprovedVersion.id` else throws `StaleBaseVersionConflictException`, enforces `EnsureAnswerPublishableService` when answer-scoped, promotes `snapshot` to live model, notifies submitter) in `app/Features/Versioning/Actions/ApproveVersion.php`
+- [X] T116 [P] [US5] Implement `RejectVersion` Action (`DB::transaction`: requires `rejection` or `change_request` `VersionComment`, marks `rejected`, notifies submitter `FR-014`) in `app/Features/Versioning/Actions/RejectVersion.php`
+- [X] T117 [US5] Implement `MergeResolveVersionConflict` Action (Q2: creates & approves new merged `Version` based on current latest approved version and marks stale proposal `rejected` with mandatory explanatory `VersionComment` inside one `DB::transaction`) in `app/Features/Versioning/Actions/MergeResolveVersionConflict.php`
+- [X] T118 [P] [US5] Implement `AddVersionComment` Action (`general`, `change_request`, `rejection`) in `app/Features/Versioning/Actions/AddVersionComment.php`
 
 ### Sub-Phase 7D: US5 Moderation API & Editorial Diff Studio Inertia UI (4 Small Tasks)
 
-- [ ] T119 [P] [US5] Implement thin `VersionModerationController` (`index`, `compare`, `approve`, `reject`, `mergeResolve`, `storeComment`) in `app/Features/Versioning/Controllers/VersionModerationController.php`
-- [ ] T120 [US5] Implement thin Inertia `ModerationStudioController` (`index`, `show`) in `app/Features/Versioning/Controllers/ModerationStudioController.php`, register permission-guarded `/api/v1/admin/moderation/*` and `/admin/moderation*` routes, and regenerate Wayfinder actions
-- [ ] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/components/moderation/side-by-side-snapshot-diff.tsx`
-- [ ] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index.tsx`) and Editorial Diff Studio (`admin/moderation/show.tsx`) in `resources/js/pages/admin/moderation/index.tsx` and `resources/js/pages/admin/moderation/show.tsx`
+- [X] T119 [P] [US5] Implement thin `VersionModerationController` (`index`, `compare`, `approve`, `reject`, `mergeResolve`, `storeComment`) in `app/Features/Versioning/Controllers/VersionModerationController.php`
+- [X] T120 [US5] Implement thin Inertia `ModerationStudioController` (`index`, `show`) in `app/Features/Versioning/Controllers/ModerationStudioController.php`, register permission-guarded `/api/v1/admin/moderation/*` and `/admin/moderation*` routes, and regenerate Wayfinder actions
+- [X] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/components/moderation/side-by-side-snapshot-diff.tsx`
+- [X] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index.tsx`) and Editorial Diff Studio (`admin/moderation/show.tsx`) in `resources/js/pages/admin/moderation/index.tsx` and `resources/js/pages/admin/moderation/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 5 Editorial Diff Studio, atomic version promotion, Q2 conflict resolution, and `translator`/`reviewer` queue scoping pass all tests.
 

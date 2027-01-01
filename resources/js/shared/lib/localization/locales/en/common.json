@@ -29,6 +29,7 @@
         "paginationAriaLabel": "Pagination",
         "questions": "Questions",
         "mySubmissions": "My Submissions",
+        "moderationQueue": "Moderation Queue",
         "dashboard": "Dashboard",
         "dbmlStudio": "DBML Studio",
         "profile": "Profile",
@@ -147,6 +148,50 @@
             "submitEditButton": "Submit edit proposal",
             "submitTranslationButton": "Submit translation proposal",
             "submittingButton": "Submitting..."
+        }
+    },
+    "moderation": {
+        "queueTitle": "Editorial Moderation Queue",
+        "queueSubtitle": "Inspect pending revision proposals, compare field-level snapshots, and record scholarly review decisions.",
+        "scopeFullBadge": "Full Content & Translation Scope",
+        "scopeTranslationsBadge": "Translation Review Scope",
+        "backToQueue": "Back to Moderation Queue",
+        "openDiffStudio": "Open Diff Studio",
+        "emptyQueue": "No version proposals match the selected moderation filter.",
+        "initialQuestionsHeading": "Pending Initial Questions",
+        "initialAnswersHeading": "Pending Initial Answers",
+        "studioTitle": "Editorial Diff Studio",
+        "diff": {
+            "heading": "Side-by-Side Snapshot Comparison",
+            "baseColumn": "Base Snapshot",
+            "liveColumn": "Current Live Approved",
+            "proposedColumn": "Proposed Snapshot",
+            "unchangedBadge": "Unchanged",
+            "changedBadge": "Modified",
+            "conflictedBadge": "Conflict",
+            "conflictAlertTitle": "Stale Base Version Conflict Detected",
+            "conflictAlertBody": "A newer approved revision (#{{latest}}) superseded this proposal's base version. Direct approval is blocked; either reject with a change request or resolve manually via a merged snapshot.",
+            "deletedAlertTitle": "Target Record Archived (Soft-Deleted)",
+            "deletedAlertBody": "The underlying entity was soft-deleted while this proposal was pending. Direct promotion is blocked to preserve historical integrity.",
+            "unpublishableAlertTitle": "Answer Completeness Gate Not Yet Met",
+            "unpublishableAlertBody": "Approving this revision requires short answer, detailed answer, and at least one translated methodology step ({{missing}})."
+        },
+        "decisions": {
+            "approveHeading": "Approve & Promote Snapshot",
+            "approveDescription": "Atomically promotes this snapshot onto the live published record and notifies the contributor.",
+            "approveButton": "Approve version",
+            "approvingButton": "Approving...",
+            "rejectHeading": "Reject or Request Changes",
+            "commentTypeLabel": "Decision type",
+            "feedbackBodyLabel": "Mandatory editorial feedback (minimum 10 characters)",
+            "feedbackPlaceholder": "Explain the required citation, methodological adjustment, or reason for rejection...",
+            "rejectButton": "Record rejection / change request",
+            "mergeHeading": "Manual Conflict Merge Resolution",
+            "mergeDescription": "Compose the merged fields based on the latest approved revision; this creates a new approved version and marks the stale proposal rejected with your note.",
+            "mergeNoteLabel": "Explanatory merge note for contributor (minimum 10 characters)",
+            "mergeButton": "Create & approve merged version",
+            "commentComposerHeading": "Add Editorial Review Comment",
+            "addCommentButton": "Post comment"
         }
     }
 }

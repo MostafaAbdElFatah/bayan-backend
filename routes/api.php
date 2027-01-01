@@ -12,6 +12,7 @@ use App\Features\Tags\Controllers\TagController;
 use App\Features\Versioning\Controllers\InitialSubmissionModerationController;
 use App\Features\Versioning\Controllers\MySubmissionsController;
 use App\Features\Versioning\Controllers\VersionController;
+use App\Features\Versioning\Controllers\VersionModerationController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,17 @@ Route::middleware(['auth:sanctum', 'verified', RateLimiterType::PUBLIC_READ->mid
     ->group(function (): void {
         Route::get('/me/submissions', [MySubmissionsController::class, 'index'])
             ->name('me.submissions.index');
+
+        Route::prefix('/admin/moderation')
+            ->name('admin.moderation.')
+            ->middleware('permission:versions.review.content|versions.review.translations')
+            ->group(function (): void {
+                Route::get('/versions', [VersionModerationController::class, 'index'])
+                    ->name('versions.index');
+                Route::get('/versions/{version}/compare', [VersionModerationController::class, 'compare'])
+                    ->whereNumber('version')
+                    ->name('versions.compare');
+            });
     });
 
 Route::middleware(['auth:sanctum', 'verified', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
@@ -104,5 +116,21 @@ Route::middleware(['auth:sanctum', 'verified', RateLimiterType::AUTHENTICATED_WR
                     ->whereNumber('answer')
                     ->middleware('permission:answers.moderate')
                     ->name('answers.reject');
+
+                Route::middleware('permission:versions.review.content|versions.review.translations')
+                    ->group(function (): void {
+                        Route::post('/versions/{version}/approve', [VersionModerationController::class, 'approve'])
+                            ->whereNumber('version')
+                            ->name('versions.approve');
+                        Route::post('/versions/{version}/reject', [VersionModerationController::class, 'reject'])
+                            ->whereNumber('version')
+                            ->name('versions.reject');
+                        Route::post('/versions/{version}/merge-resolve', [VersionModerationController::class, 'mergeResolve'])
+                            ->whereNumber('version')
+                            ->name('versions.merge-resolve');
+                        Route::post('/versions/{version}/comments', [VersionModerationController::class, 'storeComment'])
+                            ->whereNumber('version')
+                            ->name('versions.comments.store');
+                    });
             });
     });

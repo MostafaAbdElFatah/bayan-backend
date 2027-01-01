@@ -8,6 +8,7 @@ use App\Features\Dbml\Controllers\DbmlStudioController;
 use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
+use App\Features\Versioning\Controllers\ModerationStudioController;
 use App\Features\Versioning\Controllers\MySubmissionsPageController;
 use App\Features\Versioning\Controllers\VersionHistoryController;
 use App\Shared\Enums\RateLimiterType;
@@ -35,6 +36,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::get('/my/submissions', [MySubmissionsPageController::class, 'index'])
         ->name('submissions.index');
+
+    Route::prefix('/admin/moderation')
+        ->name('admin.moderation.')
+        ->group(function (): void {
+            Route::get('/', [ModerationStudioController::class, 'index'])
+                ->middleware('permission:versions.review.content|versions.review.translations|questions.moderate|answers.moderate')
+                ->name('index');
+            Route::get('/versions/{version}', [ModerationStudioController::class, 'show'])
+                ->whereNumber('version')
+                ->middleware('permission:versions.review.content|versions.review.translations')
+                ->name('show');
+        });
 
     Route::middleware(RateLimiterType::AUTHENTICATED_WRITE->middleware())->group(function (): void {
         Route::get('/questions/create', [ContributorQuestionController::class, 'create'])
@@ -73,6 +86,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/versions', [VersionHistoryController::class, 'store'])
             ->middleware('permission:versions.propose|translations.submit')
             ->name('versions.store');
+
+        Route::prefix('/admin/moderation/versions/{version}')
+            ->whereNumber('version')
+            ->name('admin.moderation.versions.')
+            ->middleware('permission:versions.review.content|versions.review.translations')
+            ->group(function (): void {
+                Route::post('/approve', [ModerationStudioController::class, 'approve'])
+                    ->name('approve');
+                Route::post('/reject', [ModerationStudioController::class, 'reject'])
+                    ->name('reject');
+                Route::post('/merge-resolve', [ModerationStudioController::class, 'mergeResolve'])
+                    ->name('merge-resolve');
+                Route::post('/comments', [ModerationStudioController::class, 'storeComment'])
+                    ->name('comments.store');
+            });
     });
 });
 
