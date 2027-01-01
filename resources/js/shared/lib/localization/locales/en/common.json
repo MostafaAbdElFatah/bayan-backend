@@ -30,6 +30,9 @@
         "questions": "Questions",
         "mySubmissions": "My Submissions",
         "moderationQueue": "Moderation Queue",
+        "taxonomyGovernance": "Taxonomy & Languages",
+        "userGovernance": "Users & Access",
+        "roleGovernance": "Roles & Permissions",
         "dashboard": "Dashboard",
         "dbmlStudio": "DBML Studio",
         "profile": "Profile",
@@ -192,6 +195,96 @@
             "mergeButton": "Create & approve merged version",
             "commentComposerHeading": "Add Editorial Review Comment",
             "addCommentButton": "Post comment"
+        }
+    },
+    "governance": {
+        "common": {
+            "saving": "Saving...",
+            "delete": "Delete",
+            "active": "Active",
+            "inactive": "Inactive",
+            "defaultBadge": "Default",
+            "systemProtectedBadge": "Protected System Role",
+            "customRoleBadge": "Custom Role"
+        },
+        "taxonomy": {
+            "pageTitle": "Languages, Taxonomy & Related Questions",
+            "pageSubtitle": "Configure active platform locales, cycle-free hierarchical categories, multilingual tags, and canonical bidirectional related-question links.",
+            "tabs": {
+                "languages": "Languages",
+                "categories": "Categories",
+                "tags": "Tags",
+                "related": "Related Questions"
+            },
+            "languages": {
+                "createHeading": "Add Platform Language",
+                "codeLabel": "Locale code (e.g. fr, tr)",
+                "nameLabel": "Display name",
+                "directionLabel": "Reading direction",
+                "makeDefaultLabel": "Set as default active language",
+                "createButton": "Add language",
+                "setDefaultButton": "Make default",
+                "activateButton": "Activate",
+                "deactivateButton": "Deactivate",
+                "defaultLockedHint": "Current default language (protected)"
+            },
+            "categories": {
+                "createHeading": "Create Hierarchical Category",
+                "slugLabel": "Category slug",
+                "typeLabel": "Entity scope",
+                "typeQuestion": "Question Category",
+                "typeAnswer": "Answer Category",
+                "parentLabel": "Parent category (optional)",
+                "rootOption": "Root category (no parent)",
+                "translationNamePlaceholder": "Localized category name",
+                "translationDescPlaceholder": "Optional localized overview",
+                "createButton": "Create category",
+                "empty": "No categories configured yet."
+            },
+            "tags": {
+                "createHeading": "Create Multilingual Tag",
+                "slugLabel": "Tag slug",
+                "translationNamePlaceholder": "Localized tag label",
+                "createButton": "Create tag",
+                "empty": "No tags configured yet."
+            },
+            "related": {
+                "createHeading": "Link Bidirectional Related Questions",
+                "sourceQuestionLabel": "First question",
+                "targetQuestionLabel": "Related question",
+                "selectPlaceholder": "Select a question...",
+                "linkButton": "Link questions",
+                "unlinkButton": "Unlink",
+                "empty": "No related-question links configured yet."
+            }
+        },
+        "users": {
+            "pageTitle": "User Accounts & Authorization Governance",
+            "pageSubtitle": "Manage account active status, multi-role assignments, and optional granular direct permissions.",
+            "searchPlaceholder": "Filter by name or email...",
+            "allRolesFilter": "All roles",
+            "anonymizedBadge": "Anonymized",
+            "assignedRolesHeading": "Assigned Roles",
+            "directPermissionsHeading": "Optional Direct Permissions",
+            "directPermissionsLockedHint": "Requires roles.manage authority to modify direct permissions.",
+            "superAdminLockedHint": "Protected super-admin account (only active super-admins may modify).",
+            "saveAuthButton": "Save authorization",
+            "activateUserButton": "Activate account",
+            "deactivateUserButton": "Deactivate account",
+            "anonymizeUserButton": "Anonymize PII",
+            "empty": "No user accounts match the current filter."
+        },
+        "roles": {
+            "pageTitle": "Roles & 19-Permission Matrix",
+            "pageSubtitle": "Inspect the 5 protected system roles, define custom editorial roles, and map code-defined domain capabilities.",
+            "createHeading": "Create Custom Editorial Role",
+            "roleNameLabel": "Role slug (lowercase kebab-case)",
+            "roleNamePlaceholder": "e.g. taxonomy-curator",
+            "createButton": "Create custom role",
+            "savePermissionsButton": "Save role permissions",
+            "deleteRoleButton": "Delete role",
+            "usersAssignedCount": "{{count}} user(s)",
+            "systemRoleReadOnlyNotice": "Baseline system role — protected against renaming, deletion, or baseline permission tampering (409 SYSTEM_ROLE_PROTECTED)."
         }
     }
 }

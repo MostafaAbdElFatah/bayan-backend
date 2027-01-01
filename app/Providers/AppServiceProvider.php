@@ -8,6 +8,7 @@ use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Models\AnswerTranslation;
 use App\Features\Answers\Models\ResponseMethodologyStep;
 use App\Features\Answers\Models\ResponseMethodologyStepTranslation;
+use App\Features\Auth\Policies\RolePolicy;
 use App\Features\Categories\Models\CategoryTranslation;
 use App\Features\Comments\Models\Comment;
 use App\Features\Questions\Models\Question;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -53,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureInertiaViewFinder();
         $this->configureMorphMap();
+        $this->configurePolicies();
         $this->configureSuperAdminGate();
         $this->configureApiDocsGate();
         $this->configureRateLimiting();
@@ -73,6 +76,14 @@ class AppServiceProvider extends ServiceProvider
 
             return new FeaturePageViewFinder($files, $paths, $extensions);
         });
+    }
+
+    /**
+     * Bind explicit policies for third-party models outside `App\Features\*\Models`.
+     */
+    protected function configurePolicies(): void
+    {
+        Gate::policy(Role::class, RolePolicy::class);
     }
 
     /**

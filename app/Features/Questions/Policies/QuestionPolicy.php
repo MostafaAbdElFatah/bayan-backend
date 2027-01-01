@@ -102,6 +102,14 @@ final class QuestionPolicy
     }
 
     /**
+     * Determine whether the user can manage canonical bidirectional related-question links (`related-questions.manage`).
+     */
+    public function manageRelated(User $user): bool
+    {
+        return $this->hasPermission($user, PermissionName::RelatedQuestionsManage);
+    }
+
+    /**
      * Determine whether the user can soft-delete the question.
      *
      * Moderators (questions.moderate) can soft-delete any non-trashed question; contributors

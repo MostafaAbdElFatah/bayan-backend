@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use App\Features\Answers\Controllers\ContributorAnswerController;
+use App\Features\Auth\Controllers\RoleManagementController;
+use App\Features\Categories\Controllers\TaxonomyManagementController;
 use App\Features\Comments\Controllers\ContributorCommentController;
 use App\Features\Dbml\Controllers\DbmlStudioController;
 use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
+use App\Features\Users\Controllers\UserManagementController;
 use App\Features\Versioning\Controllers\ModerationStudioController;
 use App\Features\Versioning\Controllers\MySubmissionsPageController;
 use App\Features\Versioning\Controllers\VersionHistoryController;
@@ -48,6 +51,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('permission:versions.review.content|versions.review.translations')
                 ->name('show');
         });
+
+    Route::get('/admin/taxonomy', [TaxonomyManagementController::class, 'index'])
+        ->middleware('permission:languages.manage|categories.manage|tags.manage|related-questions.manage')
+        ->name('admin.taxonomy.index');
+    Route::get('/admin/users', [UserManagementController::class, 'index'])
+        ->middleware('permission:users.manage')
+        ->name('admin.users.index');
+    Route::get('/admin/roles', [RoleManagementController::class, 'index'])
+        ->middleware('permission:roles.manage')
+        ->name('admin.roles.index');
 
     Route::middleware(RateLimiterType::AUTHENTICATED_WRITE->middleware())->group(function (): void {
         Route::get('/questions/create', [ContributorQuestionController::class, 'create'])

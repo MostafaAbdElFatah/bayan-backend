@@ -30,6 +30,9 @@
         "questions": "الأسئلة",
         "mySubmissions": "مشاركاتي",
         "moderationQueue": "قائمة المراجعة التحريرية",
+        "taxonomyGovernance": "التصنيفات واللغات",
+        "userGovernance": "المستخدمون والصلاحيات",
+        "roleGovernance": "الأدوار ومصفوفة الصلاحيات",
         "dashboard": "لوحة التحكم",
         "dbmlStudio": "استوديو DBML",
         "profile": "الملف الشخصي",
@@ -192,6 +195,96 @@
             "mergeButton": "إنشاء واعتماد الإصدار المدمج",
             "commentComposerHeading": "إضافة تعليق مراجعة تحريري",
             "addCommentButton": "إرسال التعليق"
+        }
+    },
+    "governance": {
+        "common": {
+            "saving": "جارٍ الحفظ...",
+            "delete": "حذف",
+            "active": "نشط",
+            "inactive": "معطَّل",
+            "defaultBadge": "الافتراضية",
+            "systemProtectedBadge": "دور نظام محمي",
+            "customRoleBadge": "دور مخصص"
+        },
+        "taxonomy": {
+            "pageTitle": "إدارة اللغات والتصنيفات والوسوم والروابط",
+            "pageSubtitle": "أدِر لغات المنصة النشطة وشجرة التصنيفات الهرمية والوسوم متعددة اللغات وروابط الأسئلة ذات الصلة ثنائية الاتجاه.",
+            "tabs": {
+                "languages": "اللغات",
+                "categories": "التصنيفات",
+                "tags": "الوسوم",
+                "related": "الأسئلة المرتبطة"
+            },
+            "languages": {
+                "createHeading": "إضافة لغة جديدة للمنصة",
+                "codeLabel": "رمز اللغة (مثل fr أو tr)",
+                "nameLabel": "اسم العرض",
+                "directionLabel": "اتجاه القراءة",
+                "makeDefaultLabel": "تعيين بوصفها اللغة الافتراضية النشطة",
+                "createButton": "إضافة اللغة",
+                "setDefaultButton": "تعيين كافتراضية",
+                "activateButton": "تفعيل",
+                "deactivateButton": "تعطيل",
+                "defaultLockedHint": "اللغة الافتراضية الحالية (محمية من التعطيل أو الحذف)"
+            },
+            "categories": {
+                "createHeading": "إنشاء تصنيف هرمي جديد",
+                "slugLabel": "المعرِّف النصي (Slug)",
+                "typeLabel": "نطاق التصنيف",
+                "typeQuestion": "تصنيف أسئلة",
+                "typeAnswer": "تصنيف إجابات",
+                "parentLabel": "التصنيف الأب (اختياري)",
+                "rootOption": "تصنيف جذري (بدون أب)",
+                "translationNamePlaceholder": "اسم التصنيف المترجم",
+                "translationDescPlaceholder": "وصف مختصر اختياري",
+                "createButton": "إنشاء التصنيف",
+                "empty": "لا توجد تصنيفات مضافة بعد."
+            },
+            "tags": {
+                "createHeading": "إنشاء وسم متعدد اللغات",
+                "slugLabel": "المعرِّف النصي للوسم (Slug)",
+                "translationNamePlaceholder": "اسم الوسم المترجم",
+                "createButton": "إنشاء الوسم",
+                "empty": "لا توجد وسوم مضافة بعد."
+            },
+            "related": {
+                "createHeading": "ربط سؤالين بعلاقة ثنائية الاتجاه",
+                "sourceQuestionLabel": "السؤال الأول",
+                "targetQuestionLabel": "السؤال المرتبط",
+                "selectPlaceholder": "اختر سؤالاً...",
+                "linkButton": "ربط السؤالين",
+                "unlinkButton": "فك الارتباط",
+                "empty": "لا توجد روابط أسئلة ذات صلة مسجلة حالياً."
+            }
+        },
+        "users": {
+            "pageTitle": "إدارة حسابات المستخدمين وتفويض الصلاحيات",
+            "pageSubtitle": "تحكَّم في حالة تفعيل الحسابات وإسناد الأدوار المتعددة والصلاحيات المباشرة الاختيارية.",
+            "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني...",
+            "allRolesFilter": "جميع الأدوار",
+            "anonymizedBadge": "مجهول الهوية",
+            "assignedRolesHeading": "الأدوار المسندة",
+            "directPermissionsHeading": "الصلاحيات المباشرة الاختيارية",
+            "directPermissionsLockedHint": "يتطلب صلاحية roles.manage لتعديل الصلاحيات المباشرة.",
+            "superAdminLockedHint": "حساب مدير أعلى محمي (لا يعدّله إلا مدير أعلى نشط).",
+            "saveAuthButton": "حفظ التفويض",
+            "activateUserButton": "تفعيل الحساب",
+            "deactivateUserButton": "تعطيل الحساب",
+            "anonymizeUserButton": "إخفاء البيانات الشخصية",
+            "empty": "لا توجد حسابات مطابقة لمعايير التصفية."
+        },
+        "roles": {
+            "pageTitle": "الأدوار ومصفوفة الصلاحيات الـ ١٩",
+            "pageSubtitle": "استعرض أدوار النظام الخمسة المحمية، وأنشئ أدواراً تحريرية مخصصة مرتبطة بصلاحيات المجال المعرَّفة برمجياً.",
+            "createHeading": "إنشاء دور تحريري مخصص",
+            "roleNameLabel": "المعرِّف النصي للدور (أحرف لاتينية صغيرة وشرطات)",
+            "roleNamePlaceholder": "مثال: taxonomy-curator",
+            "createButton": "إنشاء الدور المخصص",
+            "savePermissionsButton": "حفظ صلاحيات الدور",
+            "deleteRoleButton": "حذف الدور",
+            "usersAssignedCount": "{{count}} مستخدمين",
+            "systemRoleReadOnlyNotice": "دور نظام أساسي — محمي من إعادة التسمية أو الحذف أو تعديل الصلاحيات المرجعية (409 SYSTEM_ROLE_PROTECTED)."
         }
     }
 }

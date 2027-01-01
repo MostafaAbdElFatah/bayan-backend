@@ -3,12 +3,19 @@
 declare(strict_types=1);
 
 use App\Features\Answers\Controllers\AnswerController;
+use App\Features\Auth\Controllers\AdminPermissionController;
+use App\Features\Auth\Controllers\AdminRoleController;
+use App\Features\Categories\Controllers\AdminCategoryController;
 use App\Features\Categories\Controllers\CategoryController;
 use App\Features\Comments\Controllers\CommentController;
+use App\Features\Languages\Controllers\AdminLanguageController;
 use App\Features\Languages\Controllers\LanguageController;
+use App\Features\Questions\Controllers\AdminRelatedQuestionController;
 use App\Features\Questions\Controllers\QuestionController;
 use App\Features\Questions\Controllers\SearchController;
+use App\Features\Tags\Controllers\AdminTagController;
 use App\Features\Tags\Controllers\TagController;
+use App\Features\Users\Controllers\AdminUserController;
 use App\Features\Versioning\Controllers\InitialSubmissionModerationController;
 use App\Features\Versioning\Controllers\MySubmissionsController;
 use App\Features\Versioning\Controllers\VersionController;
@@ -57,6 +64,29 @@ Route::middleware(['auth:sanctum', 'verified', RateLimiterType::PUBLIC_READ->mid
                 Route::get('/versions/{version}/compare', [VersionModerationController::class, 'compare'])
                     ->whereNumber('version')
                     ->name('versions.compare');
+            });
+
+        Route::prefix('/admin')
+            ->name('admin.')
+            ->group(function (): void {
+                Route::get('/languages', [AdminLanguageController::class, 'index'])
+                    ->middleware('permission:languages.manage')
+                    ->name('languages.index');
+                Route::get('/categories', [AdminCategoryController::class, 'index'])
+                    ->middleware('permission:categories.manage')
+                    ->name('categories.index');
+                Route::get('/tags', [AdminTagController::class, 'index'])
+                    ->middleware('permission:tags.manage')
+                    ->name('tags.index');
+                Route::get('/users', [AdminUserController::class, 'index'])
+                    ->middleware('permission:users.manage')
+                    ->name('users.index');
+                Route::get('/permissions', [AdminPermissionController::class, 'index'])
+                    ->middleware('permission:roles.manage')
+                    ->name('permissions.index');
+                Route::get('/roles', [AdminRoleController::class, 'index'])
+                    ->middleware('permission:roles.manage')
+                    ->name('roles.index');
             });
     });
 
@@ -132,5 +162,77 @@ Route::middleware(['auth:sanctum', 'verified', RateLimiterType::AUTHENTICATED_WR
                             ->whereNumber('version')
                             ->name('versions.comments.store');
                     });
+            });
+
+        Route::prefix('/admin')
+            ->name('admin.')
+            ->group(function (): void {
+                Route::middleware('permission:languages.manage')->group(function (): void {
+                    Route::post('/languages', [AdminLanguageController::class, 'store'])
+                        ->name('languages.store');
+                    Route::patch('/languages/{language}', [AdminLanguageController::class, 'update'])
+                        ->whereNumber('language')
+                        ->name('languages.update');
+                    Route::post('/languages/{language}/default', [AdminLanguageController::class, 'setDefault'])
+                        ->whereNumber('language')
+                        ->name('languages.default');
+                    Route::delete('/languages/{language}', [AdminLanguageController::class, 'destroy'])
+                        ->whereNumber('language')
+                        ->name('languages.destroy');
+                });
+
+                Route::middleware('permission:categories.manage')->group(function (): void {
+                    Route::post('/categories', [AdminCategoryController::class, 'store'])
+                        ->name('categories.store');
+                    Route::patch('/categories/{category}', [AdminCategoryController::class, 'update'])
+                        ->whereNumber('category')
+                        ->name('categories.update');
+                    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
+                        ->whereNumber('category')
+                        ->name('categories.destroy');
+                });
+
+                Route::middleware('permission:tags.manage')->group(function (): void {
+                    Route::post('/tags', [AdminTagController::class, 'store'])
+                        ->name('tags.store');
+                    Route::patch('/tags/{tag}', [AdminTagController::class, 'update'])
+                        ->whereNumber('tag')
+                        ->name('tags.update');
+                    Route::delete('/tags/{tag}', [AdminTagController::class, 'destroy'])
+                        ->whereNumber('tag')
+                        ->name('tags.destroy');
+                });
+
+                Route::middleware('permission:related-questions.manage')->group(function (): void {
+                    Route::post('/questions/{question}/related', [AdminRelatedQuestionController::class, 'store'])
+                        ->whereNumber('question')
+                        ->name('questions.related.store-body');
+                    Route::post('/questions/{question}/related/{relatedQuestion}', [AdminRelatedQuestionController::class, 'store'])
+                        ->whereNumber(['question', 'relatedQuestion'])
+                        ->name('questions.related.store');
+                    Route::delete('/questions/{question}/related/{relatedQuestion}', [AdminRelatedQuestionController::class, 'destroy'])
+                        ->whereNumber(['question', 'relatedQuestion'])
+                        ->name('questions.related.destroy');
+                });
+
+                Route::patch('/users/{user}', [AdminUserController::class, 'update'])
+                    ->whereNumber('user')
+                    ->middleware('permission:users.manage')
+                    ->name('users.update');
+                Route::put('/users/{user}/authorization', [AdminUserController::class, 'syncAuthorization'])
+                    ->whereNumber('user')
+                    ->middleware('permission:users.manage|roles.manage')
+                    ->name('users.authorization.sync');
+
+                Route::middleware('permission:roles.manage')->group(function (): void {
+                    Route::post('/roles', [AdminRoleController::class, 'store'])
+                        ->name('roles.store');
+                    Route::patch('/roles/{role}', [AdminRoleController::class, 'update'])
+                        ->whereNumber('role')
+                        ->name('roles.update');
+                    Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy'])
+                        ->whereNumber('role')
+                        ->name('roles.destroy');
+                });
             });
     });

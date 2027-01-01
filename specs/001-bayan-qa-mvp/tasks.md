@@ -293,38 +293,38 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 8A: US6 Automated Pest Governance & Spatie RBAC Matrix Tests (4 Small Tasks)
 
-- [ ] T123 [P] [US6] Write language CRUD, single-default invariant, and default-deactivation block (`409`) feature tests in `tests/Feature/Admin/LanguageManagementTest.php`
-- [ ] T124 [P] [US6] Write hierarchical category cycle prevention (`NoCategoryParentCycle`), tag CRUD, and canonical bidirectional `related_questions` feature tests in `tests/Feature/Admin/TaxonomyAndRelatedQuestionsTest.php`
-- [ ] T125 [P] [US6] Write user active-status, multi-role/direct-permission sync, non-`super-admin` escalation block (`403`), and last-`super-admin` lockout protection (`409`) feature tests in `tests/Feature/Admin/UserAuthorizationGovernanceTest.php`
-- [ ] T126 [P] [US6] Write custom Spatie Role CRUD, read-only `PermissionName` catalog listing, and 5-system-role deletion/rename block (`409 SYSTEM_ROLE_PROTECTED`) feature tests in `tests/Feature/Admin/SpatieRolePermissionManagementTest.php`
+- [X] T123 [P] [US6] Write language CRUD, single-default invariant, and default-deactivation block (`409`) feature tests in `tests/Feature/Admin/LanguageManagementTest.php`
+- [X] T124 [P] [US6] Write hierarchical category cycle prevention (`NoCategoryParentCycle`), tag CRUD, and canonical bidirectional `related_questions` feature tests in `tests/Feature/Admin/TaxonomyAndRelatedQuestionsTest.php`
+- [X] T125 [P] [US6] Write user active-status, multi-role/direct-permission sync, non-`super-admin` escalation block (`403`), and last-`super-admin` lockout protection (`409`) feature tests in `tests/Feature/Admin/UserAuthorizationGovernanceTest.php`
+- [X] T126 [P] [US6] Write custom Spatie Role CRUD, read-only `PermissionName` catalog listing, and 5-system-role deletion/rename block (`409 SYSTEM_ROLE_PROTECTED`) feature tests in `tests/Feature/Admin/SpatieRolePermissionManagementTest.php`
 
 ### Sub-Phase 8B: US6 Cycle Rule, Policies, Resources & FormRequests (7 Small Tasks)
 
-- [ ] T127 [P] [US6] Implement `NoCategoryParentCycle` rule (walks ancestor `parent_id` chain and checks matching `CategoryType`, `FR-005`) in `app/Features/Categories/Rules/NoCategoryParentCycle.php` and unit test in `tests/Unit/Rules/NoCategoryParentCycleTest.php`
-- [ ] T128 [P] [US6] Create `app/Features/Languages/Policies/LanguagePolicy.php`, `app/Features/Categories/Policies/CategoryPolicy.php`, and `app/Features/Tags/Policies/TagPolicy.php` checking `languages.manage`, `categories.manage`, and `tags.manage` permissions
-- [ ] T129 [P] [US6] Create `UserPolicy` and `RolePolicy` enforcing `users.manage` vs. `roles.manage`, blocking non-`super-admin` mutations on `super-admin` users, and protecting the 5 `RoleName` system roles in `app/Features/Users/Policies/UserPolicy.php` and `app/Features/Auth/Policies/RolePolicy.php`
-- [ ] T130 [P] [US6] Create `RoleResource`, `PermissionResource`, and `AdminUserResource` in `app/Features/Auth/Resources/RoleResource.php`, `app/Features/Auth/Resources/PermissionResource.php`, and `app/Features/Users/Resources/AdminUserResource.php`
-- [ ] T131 [P] [US6] Create `StoreLanguageRequest` and `UpdateLanguageRequest` in `app/Features/Languages/Requests/StoreLanguageRequest.php` and `app/Features/Languages/Requests/UpdateLanguageRequest.php`
-- [ ] T132 [P] [US6] Create `app/Features/Categories/Requests/{StoreCategoryRequest,UpdateCategoryRequest}.php`, `app/Features/Tags/Requests/{StoreTagRequest,UpdateTagRequest}.php`, and `app/Features/Questions/Requests/LinkRelatedQuestionRequest.php`
-- [ ] T133 [P] [US6] Create `app/Features/Users/Requests/{UpdateUserStatusRequest,SyncUserAuthorizationRequest}.php` and `app/Features/Auth/Requests/{StoreCustomRoleRequest,UpdateCustomRoleRequest}.php` (validating permissions strictly against `App\Shared\Enums\PermissionName` enum cases)
+- [X] T127 [P] [US6] Implement `NoCategoryParentCycle` rule (walks ancestor `parent_id` chain and checks matching `CategoryType`, `FR-005`) in `app/Features/Categories/Rules/NoCategoryParentCycle.php` and unit test in `tests/Unit/Rules/NoCategoryParentCycleTest.php`
+- [X] T128 [P] [US6] Create `app/Features/Languages/Policies/LanguagePolicy.php`, `app/Features/Categories/Policies/CategoryPolicy.php`, and `app/Features/Tags/Policies/TagPolicy.php` checking `languages.manage`, `categories.manage`, and `tags.manage` permissions
+- [X] T129 [P] [US6] Create `UserPolicy` and `RolePolicy` enforcing `users.manage` vs. `roles.manage`, blocking non-`super-admin` mutations on `super-admin` users, and protecting the 5 `RoleName` system roles in `app/Features/Users/Policies/UserPolicy.php` and `app/Features/Auth/Policies/RolePolicy.php`
+- [X] T130 [P] [US6] Create `RoleResource`, `PermissionResource`, and `AdminUserResource` in `app/Features/Auth/Resources/RoleResource.php`, `app/Features/Auth/Resources/PermissionResource.php`, and `app/Features/Users/Resources/AdminUserResource.php`
+- [X] T131 [P] [US6] Create `StoreLanguageRequest` and `UpdateLanguageRequest` in `app/Features/Languages/Requests/StoreLanguageRequest.php` and `app/Features/Languages/Requests/UpdateLanguageRequest.php`
+- [X] T132 [P] [US6] Create `app/Features/Categories/Requests/{StoreCategoryRequest,UpdateCategoryRequest}.php`, `app/Features/Tags/Requests/{StoreTagRequest,UpdateTagRequest}.php`, and `app/Features/Questions/Requests/LinkRelatedQuestionRequest.php`
+- [X] T133 [P] [US6] Create `app/Features/Users/Requests/{UpdateUserStatusRequest,SyncUserAuthorizationRequest}.php` and `app/Features/Auth/Requests/{StoreCustomRoleRequest,UpdateCustomRoleRequest}.php` (validating permissions strictly against `App\Shared\Enums\PermissionName` enum cases)
 
 ### Sub-Phase 8C: US6 Small Focused Governance & Spatie Role Actions (6 Small Tasks)
 
-- [ ] T134 [P] [US6] Implement `CreateLanguage`, `UpdateLanguage`, and `SetDefaultLanguage` Actions (`DB::transaction` + `lockForUpdate()`, throws `DefaultLanguageProtectedException` if deactivating current default) under `app/Features/Languages/Actions/`
-- [ ] T135 [P] [US6] Implement `CreateCategory`, `UpdateCategory`, and `DeleteCategory` Actions (recording translation `Version #1`) under `app/Features/Categories/Actions/`
-- [ ] T136 [P] [US6] Implement `CreateTag`, `UpdateTag`, and `DeleteTag` Actions under `app/Features/Tags/Actions/` and `SyncRelatedQuestions` (canonical `(min_id, max_id)` pair) under `app/Features/Questions/Actions/SyncRelatedQuestions.php`
-- [ ] T137 [P] [US6] Implement `UpdateUserStatus` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException` and revokes active sessions on deactivation) in `app/Features/Users/Actions/UpdateUserStatus.php`
-- [ ] T138 [P] [US6] Implement `SyncUserAuthorization` Action (`DB::transaction` + `lockForUpdate()`: syncs Spatie roles & direct permissions, blocks non-`super-admin` granting `super-admin`, enforces `LastSuperAdminProtectedException`, flushes `PermissionRegistrar`) in `app/Features/Users/Actions/SyncUserAuthorization.php`
-- [ ] T139 [P] [US6] Implement `CreateCustomRole`, `UpdateRolePermissions`, and `DeleteCustomRole` Actions (throwing `SystemRoleProtectedException` on any of the 5 `RoleName` baseline roles and flushing `PermissionRegistrar`) under `app/Features/Auth/Actions/`
+- [X] T134 [P] [US6] Implement `CreateLanguage`, `UpdateLanguage`, and `SetDefaultLanguage` Actions (`DB::transaction` + `lockForUpdate()`, throws `DefaultLanguageProtectedException` if deactivating current default) under `app/Features/Languages/Actions/`
+- [X] T135 [P] [US6] Implement `CreateCategory`, `UpdateCategory`, and `DeleteCategory` Actions (recording translation `Version #1`) under `app/Features/Categories/Actions/`
+- [X] T136 [P] [US6] Implement `CreateTag`, `UpdateTag`, and `DeleteTag` Actions under `app/Features/Tags/Actions/` and `SyncRelatedQuestions` (canonical `(min_id, max_id)` pair) under `app/Features/Questions/Actions/SyncRelatedQuestions.php`
+- [X] T137 [P] [US6] Implement `UpdateUserStatus` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException` and revokes active sessions on deactivation) in `app/Features/Users/Actions/UpdateUserStatus.php`
+- [X] T138 [P] [US6] Implement `SyncUserAuthorization` Action (`DB::transaction` + `lockForUpdate()`: syncs Spatie roles & direct permissions, blocks non-`super-admin` granting `super-admin`, enforces `LastSuperAdminProtectedException`, flushes `PermissionRegistrar`) in `app/Features/Users/Actions/SyncUserAuthorization.php`
+- [X] T139 [P] [US6] Implement `CreateCustomRole`, `UpdateRolePermissions`, and `DeleteCustomRole` Actions (throwing `SystemRoleProtectedException` on any of the 5 `RoleName` baseline roles and flushing `PermissionRegistrar`) under `app/Features/Auth/Actions/`
 
 ### Sub-Phase 8D: US6 Governance Controllers, Routes & Inertia UI (6 Small Tasks)
 
-- [ ] T140 [P] [US6] Implement thin `app/Features/Languages/Controllers/AdminLanguageController.php`, `app/Features/Categories/Controllers/AdminCategoryController.php`, `app/Features/Tags/Controllers/AdminTagController.php`, and `app/Features/Questions/Controllers/AdminRelatedQuestionController.php`
-- [ ] T141 [P] [US6] Implement thin `app/Features/Users/Controllers/AdminUserController.php` (`index`, `update`, `syncAuthorization`), `app/Features/Auth/Controllers/AdminRoleController.php` (`index`, `store`, `update`, `destroy`), and `app/Features/Auth/Controllers/AdminPermissionController.php` (`index`)
-- [ ] T142 [US6] Implement thin Inertia `app/Features/Categories/Controllers/TaxonomyManagementController.php`, `app/Features/Users/Controllers/UserManagementController.php`, and `app/Features/Auth/Controllers/RoleManagementController.php`, register permission-guarded `/api/v1/admin/*` and `/admin/{taxonomy,users,roles}` routes, and regenerate Wayfinder actions
-- [ ] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/pages/admin/taxonomy/index.tsx`
-- [ ] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/pages/admin/users/index.tsx`
-- [ ] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/pages/admin/roles/index.tsx`
+- [X] T140 [P] [US6] Implement thin `app/Features/Languages/Controllers/AdminLanguageController.php`, `app/Features/Categories/Controllers/AdminCategoryController.php`, `app/Features/Tags/Controllers/AdminTagController.php`, and `app/Features/Questions/Controllers/AdminRelatedQuestionController.php`
+- [X] T141 [P] [US6] Implement thin `app/Features/Users/Controllers/AdminUserController.php` (`index`, `update`, `syncAuthorization`), `app/Features/Auth/Controllers/AdminRoleController.php` (`index`, `store`, `update`, `destroy`), and `app/Features/Auth/Controllers/AdminPermissionController.php` (`index`)
+- [X] T142 [US6] Implement thin Inertia `app/Features/Categories/Controllers/TaxonomyManagementController.php`, `app/Features/Users/Controllers/UserManagementController.php`, and `app/Features/Auth/Controllers/RoleManagementController.php`, register permission-guarded `/api/v1/admin/*` and `/admin/{taxonomy,users,roles}` routes, and regenerate Wayfinder actions
+- [X] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/pages/admin/taxonomy/index.tsx`
+- [X] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/pages/admin/users/index.tsx`
+- [X] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/pages/admin/roles/index.tsx`
 
 **Checkpoint (STOP & Review)**: All 6 User Stories and all 21 Functional Requirements (`FR-001`–`FR-021`) are implemented, reviewed, and independently verified.
 
