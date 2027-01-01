@@ -233,9 +233,9 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 6B: US4 Snapshot DTO, Policy & Validation Request (3 Small Tasks)
 
-- [ ] T101 [P] [US4] Create typed `readonly` snapshot validator/normalizer `VersionSnapshotSchema` covering all 9 versionable morph aliases in `app/Features/Versioning/DTOs/VersionSnapshotSchema.php` and unit test in `tests/Unit/DTOs/VersionSnapshotSchemaTest.php`
-- [ ] T102 [P] [US4] Create `VersionPolicy` (`viewHistory`, `viewSnapshot`, `propose`, `review`) distinguishing `versions.review.translations` (`translator` on `*_translation` targets) from `versions.review.content` (`reviewer`/`admin`/`super-admin` on all targets) in `app/Features/Versioning/Policies/VersionPolicy.php`
-- [ ] T103 [US4] Create `StoreVersionProposalRequest` validating `versionable_type`, live/non-deleted target existence, `base_version_id`, and typed `snapshot` payload in `app/Features/Versioning/Requests/StoreVersionProposalRequest.php`
+- [X] T101 [P] [US4] Create typed `readonly` snapshot validator/normalizer `VersionSnapshotSchema` covering all 9 versionable morph aliases in `app/Features/Versioning/DTOs/VersionSnapshotSchema.php` and unit test in `tests/Unit/DTOs/VersionSnapshotSchemaTest.php`
+- [X] T102 [P] [US4] Create `VersionPolicy` (`viewHistory`, `viewSnapshot`, `propose`, `review`) distinguishing `versions.review.translations` (`translator` on `*_translation` targets) from `versions.review.content` (`reviewer`/`admin`/`super-admin` on all targets) in `app/Features/Versioning/Policies/VersionPolicy.php`
+- [X] T103 [US4] Create `StoreVersionProposalRequest` validating `versionable_type`, live/non-deleted target existence, `base_version_id`, and typed `snapshot` payload in `app/Features/Versioning/Requests/StoreVersionProposalRequest.php`
 
 ### Sub-Phase 6C: US4 Edit Proposal Action, Resources & Endpoints + UI (4 Small Tasks)
 
