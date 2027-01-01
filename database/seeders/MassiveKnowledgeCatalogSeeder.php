@@ -626,7 +626,7 @@ class MassiveKnowledgeCatalogSeeder extends Seeder
      * Choose translation locales per entry, intentionally keeping ~22 approved questions
      * Arabic-only so Q3 Fallback Translation Banner can be verified naturally in the UI.
      *
-     * @return list<string>
+     * @return list<'ar'|'en'|'fr'|'tr'|'ur'|'id'>
      */
     private function resolveLocalesForEntry(int $topicIndex, int $angleIndex, ContentStatus $status): array
     {
@@ -718,7 +718,7 @@ class MassiveKnowledgeCatalogSeeder extends Seeder
 
     /**
      * @param  list<array<string, mixed>>  $rows
-     * @param  list<string>  $uniqueBy
+     * @param  non-empty-list<non-empty-string>  $uniqueBy
      * @param  list<string>  $update
      */
     private function chunkedUpsert(string $table, array $rows, array $uniqueBy, array $update): void

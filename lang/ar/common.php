@@ -13,6 +13,7 @@ return [
 
     'default_language_protected' => 'لا يمكن تعطيل اللغة الافتراضية للمنصة أو حذفها.',
     'stale_base_version' => 'الإصدار المقترح مبني على نسخة معتمدة قديمة.',
+    'version_proposed' => 'تم إرسال مقترح المراجعة إلى قائمة التدقيق التحريري.',
 
     'notifications' => [
         'queued_subject' => 'بانتظار المراجعة: :type #:id (الإصدار :version)',

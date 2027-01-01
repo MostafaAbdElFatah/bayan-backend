@@ -23,16 +23,21 @@ class AnswerResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
+        $effectiveLanguageId = $this->effectiveActiveLanguageId($request);
+        $translation = $this->resolveApprovedTranslation(
+            $effectiveLanguageId,
+            fallbackToDefaultLanguage: $this->fallbackToDefaultLanguage,
+        );
         $answerTranslation = $translation instanceof AnswerTranslation ? $translation : null;
+        $stepLanguageId = $answerTranslation !== null ? $answerTranslation->language_id : $effectiveLanguageId;
 
         return [
             'id' => $this->id,
             'status' => $this->status->wireValue(),
-            'author' => $this->whenLoaded('author', fn (): array => [
+            'author' => $this->whenLoaded('author', fn (): ?array => $this->author !== null ? [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
-            ]),
+            ] : null),
             'translation' => $answerTranslation !== null ? [
                 'id' => $answerTranslation->id,
                 'language' => $answerTranslation->relationLoaded('language') ? [
@@ -44,13 +49,14 @@ class AnswerResource extends LocalizedJsonResource
                 'citation_anchors' => $this->extractCitationAnchors($answerTranslation->detailed_answer),
                 'reviewed_at' => $answerTranslation->reviewed_at?->toIso8601ZuluString(),
             ] : null,
-            'methodology_steps' => $this->whenLoaded('methodologySteps', function () {
+            'methodology_steps' => $this->whenLoaded('methodologySteps', function () use ($stepLanguageId) {
                 /** @var Collection<int, ResponseMethodologyStep> $steps */
                 $steps = $this->resource->getRelation('methodologySteps');
 
                 return MethodologyStepResource::collectionForLanguage(
                     $steps->sortBy('step_order')->values(),
-                    $this->activeLanguageId,
+                    $stepLanguageId,
+                    $this->fallbackToDefaultLanguage,
                 );
             }),
         ];

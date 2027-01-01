@@ -7,8 +7,11 @@ namespace App\Features\Users\Actions;
 use App\Features\Auth\Exceptions\LastSuperAdminProtectedException;
 use App\Features\Users\Models\User;
 use App\Shared\Enums\RoleName;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -24,9 +27,10 @@ final class DeactivateOrAnonymizeUser
     /**
      * Deactivate and anonymize a user account when historical records exist, or hard-delete clean accounts.
      *
-     * Locks active super-admin rows in deterministic primary-key order to prevent concurrent administrative
-     * lockout (LastSuperAdminProtectedException), detaches all Spatie roles and direct permissions, revokes
-     * passkeys/sessions/password-reset tokens, and either scrubs PII (`is_active = false`, soft-deletes via `deleted_at`)
+     * Acquires row-level `FOR UPDATE` locks across the target user and all active super-admin accounts in a
+     * single deterministic primary-key (`id ASC`) query to prevent concurrent AB-BA deadlocks and administrative
+     * lockout (LastSuperAdminProtectedException), detaches Spatie roles/permissions, revokes Sanctum API tokens,
+     * passkeys, sessions, and password-reset tokens, and either scrubs PII (`is_active = false`, soft-deletes)
      * or permanently force-deletes the user row when zero authored/translated/reviewed records reference it.
      *
      * @throws LastSuperAdminProtectedException
@@ -34,17 +38,10 @@ final class DeactivateOrAnonymizeUser
      */
     public function handle(User $targetUser): bool
     {
-        return DB::transaction(function () use ($targetUser): bool {
-            $lockedUser = User::query()
-                ->whereKey($targetUser->id)
-                ->lockForUpdate()
-                ->first();
+        $anonymizedPasswordHash = Hash::make(Str::password(64));
 
-            if (! $lockedUser instanceof User) {
-                throw (new ModelNotFoundException)->setModel(User::class, [$targetUser->id]);
-            }
-
-            $this->guardLastActiveSuperAdmin($lockedUser);
+        return DB::transaction(function () use ($targetUser, $anonymizedPasswordHash): bool {
+            $lockedUser = $this->lockTargetAndGuardLastSuperAdmin($targetUser->id);
 
             $originalEmail = $lockedUser->email;
 
@@ -52,6 +49,7 @@ final class DeactivateOrAnonymizeUser
             $lockedUser->syncPermissions([]);
             $this->permissionRegistrar->forgetCachedPermissions();
 
+            $lockedUser->tokens()->delete();
             DB::table('passkeys')->where('user_id', $lockedUser->id)->delete();
             DB::table('sessions')->where('user_id', $lockedUser->id)->delete();
             DB::table('password_reset_tokens')->where('email', $originalEmail)->delete();
@@ -71,7 +69,7 @@ final class DeactivateOrAnonymizeUser
                     Str::lower(Str::ulid()->toString()),
                 ),
                 'email_verified_at' => null,
-                'password' => Str::password(64),
+                'password' => $anonymizedPasswordHash,
                 'remember_token' => null,
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,
@@ -88,19 +86,44 @@ final class DeactivateOrAnonymizeUser
     }
 
     /**
-     * Prevent deactivating, anonymizing, or deleting the last remaining active super-admin account.
+     * Lock the target user and all active super-admin accounts in one ascending primary-key query,
+     * ensuring the last active super-admin cannot be deactivated, anonymized, or deleted.
      *
      * @throws LastSuperAdminProtectedException
+     * @throws ModelNotFoundException<User>
      */
-    private function guardLastActiveSuperAdmin(User $lockedUser): void
+    private function lockTargetAndGuardLastSuperAdmin(int $targetUserId): User
     {
         $superAdminRoleExists = Role::query()
             ->where('name', RoleName::SuperAdmin->value)
             ->where('guard_name', 'web')
             ->exists();
 
+        /** @var Collection<int, User> $lockedUsers */
+        $lockedUsers = User::query()
+            ->where(static function (Builder $query) use ($targetUserId, $superAdminRoleExists): void {
+                $query->whereKey($targetUserId);
+
+                if ($superAdminRoleExists) {
+                    $query->orWhere(static function (Builder $superAdminQuery): void {
+                        $superAdminQuery
+                            ->where('is_active', true)
+                            ->role(RoleName::SuperAdmin->value, 'web');
+                    });
+                }
+            })
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        $lockedTarget = $lockedUsers->firstWhere('id', $targetUserId);
+
+        if (! $lockedTarget instanceof User) {
+            throw (new ModelNotFoundException)->setModel(User::class, [$targetUserId]);
+        }
+
         if (! $superAdminRoleExists) {
-            return;
+            return $lockedTarget;
         }
 
         /** @var list<int> $activeSuperAdminIds */
@@ -108,14 +131,15 @@ final class DeactivateOrAnonymizeUser
             ->where('is_active', true)
             ->role(RoleName::SuperAdmin->value, 'web')
             ->orderBy('id')
-            ->lockForUpdate()
             ->pluck('id')
             ->map(static fn (mixed $id): int => (int) $id)
             ->all();
 
-        if (in_array($lockedUser->id, $activeSuperAdminIds, true) && count($activeSuperAdminIds) <= 1) {
-            throw new LastSuperAdminProtectedException($lockedUser->id);
+        if (in_array($lockedTarget->id, $activeSuperAdminIds, true) && count($activeSuperAdminIds) <= 1) {
+            throw new LastSuperAdminProtectedException($lockedTarget->id);
         }
+
+        return $lockedTarget;
     }
 
     /**

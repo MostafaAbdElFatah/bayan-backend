@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Traits;
 
+use BackedEnum;
 use ValueError;
 
 /**

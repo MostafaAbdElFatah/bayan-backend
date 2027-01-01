@@ -60,6 +60,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
         Telescope::hideRequestParameters(self::HIDDEN_REQUEST_PARAMETERS);
 
         Telescope::hideRequestHeaders([
+            'authorization',
             'cookie',
             'set-cookie',
             'x-csrf-token',

@@ -27,7 +27,11 @@ class MethodologyStepResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
+        $effectiveLanguageId = $this->effectiveActiveLanguageId($request);
+        $translation = $this->resolveApprovedTranslation(
+            $effectiveLanguageId,
+            fallbackToDefaultLanguage: $this->fallbackToDefaultLanguage,
+        );
         $stepTranslation = $translation instanceof ResponseMethodologyStepTranslation ? $translation : null;
 
         return [

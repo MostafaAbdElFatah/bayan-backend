@@ -71,6 +71,7 @@ describe('Account deletion anonymization and credential revocation', function ()
             'token' => 'reset-token-hash',
             'created_at' => now(),
         ]);
+        $author->createToken('cli-integration-token');
 
         $response = $this->actingAs($author)->delete(route('profile.destroy'), [
             'password' => 'password',
@@ -104,6 +105,7 @@ describe('Account deletion anonymization and credential revocation', function ()
         $this->assertDatabaseMissing('passkeys', ['user_id' => $author->id]);
         $this->assertDatabaseMissing('sessions', ['user_id' => $author->id]);
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'kareem@example.com']);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_type' => 'user', 'tokenable_id' => $author->id]);
 
         $this->assertModelExists($question);
         $this->assertModelExists($translation);
@@ -204,6 +206,24 @@ describe('Last active super-admin lockout protection on account deletion', funct
         expect($freshSuperAdmin?->deleted_at)->toBeNull();
         expect($freshSuperAdmin?->email)->toBe('root@example.com');
         expect($freshSuperAdmin?->hasRole(RoleName::SuperAdmin->value))->toBeTrue();
+
+        $inertiaResponse = $this->actingAs($soleActiveSuperAdmin)
+            ->from(route('profile.edit'))
+            ->withHeader('X-Inertia', 'true')
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $inertiaResponse->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors(['domain']);
+
+        $htmlResponse = $this->withoutHeader('X-Inertia')
+            ->actingAs($soleActiveSuperAdmin)
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $htmlResponse->assertConflict();
     });
 
     it('allows a super-admin to delete and anonymize their own account when at least one other active super-admin remains', function (): void {

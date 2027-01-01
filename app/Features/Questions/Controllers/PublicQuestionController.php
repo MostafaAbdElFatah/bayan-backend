@@ -159,6 +159,12 @@ class PublicQuestionController
 
                 return $comments;
             }),
+            'revisionSummary' => Inertia::defer(
+                fn (): array => $this->publishedQuestionDetailService->loadRevisionSummary(
+                    $question,
+                    $displayedTranslation,
+                ),
+            ),
         ]);
     }
 }

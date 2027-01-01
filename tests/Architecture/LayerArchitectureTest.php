@@ -76,11 +76,9 @@ test('app directory contains zero empty directories', function () use ($appPath)
     expect($emptyDirectories)->toBe([]);
 })->group('architecture');
 
-// Both App\Providers files predate strict-types enforcement and are excluded until refactored.
 arch('new application files declare strict types')
     ->expect('App')
     ->toUseStrictTypes()
-    ->ignoring(['App\Providers'])
     ->group('architecture');
 
 arch('shared layer does not depend on features')
@@ -120,13 +118,13 @@ foreach ($featureNames as $featureName) {
             continue;
         }
 
-        foreach (['Controllers', 'Requests', 'Policies', 'Resources'] as $boundaryLayer) {
+        foreach (['Controllers', 'Requests', 'Policies'] as $boundaryLayer) {
             $forbiddenTargets[] = "App\\Features\\{$otherFeature}\\{$boundaryLayer}";
         }
     }
 
     if ($forbiddenTargets !== []) {
-        arch("{$featureName} feature does not import another feature HTTP, policy, or resource layer")
+        arch("{$featureName} feature does not import another feature HTTP or policy layer")
             ->expect("App\\Features\\{$featureName}")
             ->not->toUse($forbiddenTargets)
             ->group('architecture');

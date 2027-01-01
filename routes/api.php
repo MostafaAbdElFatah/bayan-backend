@@ -11,6 +11,7 @@ use App\Features\Questions\Controllers\SearchController;
 use App\Features\Tags\Controllers\TagController;
 use App\Features\Versioning\Controllers\InitialSubmissionModerationController;
 use App\Features\Versioning\Controllers\MySubmissionsController;
+use App\Features\Versioning\Controllers\VersionController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
@@ -35,16 +36,19 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())
             ->whereNumber('question')
             ->name('questions.show');
         Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+        Route::get('/versions/{versionableType}/{versionableId}', [VersionController::class, 'history'])
+            ->whereNumber('versionableId')
+            ->name('versions.history');
     });
 
-Route::middleware(['auth', RateLimiterType::PUBLIC_READ->middleware()])
+Route::middleware(['auth:sanctum', 'verified', RateLimiterType::PUBLIC_READ->middleware()])
     ->name('api.v1.')
     ->group(function (): void {
         Route::get('/me/submissions', [MySubmissionsController::class, 'index'])
             ->name('me.submissions.index');
     });
 
-Route::middleware(['auth', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
+Route::middleware(['auth:sanctum', 'verified', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
     ->name('api.v1.')
     ->group(function (): void {
         Route::post('/questions', [QuestionController::class, 'store'])
@@ -76,6 +80,10 @@ Route::middleware(['auth', RateLimiterType::AUTHENTICATED_WRITE->middleware()])
             ->whereNumber('comment')
             ->middleware('permission:comments.create|comments.moderate')
             ->name('comments.destroy');
+
+        Route::post('/versions', [VersionController::class, 'store'])
+            ->middleware('permission:versions.propose|translations.submit')
+            ->name('versions.store');
 
         Route::prefix('/admin/moderation')
             ->name('admin.moderation.')

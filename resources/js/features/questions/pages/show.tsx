@@ -1,7 +1,20 @@
 import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, BookMarked, Link2, Trash2 } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    BookMarked,
+    History,
+    Link2,
+    PenLine,
+    Trash2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+    SuggestVersionProposalDrawer,
+    type VersionProposalTarget,
+    versionsRoutes,
+} from '@/features/versions';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
 import {
@@ -40,12 +53,16 @@ function AnswerTierArticle({
     defaultDirection,
     availableLanguages,
     canModerateAnswers,
+    canOpenProposalDrawer,
+    onOpenProposal,
 }: {
     answer: PublishedAnswerItem;
     localeCode: string;
     defaultDirection: LocaleDirection;
     availableLanguages?: readonly SharedLanguage[];
     canModerateAnswers: boolean;
+    canOpenProposalDrawer: boolean;
+    onOpenProposal: (answer: PublishedAnswerItem) => void;
 }) {
     const [activeTier, setActiveTier] = useState<AnswerTierMode>('short');
     const { t } = useTranslation(['answers', 'common']);
@@ -139,6 +156,50 @@ function AnswerTierArticle({
                             {detailedTabLabel}
                         </button>
                     </div>
+
+                    {translation && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            asChild
+                            className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                            data-test={`answer-${answer.id}-history-link`}
+                        >
+                            <Link
+                                href={versionsRoutes.historyUrl(
+                                    'answer_translation',
+                                    translation.id,
+                                    localeCode,
+                                )}
+                            >
+                                <History
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    {t('common:versions.actions.viewHistory')}
+                                </span>
+                            </Link>
+                        </Button>
+                    )}
+
+                    {canOpenProposalDrawer && translation && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onOpenProposal(answer)}
+                            className="h-8 gap-1 px-2.5 text-xs"
+                            data-test={`suggest-answer-edit-trigger-${answer.id}`}
+                        >
+                            <PenLine className="size-3.5" aria-hidden="true" />
+                            <span>
+                                {t(
+                                    'common:versions.actions.suggestEditOrTranslate',
+                                )}
+                            </span>
+                        </Button>
+                    )}
 
                     {canModerateAnswers && (
                         <Form
@@ -243,6 +304,7 @@ export default function QuestionShowPage({
     answers,
     relatedQuestions,
     comments,
+    revisionSummary,
 }: QuestionShowPageProps) {
     const { auth, locale } = usePage().props;
     const { t, i18n: activeI18n } = useTranslation([
@@ -251,6 +313,9 @@ export default function QuestionShowPage({
         'comments',
         'common',
     ]);
+    const [proposalTarget, setProposalTarget] =
+        useState<VersionProposalTarget | null>(null);
+    const [proposalDrawerOpen, setProposalDrawerOpen] = useState(false);
 
     const currentUser = auth.user;
     const currentUserId =
@@ -260,6 +325,15 @@ export default function QuestionShowPage({
     const userPermissions = currentUser?.permissions ?? [];
     const userRoles = currentUser?.roles ?? [];
     const isSuperAdmin = userRoles.includes('super-admin');
+    const canProposeEdits =
+        currentUser !== null &&
+        currentUser.is_active !== false &&
+        (isSuperAdmin || userPermissions.includes('versions.propose'));
+    const canSubmitTranslations =
+        currentUser !== null &&
+        currentUser.is_active !== false &&
+        (isSuperAdmin || userPermissions.includes('translations.submit'));
+    const canOpenProposalDrawer = canProposeEdits || canSubmitTranslations;
     const canModerateAnswers =
         currentUser !== null &&
         currentUser.is_active !== false &&
@@ -292,6 +366,58 @@ export default function QuestionShowPage({
         translation?.language?.direction ?? activeDirection,
     );
     const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+    const handleOpenQuestionProposal = () => {
+        if (!translation) {
+            return;
+        }
+
+        const baseVersionId =
+            revisionSummary?.question_translation?.[translation.id]
+                ?.latest_approved_version_id ?? null;
+
+        setProposalTarget({
+            kind: 'question_translation',
+            parentId: question.id,
+            translationId: translation.id,
+            baseVersionId,
+            currentLanguageCode: questionLang,
+            existingLanguageCodes: question.available_languages,
+            initialTitle: translation.title,
+            initialBody: translation.body,
+        });
+        setProposalDrawerOpen(true);
+    };
+
+    const handleOpenAnswerProposal = (answerItem: PublishedAnswerItem) => {
+        const answerTranslation = answerItem.translation;
+
+        if (!answerTranslation) {
+            return;
+        }
+
+        const answerLangCode =
+            answerTranslation.language?.code ?? activeCode;
+        const baseVersionId =
+            revisionSummary?.answer_translation?.[answerTranslation.id]
+                ?.latest_approved_version_id ?? null;
+        const existingAnswerLanguages =
+            revisionSummary?.answer_available_languages?.[answerItem.id] ?? [
+                answerLangCode,
+            ];
+
+        setProposalTarget({
+            kind: 'answer_translation',
+            parentId: answerItem.id,
+            translationId: answerTranslation.id,
+            baseVersionId,
+            currentLanguageCode: answerLangCode,
+            existingLanguageCodes: existingAnswerLanguages,
+            initialShortAnswer: answerTranslation.short_answer,
+            initialDetailedAnswer: answerTranslation.detailed_answer,
+        });
+        setProposalDrawerOpen(true);
+    };
 
     useEffect(() => {
         setLayoutProps<{ breadcrumbs: BreadcrumbItem[] }>({
@@ -327,7 +453,57 @@ export default function QuestionShowPage({
                         </Link>
                     </Button>
 
-                    {canDeleteQuestion && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        {translation && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                asChild
+                                className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                                data-test="question-revision-history-link"
+                            >
+                                <Link
+                                    href={versionsRoutes.historyUrl(
+                                        'question_translation',
+                                        translation.id,
+                                        activeCode,
+                                    )}
+                                >
+                                    <History
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {t(
+                                            'common:versions.actions.viewHistory',
+                                        )}
+                                    </span>
+                                </Link>
+                            </Button>
+                        )}
+
+                        {canOpenProposalDrawer && translation && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={handleOpenQuestionProposal}
+                                className="gap-1.5 text-xs"
+                                data-test="suggest-question-edit-trigger"
+                            >
+                                <PenLine
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    {t(
+                                        'common:versions.actions.suggestEditOrTranslate',
+                                    )}
+                                </span>
+                            </Button>
+                        )}
+
+                        {canDeleteQuestion && (
                         <Dialog>
                             <DialogTrigger asChild>
                                 <Button
@@ -384,7 +560,8 @@ export default function QuestionShowPage({
                                 </Form>
                             </DialogContent>
                         </Dialog>
-                    )}
+                        )}
+                    </div>
                 </div>
 
                 {/* Clarification Q3 Missing-Translation Fallback Notice */}
@@ -514,6 +691,12 @@ export default function QuestionShowPage({
                                         defaultDirection={activeDirection}
                                         availableLanguages={locale?.available}
                                         canModerateAnswers={canModerateAnswers}
+                                        canOpenProposalDrawer={
+                                            canOpenProposalDrawer
+                                        }
+                                        onOpenProposal={
+                                            handleOpenAnswerProposal
+                                        }
                                     />
                                 ))
                             )}
@@ -577,6 +760,14 @@ export default function QuestionShowPage({
                     </aside>
                 </div>
             </div>
+
+            <SuggestVersionProposalDrawer
+                target={proposalTarget}
+                open={proposalDrawerOpen}
+                onOpenChange={setProposalDrawerOpen}
+                canProposeEdits={canProposeEdits}
+                canSubmitTranslations={canSubmitTranslations}
+            />
         </>
     );
 }

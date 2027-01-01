@@ -25,6 +25,7 @@ final class DatabaseSchemaToDbmlService
         'failed_jobs',
         'sessions',
         'password_reset_tokens',
+        'personal_access_tokens',
     ];
 
     /**

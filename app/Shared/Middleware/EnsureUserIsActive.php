@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace App\Shared\Middleware;
 
+use App\Shared\Authorization\Contracts\AuthorizableUser;
 use App\Shared\Localization\TranslationService;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Ensure the authenticated user has an active account.
+ * Ensure the authenticated user has an active account across both stateful sessions and stateless API tokens.
  *
- * Blocks deactivated or anonymized users from accessing
- * authenticated endpoints.
+ * Blocks deactivated or anonymized users from accessing authenticated endpoints.
  */
 final class EnsureUserIsActive
 {
@@ -37,7 +38,7 @@ final class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if (! $user instanceof Model || ($user->getAttribute('is_active') !== false && $user->getAttribute('deleted_at') === null)) {
+        if (! $user instanceof Model || $this->isUserActive($user)) {
             return $next($request);
         }
 
@@ -48,9 +49,26 @@ final class EnsureUserIsActive
             : $this->redirectResponse();
     }
 
+    private function isUserActive(Model $user): bool
+    {
+        if ($user instanceof AuthorizableUser) {
+            return $user->isActive();
+        }
+
+        return (bool) ($user->getAttribute('is_active') ?? false)
+            && $user->getAttribute('deleted_at') === null;
+    }
+
     private function logout(Request $request): void
     {
-        auth()->logout();
+        $webGuard = Auth::guard('web');
+
+        if ($webGuard->check()) {
+            $webGuard->logout();
+        }
+
+        Auth::forgetGuards();
+
         if ($request->hasSession()) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();

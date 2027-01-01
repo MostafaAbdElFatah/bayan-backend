@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Languages\Exceptions;
 
+use App\Shared\Exceptions\DomainHttpException;
 use App\Shared\Localization\TranslationService;
-use Illuminate\Contracts\Debug\ShouldntReport;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class DefaultLanguageProtectedException extends RuntimeException implements ShouldntReport
+final class DefaultLanguageProtectedException extends DomainHttpException
 {
     public const string ERROR_CODE = 'DEFAULT_LANGUAGE_PROTECTED';
 
@@ -23,13 +20,20 @@ final class DefaultLanguageProtectedException extends RuntimeException implement
         public readonly ?string $languageCode = null,
         ?string $message = null,
         ?Throwable $previous = null,
-        private readonly TranslationService $translator = new TranslationService,
+        TranslationService $translator = new TranslationService,
     ) {
         parent::__construct(
-            $message ?? $this->translator->translate(self::TRANSLATION_KEY),
+            self::TRANSLATION_KEY,
             Response::HTTP_CONFLICT,
+            $message,
             $previous,
+            $translator,
         );
+    }
+
+    public function errorCode(): string
+    {
+        return self::ERROR_CODE;
     }
 
     /**
@@ -42,17 +46,5 @@ final class DefaultLanguageProtectedException extends RuntimeException implement
             'language_id' => $this->languageId,
             'language_code' => $this->languageCode,
         ];
-    }
-
-    public function render(Request $request): JsonResponse|false
-    {
-        if (! $request->is('api/*') && ! $request->expectsJson()) {
-            return false;
-        }
-
-        return response()->json([
-            'code' => self::ERROR_CODE,
-            'message' => $this->getMessage(),
-        ], Response::HTTP_CONFLICT);
     }
 }

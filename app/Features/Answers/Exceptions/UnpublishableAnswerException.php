@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Answers\Exceptions;
 
+use App\Shared\Exceptions\DomainHttpException;
 use App\Shared\Localization\TranslationService;
-use Illuminate\Contracts\Debug\ShouldntReport;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class UnpublishableAnswerException extends RuntimeException implements ShouldntReport
+final class UnpublishableAnswerException extends DomainHttpException
 {
     public const string ERROR_CODE = 'UNPUBLISHABLE_ANSWER';
 
@@ -26,13 +23,20 @@ final class UnpublishableAnswerException extends RuntimeException implements Sho
         public readonly ?int $answerId = null,
         ?string $message = null,
         ?Throwable $previous = null,
-        private readonly TranslationService $translator = new TranslationService,
+        TranslationService $translator = new TranslationService,
     ) {
         parent::__construct(
-            $message ?? $this->translator->translate(self::TRANSLATION_KEY),
+            self::TRANSLATION_KEY,
             Response::HTTP_UNPROCESSABLE_ENTITY,
+            $message,
             $previous,
+            $translator,
         );
+    }
+
+    public function errorCode(): string
+    {
+        return self::ERROR_CODE;
     }
 
     /**
@@ -47,18 +51,13 @@ final class UnpublishableAnswerException extends RuntimeException implements Sho
         ];
     }
 
-    public function render(Request $request): JsonResponse|false
+    /**
+     * @return array<string, list<string>>
+     */
+    protected function errors(): array
     {
-        if (! $request->is('api/*') && ! $request->expectsJson()) {
-            return false;
-        }
-
-        return response()->json([
-            'code' => self::ERROR_CODE,
-            'message' => $this->getMessage(),
-            'errors' => [
-                'answer' => $this->missingRequirements,
-            ],
-        ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        return [
+            'answer' => $this->missingRequirements,
+        ];
     }
 }

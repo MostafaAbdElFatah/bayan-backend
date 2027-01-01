@@ -83,5 +83,70 @@
             "askQuestion": "إرسال سؤال",
             "deleteAnswer": "حذف"
         }
+    },
+    "versions": {
+        "historyPageTitle": "سجل الإصدارات والمراجعات",
+        "historySubtitle": "السجل الزمني الموثَّق للإصدارات المعتمدة ومقترحات التعديل المسموح بعرضها.",
+        "deletedTargetNotice": "هذا السجل مؤرشف (محذوف حذفاً ناعماً)؛ ويظل سجل إصداراته التاريخي محفوظاً للتدقيق التحريري.",
+        "backToQuestion": "العودة إلى السؤال",
+        "backToQuestions": "العودة إلى الأسئلة",
+        "emptyHistory": "لا توجد إصدارات متاحة للعرض لهذا السجل حتى الآن.",
+        "versionNumber": "الإصدار #{{number}}",
+        "basedOnVersion": "مبني على المرجع #{{id}}",
+        "initialVersion": "الإصدار التأسيسي",
+        "submittedBy": "قدَّمه {{name}}",
+        "reviewedBy": "راجعه {{name}}",
+        "snapshotHeading": "محتوى لقطة الإصدار",
+        "snapshotRedacted": "محتوى هذه المسودة مقيَّد لحين اكتمال المراجعة التحريرية.",
+        "entityTypes": {
+            "question": "بيانات السؤال",
+            "question_translation": "ترجمة السؤال",
+            "answer": "بيانات الإجابة",
+            "answer_translation": "ترجمة الإجابة",
+            "methodology_step": "خطوة منهجية",
+            "methodology_step_translation": "ترجمة خطوة منهجية",
+            "comment": "تعليق",
+            "category_translation": "ترجمة تصنيف",
+            "tag_translation": "ترجمة وسم"
+        },
+        "fields": {
+            "title": "العنوان",
+            "body": "النص التفصيلي",
+            "short_answer": "الإجابة المختصرة",
+            "detailed_answer": "الإجابة التفصيلية",
+            "name": "الاسم",
+            "description": "الوصف",
+            "language_id": "معرِّف اللغة",
+            "methodology_type": "نوع المنهجية",
+            "step_order": "ترتيب الخطوة",
+            "category_ids": "معرِّفات التصنيفات",
+            "tag_ids": "معرِّفات الوسوم"
+        },
+        "actions": {
+            "viewHistory": "سجل الإصدارات",
+            "suggestEditOrTranslate": "اقتراح تعديل / إضافة ترجمة",
+            "suggestEdit": "اقتراح تعديل",
+            "addTranslation": "إضافة ترجمة"
+        },
+        "drawer": {
+            "editTitle": "اقتراح تعديل غير مدمِّر",
+            "translateTitle": "اقتراح ترجمة بلغة جديدة",
+            "description": "يبقى المحتوى المنشور دون أي تغيير حتى يعتمد المراجع المختص نسخة التعديل المقترحة.",
+            "modeEditTab": "تعديل اللغة الحالية",
+            "modeTranslateTab": "إضافة ترجمة جديدة",
+            "pendingNoticeTitle": "قائمة المراجعة غير المدمِّرة",
+            "pendingNoticeBody": "سيُحفظ مقترحك بوصفه نسخة إصدار معلَّقة للمراجعة دون المساس بالنسخة المنشورة للقرّاء.",
+            "targetLanguageLabel": "لغة الترجمة الجديدة",
+            "noUntranslatedLanguages": "جميع اللغات النشطة في المنصة تمتلك ترجمة معتمدة لهذا السجل بالفعل.",
+            "missingBaseVersionNotice": "لا تتوفر نسخة أساس معتمدة لتعديل هذه اللغة حالياً؛ ويمكنك اقتراح ترجمة بلغة جديدة إن توفرت.",
+            "titleLabel": "العنوان المقترح",
+            "bodyLabel": "تفاصيل السؤال المقترحة",
+            "shortAnswerLabel": "الإجابة المختصرة المقترحة",
+            "detailedAnswerLabel": "الإجابة التفصيلية المقترحة",
+            "cancelButton": "إلغاء",
+            "submitEditButton": "إرسال مقترح التعديل",
+            "submitTranslationButton": "إرسال مقترح الترجمة",
+            "submittingButton": "جارٍ الإرسال..."
+        }
     }
 }

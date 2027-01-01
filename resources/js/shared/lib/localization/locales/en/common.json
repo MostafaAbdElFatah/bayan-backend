@@ -83,5 +83,70 @@
             "askQuestion": "Ask a question",
             "deleteAnswer": "Delete"
         }
+    },
+    "versions": {
+        "historyPageTitle": "Revision History",
+        "historySubtitle": "Chronological audit trail of approved revisions and permitted editorial proposals.",
+        "deletedTargetNotice": "This record has been archived (soft-deleted); its immutable revision lineage remains preserved for editorial audit.",
+        "backToQuestion": "Back to Question",
+        "backToQuestions": "Back to Questions",
+        "emptyHistory": "No visible revisions are recorded for this entry yet.",
+        "versionNumber": "Version #{{number}}",
+        "basedOnVersion": "Based on record #{{id}}",
+        "initialVersion": "Initial baseline",
+        "submittedBy": "Submitted by {{name}}",
+        "reviewedBy": "Reviewed by {{name}}",
+        "snapshotHeading": "Revision Snapshot",
+        "snapshotRedacted": "Snapshot content is restricted pending editorial review.",
+        "entityTypes": {
+            "question": "Question Metadata",
+            "question_translation": "Question Translation",
+            "answer": "Answer Metadata",
+            "answer_translation": "Answer Translation",
+            "methodology_step": "Methodology Step",
+            "methodology_step_translation": "Methodology Step Translation",
+            "comment": "Comment",
+            "category_translation": "Category Translation",
+            "tag_translation": "Tag Translation"
+        },
+        "fields": {
+            "title": "Title",
+            "body": "Details",
+            "short_answer": "Short Answer",
+            "detailed_answer": "Detailed Answer",
+            "name": "Name",
+            "description": "Description",
+            "language_id": "Language ID",
+            "methodology_type": "Methodology Type",
+            "step_order": "Step Order",
+            "category_ids": "Category IDs",
+            "tag_ids": "Tag IDs"
+        },
+        "actions": {
+            "viewHistory": "Revision history",
+            "suggestEditOrTranslate": "Suggest edit / Translate",
+            "suggestEdit": "Suggest edit",
+            "addTranslation": "Add translation"
+        },
+        "drawer": {
+            "editTitle": "Suggest a Non-Destructive Edit",
+            "translateTitle": "Propose a New Language Translation",
+            "description": "Live published content stays untouched until an authorized reviewer approves your revision snapshot.",
+            "modeEditTab": "Edit current language",
+            "modeTranslateTab": "Add new language",
+            "pendingNoticeTitle": "Non-Destructive Revision Queue",
+            "pendingNoticeBody": "Your proposal will be saved as a pending Version snapshot without altering the published edition.",
+            "targetLanguageLabel": "Translation language",
+            "noUntranslatedLanguages": "All active platform languages already have an approved translation for this item.",
+            "missingBaseVersionNotice": "No baseline revision snapshot is available for direct in-place editing yet; you can still propose a new language translation when available.",
+            "titleLabel": "Proposed title",
+            "bodyLabel": "Proposed question details",
+            "shortAnswerLabel": "Proposed short answer",
+            "detailedAnswerLabel": "Proposed detailed answer",
+            "cancelButton": "Cancel",
+            "submitEditButton": "Submit edit proposal",
+            "submitTranslationButton": "Submit translation proposal",
+            "submittingButton": "Submitting..."
+        }
     }
 }

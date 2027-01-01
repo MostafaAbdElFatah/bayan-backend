@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Shared\Middleware\EnsureUserIsActive;
 use App\Shared\Middleware\HandleAppearance;
 use App\Shared\Middleware\HandleInertiaRequests;
 use App\Shared\Middleware\ResolveActiveLanguage;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->statefulApi();
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'locale']);
 
         $middleware->prependToPriorityList(
@@ -34,6 +39,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(
             after: StartSession::class,
             append: ResolveActiveLanguage::class,
+        );
+
+        $middleware->appendToPriorityList(
+            after: Authenticate::class,
+            append: EnsureUserIsActive::class,
         );
 
         $middleware->web(append: [

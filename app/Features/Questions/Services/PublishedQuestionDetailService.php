@@ -14,6 +14,7 @@ use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\Tag;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\TextDirection;
+use App\Shared\Enums\VersionStatus;
 use App\Shared\Localization\AvailableLanguageProvider;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-type CategoryTreeChildNode array{id: int, slug: string, name: string|null, description: string|null}
  * @phpstan-type CategoryTreeNode array{id: int, slug: string, name: string|null, description: string|null, children: list<CategoryTreeChildNode>}
  * @phpstan-type TagFilterOption array{id: int, slug: string, name: string|null}
+ * @phpstan-type EntityRevisionMeta array{latest_approved_version_id: int|null, approved_versions_count: int}
  */
 final class PublishedQuestionDetailService
 {
@@ -299,6 +301,126 @@ final class PublishedQuestionDetailService
                     ->with('author:id,name');
             },
         ]);
+    }
+
+    /**
+     * Batch-load approved revision lineage metadata and available answer languages for the detail page drawer.
+     *
+     * @return array{
+     *     question: EntityRevisionMeta,
+     *     question_translation: array<int, EntityRevisionMeta>,
+     *     answer_translation: array<int, EntityRevisionMeta>,
+     *     answer_available_languages: array<int, list<string>>,
+     * }
+     */
+    public function loadRevisionSummary(Question $question, QuestionTranslation $displayedTranslation): array
+    {
+        $answerTranslationRows = DB::table('answers')
+            ->join('answer_translations', 'answer_translations.answer_id', '=', 'answers.id')
+            ->join('languages', 'languages.id', '=', 'answer_translations.language_id')
+            ->where('answers.question_id', $question->id)
+            ->whereNull('answers.deleted_at')
+            ->where('answers.status', ContentStatus::Approved->value)
+            ->where('answer_translations.status', ContentStatus::Approved->value)
+            ->where('languages.is_active', true)
+            ->get([
+                'answers.id as answer_id',
+                'answer_translations.id as translation_id',
+                'languages.code as language_code',
+            ]);
+
+        /** @var list<int> $answerTranslationIds */
+        $answerTranslationIds = [];
+        /** @var array<int, list<string>> $answerAvailableLanguages */
+        $answerAvailableLanguages = [];
+
+        foreach ($answerTranslationRows as $row) {
+            $answerId = (int) $row->answer_id;
+            $translationId = (int) $row->translation_id;
+            $languageCode = (string) $row->language_code;
+
+            $answerTranslationIds[] = $translationId;
+            $existingCodes = $answerAvailableLanguages[$answerId] ?? [];
+
+            if (! in_array($languageCode, $existingCodes, true)) {
+                $existingCodes[] = $languageCode;
+                sort($existingCodes);
+                $answerAvailableLanguages[$answerId] = $existingCodes;
+            }
+        }
+
+        $versionRows = DB::table('versions')
+            ->where('status', VersionStatus::Approved->value)
+            ->where(static function (\Illuminate\Database\Query\Builder $query) use (
+                $question,
+                $displayedTranslation,
+                $answerTranslationIds,
+            ): void {
+                $query->where(static function (\Illuminate\Database\Query\Builder $questionQuery) use ($question): void {
+                    $questionQuery
+                        ->where('versionable_type', 'question')
+                        ->where('versionable_id', $question->id);
+                })->orWhere(static function (\Illuminate\Database\Query\Builder $translationQuery) use ($displayedTranslation): void {
+                    $translationQuery
+                        ->where('versionable_type', 'question_translation')
+                        ->where('versionable_id', $displayedTranslation->id);
+                });
+
+                if ($answerTranslationIds !== []) {
+                    $query->orWhere(static function (\Illuminate\Database\Query\Builder $answerQuery) use ($answerTranslationIds): void {
+                        $answerQuery
+                            ->where('versionable_type', 'answer_translation')
+                            ->whereIn('versionable_id', $answerTranslationIds);
+                    });
+                }
+            })
+            ->orderBy('version_number')
+            ->orderBy('id')
+            ->get(['id', 'versionable_type', 'versionable_id']);
+
+        /** @var EntityRevisionMeta $questionMeta */
+        $questionMeta = [
+            'latest_approved_version_id' => null,
+            'approved_versions_count' => 0,
+        ];
+        /** @var array<int, EntityRevisionMeta> $questionTranslationMeta */
+        $questionTranslationMeta = [];
+        /** @var array<int, EntityRevisionMeta> $answerTranslationMeta */
+        $answerTranslationMeta = [];
+
+        foreach ($versionRows as $versionRow) {
+            $versionId = (int) $versionRow->id;
+            $entityId = (int) $versionRow->versionable_id;
+            $morphType = (string) $versionRow->versionable_type;
+
+            if ($morphType === 'question') {
+                $questionMeta['latest_approved_version_id'] = $versionId;
+                $questionMeta['approved_versions_count']++;
+            } elseif ($morphType === 'question_translation') {
+                $current = $questionTranslationMeta[$entityId] ?? [
+                    'latest_approved_version_id' => null,
+                    'approved_versions_count' => 0,
+                ];
+                $current['latest_approved_version_id'] = $versionId;
+                $current['approved_versions_count']++;
+                $questionTranslationMeta[$entityId] = $current;
+            } elseif ($morphType === 'answer_translation') {
+                $current = $answerTranslationMeta[$entityId] ?? [
+                    'latest_approved_version_id' => null,
+                    'approved_versions_count' => 0,
+                ];
+                $current['latest_approved_version_id'] = $versionId;
+                $current['approved_versions_count']++;
+                $answerTranslationMeta[$entityId] = $current;
+            }
+        }
+
+        return [
+            'question' => $questionMeta,
+            'question_translation' => $questionTranslationMeta,
+            'answer_translation' => $answerTranslationMeta,
+            'answer_available_languages' => $answerAvailableLanguages,
+        ];
     }
 
     /**

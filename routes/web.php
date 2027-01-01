@@ -9,6 +9,7 @@ use App\Features\Dbml\Middleware\EnsureLocalDbmlEnvironment;
 use App\Features\Questions\Controllers\ContributorQuestionController;
 use App\Features\Questions\Controllers\PublicQuestionController;
 use App\Features\Versioning\Controllers\MySubmissionsPageController;
+use App\Features\Versioning\Controllers\VersionHistoryController;
 use App\Shared\Enums\RateLimiterType;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,9 @@ Route::middleware(RateLimiterType::PUBLIC_READ->middleware())->group(function ()
     Route::get('/questions/{question}', [PublicQuestionController::class, 'show'])
         ->whereNumber('question')
         ->name('questions.show');
+    Route::get('/versions/{versionableType}/{versionableId}', [VersionHistoryController::class, 'show'])
+        ->whereNumber('versionableId')
+        ->name('versions.history');
 });
 
 Route::middleware([EnsureLocalDbmlEnvironment::class, 'auth', 'verified'])->group(function (): void {
@@ -65,6 +69,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('comment')
             ->middleware('permission:comments.create|comments.moderate')
             ->name('comments.destroy');
+
+        Route::post('/versions', [VersionHistoryController::class, 'store'])
+            ->middleware('permission:versions.propose|translations.submit')
+            ->name('versions.store');
     });
 });
 

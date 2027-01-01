@@ -195,7 +195,7 @@ describe('LanguageSeeder and TaxonomySeeder', function (): void {
         $this->seed(LanguageSeeder::class);
         $this->seed(LanguageSeeder::class);
 
-        expect(Language::query()->count())->toBe(2)
+        expect(Language::query()->count())->toBe(25)
             ->and(Language::query()->default()->first()?->code)->toBe('ar')
             ->and(Language::query()->default()->first()?->direction)->toBe(TextDirection::Rtl)
             ->and(Language::query()->where('code', 'en')->first()?->direction)->toBe(TextDirection::Ltr)

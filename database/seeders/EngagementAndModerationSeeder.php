@@ -690,7 +690,7 @@ class EngagementAndModerationSeeder extends Seeder
 
     /**
      * @param  list<array<string, mixed>>  $rows
-     * @param  list<string>  $uniqueBy
+     * @param  non-empty-list<non-empty-string>  $uniqueBy
      * @param  list<string>  $update
      */
     private function chunkedUpsert(string $table, array $rows, array $uniqueBy, array $update): void

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Features\Questions\Resources;
 
 use App\Features\Answers\Models\Answer;
-use App\Features\Answers\Models\AnswerTranslation;
-use App\Features\Answers\Models\ResponseMethodologyStep;
-use App\Features\Answers\Models\ResponseMethodologyStepTranslation;
+use App\Features\Answers\Resources\AnswerResource;
 use App\Features\Categories\Models\Category;
 use App\Features\Categories\Models\CategoryTranslation;
 use App\Features\Comments\Models\Comment;
+use App\Features\Comments\Resources\CommentResource;
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Tags\Models\Tag;
-use App\Features\Tags\Models\TagTranslation;
+use App\Features\Tags\Resources\TagResource;
 use App\Shared\Enums\ContentStatus;
+use App\Shared\Middleware\ResolveActiveLanguage;
 use App\Shared\Resources\LocalizedJsonResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -51,16 +51,18 @@ class QuestionDetailResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $displayedTranslation = $this->resolveDisplayedQuestionTranslation();
+        $effectiveLanguageId = $this->effectiveActiveLanguagePayload($request)['id']
+            ?? $this->effectiveActiveLanguageId($request);
+        $displayedTranslation = $this->resolveDisplayedQuestionTranslation($effectiveLanguageId);
         $displayedLanguageId = $displayedTranslation?->language_id;
 
         return [
             'id' => $this->id,
             'status' => $this->status->wireValue(),
-            'author' => $this->whenLoaded('author', fn (): array => [
+            'author' => $this->whenLoaded('author', fn (): ?array => $this->author !== null ? [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
-            ]),
+            ] : null),
             'translation' => $displayedTranslation !== null ? [
                 'id' => $displayedTranslation->id,
                 'language' => $displayedTranslation->relationLoaded('language') ? [
@@ -73,10 +75,10 @@ class QuestionDetailResource extends LocalizedJsonResource
             ] : null,
             'available_languages' => $this->resolveAvailableLanguages(),
             'categories' => $this->resolveCategories($displayedLanguageId),
-            'tags' => $this->resolveTags($displayedLanguageId),
+            'tags' => $this->resolveTags($displayedLanguageId, $request),
             'related_questions' => $this->resolveRelatedQuestions($displayedLanguageId),
-            'answers' => $this->resolveAnswers($displayedLanguageId),
-            'comments' => $this->resolveComments(),
+            'answers' => $this->resolveAnswers($displayedLanguageId, $request),
+            'comments' => $this->resolveComments($request),
         ];
     }
 
@@ -87,8 +89,9 @@ class QuestionDetailResource extends LocalizedJsonResource
      */
     public function with(Request $request): array
     {
-        $activeLanguage = $this->activeLanguage;
-        $displayedTranslation = $this->resolveDisplayedQuestionTranslation();
+        $activeLanguage = $this->effectiveActiveLanguagePayload($request);
+        $effectiveLanguageId = $activeLanguage['id'] ?? $this->effectiveActiveLanguageId($request);
+        $displayedTranslation = $this->resolveDisplayedQuestionTranslation($effectiveLanguageId);
         $requestedCode = $activeLanguage['code'] ?? null;
         $displayedCode = $displayedTranslation !== null && $displayedTranslation->relationLoaded('language')
             ? $displayedTranslation->language->code
@@ -112,34 +115,51 @@ class QuestionDetailResource extends LocalizedJsonResource
     }
 
     /**
-     * Resolve the approved question translation for the active language, falling back to the default language (Q3).
+     * Resolve the active language payload, preferring explicit assignment over the Request attribute.
+     *
+     * @return array{id: int, code: string, name: string, direction: string, is_default: bool}|null
      */
-    private function resolveDisplayedQuestionTranslation(): ?QuestionTranslation
+    private function effectiveActiveLanguagePayload(Request $request): ?array
     {
-        $activeTranslation = $this->resolveApprovedTranslation($this->activeLanguageId);
-
-        if ($activeTranslation instanceof QuestionTranslation) {
-            return $activeTranslation;
+        if ($this->activeLanguage !== null) {
+            return $this->activeLanguage;
         }
 
-        if (! $this->resource->relationLoaded('translations')) {
+        $active = $request->attributes->get(ResolveActiveLanguage::ACTIVE_LANGUAGE_ATTRIBUTE);
+
+        if (
+            ! is_array($active)
+            || ! isset($active['id'], $active['code'], $active['name'], $active['direction'], $active['is_default'])
+            || ! is_int($active['id'])
+            || $active['id'] < 1
+            || ! is_string($active['code'])
+            || ! is_string($active['name'])
+            || ! is_string($active['direction'])
+            || ! is_bool($active['is_default'])
+        ) {
             return null;
         }
 
-        /** @var Collection<int, QuestionTranslation> $translations */
-        $translations = $this->resource->getRelation('translations');
+        return [
+            'id' => $active['id'],
+            'code' => $active['code'],
+            'name' => $active['name'],
+            'direction' => $active['direction'],
+            'is_default' => $active['is_default'],
+        ];
+    }
 
-        foreach ($translations as $translation) {
-            if (
-                $translation->status === ContentStatus::Approved
-                && $translation->relationLoaded('language')
-                && $translation->language->is_default
-            ) {
-                return $translation;
-            }
-        }
+    /**
+     * Resolve the approved question translation for the active language, falling back to the default language (Q3).
+     */
+    private function resolveDisplayedQuestionTranslation(?int $activeLanguageId): ?QuestionTranslation
+    {
+        $translation = $this->resolveApprovedTranslation(
+            $activeLanguageId,
+            fallbackToDefaultLanguage: true,
+        );
 
-        return null;
+        return $translation instanceof QuestionTranslation ? $translation : null;
     }
 
     /**
@@ -198,9 +218,11 @@ class QuestionDetailResource extends LocalizedJsonResource
     }
 
     /**
+     * Compose TagResource with Q3 default-language fallback enabled.
+     *
      * @return list<array{id: int, slug: string, name: string|null}>
      */
-    private function resolveTags(?int $languageId): array
+    private function resolveTags(?int $languageId, Request $request): array
     {
         if (! $this->resource->relationLoaded('tags')) {
             return [];
@@ -208,20 +230,11 @@ class QuestionDetailResource extends LocalizedJsonResource
 
         /** @var Collection<int, Tag> $tags */
         $tags = $this->resource->getRelation('tags');
-        $items = [];
 
-        foreach ($tags as $tag) {
-            $translation = $this->pickApprovedTranslation($tag, $languageId);
-            $tagTranslation = $translation instanceof TagTranslation ? $translation : null;
+        /** @var list<array{id: int, slug: string, name: string|null}> $resolved */
+        $resolved = TagResource::collectionForLanguage($tags, $languageId, true)->resolve($request);
 
-            $items[] = [
-                'id' => $tag->id,
-                'slug' => $tag->slug,
-                'name' => $tagTranslation?->name,
-            ];
-        }
-
-        return $items;
+        return $resolved;
     }
 
     /**
@@ -262,9 +275,11 @@ class QuestionDetailResource extends LocalizedJsonResource
     }
 
     /**
+     * Compose AnswerResource (and nested MethodologyStepResource) with Q3 default-language fallback enabled.
+     *
      * @return list<array<string, mixed>>
      */
-    private function resolveAnswers(?int $languageId): array
+    private function resolveAnswers(?int $languageId, Request $request): array
     {
         if (! $this->resource->relationLoaded('answers')) {
             return [];
@@ -272,77 +287,22 @@ class QuestionDetailResource extends LocalizedJsonResource
 
         /** @var Collection<int, Answer> $answers */
         $answers = $this->resource->getRelation('answers');
-        $items = [];
+        $approvedAnswers = $answers
+            ->filter(static fn (Answer $answer): bool => $answer->status === ContentStatus::Approved && $answer->deleted_at === null)
+            ->values();
 
-        foreach ($answers as $answer) {
-            if ($answer->status !== ContentStatus::Approved || $answer->deleted_at !== null) {
-                continue;
-            }
+        /** @var list<array<string, mixed>> $resolved */
+        $resolved = AnswerResource::collectionForLanguage($approvedAnswers, $languageId, true)->resolve($request);
 
-            $translation = $this->pickApprovedTranslation($answer, $languageId);
-            $answerTranslation = $translation instanceof AnswerTranslation ? $translation : null;
-            $effectiveLanguageId = $answerTranslation !== null ? $answerTranslation->language_id : $languageId;
-
-            $items[] = [
-                'id' => $answer->id,
-                'author' => $answer->relationLoaded('author') ? [
-                    'id' => $answer->author->id,
-                    'name' => $answer->author->name,
-                ] : null,
-                'translation' => $answerTranslation !== null ? [
-                    'id' => $answerTranslation->id,
-                    'language' => $answerTranslation->relationLoaded('language') ? [
-                        'code' => $answerTranslation->language->code,
-                        'direction' => $answerTranslation->language->direction->wireValue(),
-                    ] : null,
-                    'short_answer' => $answerTranslation->short_answer,
-                    'detailed_answer' => $answerTranslation->detailed_answer,
-                    'citation_anchors' => $this->extractCitationAnchors($answerTranslation->detailed_answer),
-                    'reviewed_at' => $answerTranslation->reviewed_at?->toIso8601ZuluString(),
-                ] : null,
-                'methodology_steps' => $this->resolveMethodologySteps($answer, $effectiveLanguageId),
-            ];
-        }
-
-        return $items;
+        return $resolved;
     }
 
     /**
-     * @return list<array{id: int, step_order: int, methodology_type: array{value: int, key: string}, name: string|null, description: string|null}>
-     */
-    private function resolveMethodologySteps(Answer $answer, ?int $languageId): array
-    {
-        if (! $answer->relationLoaded('methodologySteps')) {
-            return [];
-        }
-
-        /** @var Collection<int, ResponseMethodologyStep> $steps */
-        $steps = $answer->getRelation('methodologySteps');
-        $items = [];
-
-        foreach ($steps->sortBy('step_order')->values() as $step) {
-            $translation = $this->pickApprovedTranslation($step, $languageId);
-            $stepTranslation = $translation instanceof ResponseMethodologyStepTranslation ? $translation : null;
-
-            $items[] = [
-                'id' => $step->id,
-                'step_order' => $step->step_order,
-                'methodology_type' => [
-                    'value' => $step->methodology_type->value,
-                    'key' => $step->methodology_type->name,
-                ],
-                'name' => $stepTranslation?->name,
-                'description' => $stepTranslation?->description,
-            ];
-        }
-
-        return $items;
-    }
-
-    /**
+     * Compose CommentResource for active non-deleted discussion comments.
+     *
      * @return list<array<string, mixed>>
      */
-    private function resolveComments(): array
+    private function resolveComments(Request $request): array
     {
         if (! $this->resource->relationLoaded('comments')) {
             return [];
@@ -350,25 +310,14 @@ class QuestionDetailResource extends LocalizedJsonResource
 
         /** @var Collection<int, Comment> $comments */
         $comments = $this->resource->getRelation('comments');
-        $items = [];
+        $activeComments = $comments
+            ->filter(static fn (Comment $comment): bool => $comment->deleted_at === null)
+            ->values();
 
-        foreach ($comments as $comment) {
-            if ($comment->deleted_at !== null) {
-                continue;
-            }
+        /** @var list<array<string, mixed>> $resolved */
+        $resolved = CommentResource::collection($activeComments)->resolve($request);
 
-            $items[] = [
-                'id' => $comment->id,
-                'body' => $comment->body,
-                'author' => $comment->relationLoaded('author') ? [
-                    'id' => $comment->author->id,
-                    'name' => $comment->author->name,
-                ] : null,
-                'created_at' => $comment->created_at?->toIso8601ZuluString(),
-            ];
-        }
-
-        return $items;
+        return $resolved;
     }
 
     private function pickApprovedTranslation(Model $model, ?int $languageId): ?Model
@@ -390,7 +339,7 @@ class QuestionDetailResource extends LocalizedJsonResource
                 continue;
             }
 
-            if ($languageId === null || $translation->getAttribute('language_id') === $languageId) {
+            if ($languageId === null || (int) $translation->getAttribute('language_id') === $languageId) {
                 return $translation;
             }
 
@@ -405,17 +354,5 @@ class QuestionDetailResource extends LocalizedJsonResource
         }
 
         return $fallback;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function extractCitationAnchors(string $detailedAnswer): array
-    {
-        if (preg_match_all('/\[Ref:\s*([^\]]+)\]/u', $detailedAnswer, $matches) < 1) {
-            return [];
-        }
-
-        return array_map(trim(...), $matches[1]);
     }
 }

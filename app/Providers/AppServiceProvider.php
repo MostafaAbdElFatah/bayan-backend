@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\Features\Answers\Models\Answer;
@@ -144,13 +146,21 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for(RateLimiterType::PUBLIC_READ->value, fn (Request $request): Limit => Limit::perMinute(120)->by(
-            $request->user() !== null ? 'user:'.$request->user()->id : 'ip:'.$request->ip(),
-        ));
+        RateLimiter::for(RateLimiterType::PUBLIC_READ->value, function (Request $request): Limit {
+            $user = $request->user() ?? $request->user('sanctum');
 
-        RateLimiter::for(RateLimiterType::AUTHENTICATED_WRITE->value, fn (Request $request): Limit => Limit::perMinute(30)->by(
-            $request->user() !== null ? 'user:'.$request->user()->id : 'ip:'.$request->ip(),
-        ));
+            return Limit::perMinute(120)->by(
+                $user !== null ? 'user:'.$user->id : 'ip:'.$request->ip(),
+            );
+        });
+
+        RateLimiter::for(RateLimiterType::AUTHENTICATED_WRITE->value, function (Request $request): Limit {
+            $user = $request->user() ?? $request->user('sanctum');
+
+            return Limit::perMinute(30)->by(
+                $user !== null ? 'user:'.$user->id : 'ip:'.$request->ip(),
+            );
+        });
 
         RateLimiter::for(RateLimiterType::AUTH->value, function (Request $request): Limit {
             $email = $request->string('email')->trim()->lower()->toString();

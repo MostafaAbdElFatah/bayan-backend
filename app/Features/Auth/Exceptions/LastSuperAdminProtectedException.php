@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Auth\Exceptions;
 
+use App\Shared\Exceptions\DomainHttpException;
 use App\Shared\Localization\TranslationService;
-use Illuminate\Contracts\Debug\ShouldntReport;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class LastSuperAdminProtectedException extends RuntimeException implements ShouldntReport
+final class LastSuperAdminProtectedException extends DomainHttpException
 {
     public const string ERROR_CODE = 'LAST_SUPER_ADMIN_PROTECTED';
 
@@ -22,13 +19,20 @@ final class LastSuperAdminProtectedException extends RuntimeException implements
         public readonly ?int $userId = null,
         ?string $message = null,
         ?Throwable $previous = null,
-        private readonly TranslationService $translator = new TranslationService,
+        TranslationService $translator = new TranslationService,
     ) {
         parent::__construct(
-            $message ?? $this->translator->translate(self::TRANSLATION_KEY),
+            self::TRANSLATION_KEY,
             Response::HTTP_CONFLICT,
+            $message,
             $previous,
+            $translator,
         );
+    }
+
+    public function errorCode(): string
+    {
+        return self::ERROR_CODE;
     }
 
     /**
@@ -40,17 +44,5 @@ final class LastSuperAdminProtectedException extends RuntimeException implements
             'error_code' => self::ERROR_CODE,
             'user_id' => $this->userId,
         ];
-    }
-
-    public function render(Request $request): JsonResponse|false
-    {
-        if (! $request->is('api/*') && ! $request->expectsJson()) {
-            return false;
-        }
-
-        return response()->json([
-            'code' => self::ERROR_CODE,
-            'message' => $this->getMessage(),
-        ], Response::HTTP_CONFLICT);
     }
 }

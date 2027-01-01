@@ -21,7 +21,11 @@ class TagResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
+        $effectiveLanguageId = $this->effectiveActiveLanguageId($request);
+        $translation = $this->resolveApprovedTranslation(
+            $effectiveLanguageId,
+            fallbackToDefaultLanguage: $this->fallbackToDefaultLanguage,
+        );
 
         return [
             'id' => $this->id,

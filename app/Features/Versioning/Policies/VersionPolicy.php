@@ -24,6 +24,7 @@ use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\PermissionName;
 use App\Shared\Enums\VersionStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 final class VersionPolicy
 {
@@ -218,15 +219,13 @@ final class VersionPolicy
         }
 
         $modelClass = VersionSnapshotSchema::modelClassFor($version->versionable_type);
+        $targetQuery = $modelClass::query();
 
-        if ($modelClass::isSoftDeletable() && method_exists($modelClass, 'withTrashed')) {
-            /** @var Model|null $resolvedTarget */
-            $resolvedTarget = $modelClass::withTrashed()->find($version->versionable_id);
-
-            return $resolvedTarget;
+        if ($modelClass::isSoftDeletable()) {
+            $targetQuery->withoutGlobalScope(SoftDeletingScope::class);
         }
 
-        return $modelClass::query()->find($version->versionable_id);
+        return $targetQuery->find($version->versionable_id);
     }
 
     private function isPubliclyApprovedTarget(Model $target): bool

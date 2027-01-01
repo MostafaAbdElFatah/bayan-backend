@@ -13,6 +13,7 @@ return [
 
     'default_language_protected' => 'The default platform language cannot be deactivated or deleted.',
     'stale_base_version' => 'The proposed version is based on an outdated approved version.',
+    'version_proposed' => 'Your revision proposal has been queued for editorial review.',
 
     'notifications' => [
         'queued_subject' => 'Pending review: :type #:id (v:version)',

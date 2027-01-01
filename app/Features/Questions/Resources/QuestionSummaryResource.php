@@ -21,17 +21,21 @@ class QuestionSummaryResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
+        $effectiveLanguageId = $this->effectiveActiveLanguageId($request);
+        $translation = $this->resolveApprovedTranslation(
+            $effectiveLanguageId,
+            fallbackToDefaultLanguage: $this->fallbackToDefaultLanguage,
+        );
         $questionTranslation = $translation instanceof QuestionTranslation ? $translation : null;
         $matchedVectors = $this->resource->getAttribute('matched_vectors');
 
         return [
             'id' => $this->id,
             'status' => $this->status->wireValue(),
-            'author' => $this->whenLoaded('author', fn (): array => [
+            'author' => $this->whenLoaded('author', fn (): ?array => $this->author !== null ? [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
-            ]),
+            ] : null),
             'translation' => $questionTranslation !== null ? [
                 'id' => $questionTranslation->id,
                 'language' => $questionTranslation->relationLoaded('language') ? [

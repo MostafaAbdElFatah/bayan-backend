@@ -23,10 +23,10 @@ class CommentResource extends JsonResource
         return [
             'id' => $this->id,
             'body' => $this->body,
-            'author' => $this->whenLoaded('author', fn (): array => [
+            'author' => $this->whenLoaded('author', fn (): ?array => $this->author !== null ? [
                 'id' => $this->author->id,
                 'name' => $this->author->name,
-            ]),
+            ] : null),
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];
     }

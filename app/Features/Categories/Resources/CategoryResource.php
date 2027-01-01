@@ -21,7 +21,11 @@ class CategoryResource extends LocalizedJsonResource
      */
     public function toArray(Request $request): array
     {
-        $translation = $this->resolveApprovedTranslation($this->activeLanguageId);
+        $effectiveLanguageId = $this->effectiveActiveLanguageId($request);
+        $translation = $this->resolveApprovedTranslation(
+            $effectiveLanguageId,
+            fallbackToDefaultLanguage: $this->fallbackToDefaultLanguage,
+        );
         $categoryTranslation = $translation instanceof CategoryTranslation ? $translation : null;
 
         return [
@@ -35,7 +39,8 @@ class CategoryResource extends LocalizedJsonResource
                 'children',
                 fn () => self::collectionForLanguage(
                     $this->resource->getRelation('children'),
-                    $this->activeLanguageId,
+                    $effectiveLanguageId,
+                    $this->fallbackToDefaultLanguage,
                 ),
             ),
         ];

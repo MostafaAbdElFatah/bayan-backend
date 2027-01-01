@@ -1,3 +1,5 @@
+import type { QuestionRevisionSummary } from '@/features/versions';
+
 export type TextDirection = 'rtl' | 'ltr';
 
 export type SearchVectorKey = 'question' | 'answer' | 'tag' | 'category';
@@ -198,6 +200,7 @@ export type QuestionShowPageProps = {
     answers: PublishedAnswerItem[];
     relatedQuestions?: RelatedQuestionItem[];
     comments?: QuestionCommentItem[];
+    revisionSummary?: QuestionRevisionSummary;
 };
 
 export type FallbackTranslationBannerProps = {
