@@ -36,15 +36,25 @@ function formatSnapshotFieldValue(value: unknown): string {
         return '—';
     }
 
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    if (
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint'
+    ) {
+        return `${value}`;
+    }
+
     if (Array.isArray(value)) {
-        return value.length === 0 ? '[]' : value.join(', ');
+        return value.length === 0
+            ? '[]'
+            : value.map((entry) => formatSnapshotFieldValue(entry)).join(', ');
     }
 
-    if (typeof value === 'object') {
-        return JSON.stringify(value);
-    }
-
-    return String(value);
+    return JSON.stringify(value) ?? '';
 }
 
 function SnapshotFieldsCard({

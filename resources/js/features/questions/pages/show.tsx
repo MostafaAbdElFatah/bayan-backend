@@ -396,15 +396,12 @@ export default function QuestionShowPage({
             return;
         }
 
-        const answerLangCode =
-            answerTranslation.language?.code ?? activeCode;
+        const answerLangCode = answerTranslation.language?.code ?? activeCode;
         const baseVersionId =
             revisionSummary?.answer_translation?.[answerTranslation.id]
                 ?.latest_approved_version_id ?? null;
-        const existingAnswerLanguages =
-            revisionSummary?.answer_available_languages?.[answerItem.id] ?? [
-                answerLangCode,
-            ];
+        const existingAnswerLanguages = revisionSummary
+            ?.answer_available_languages?.[answerItem.id] ?? [answerLangCode];
 
         setProposalTarget({
             kind: 'answer_translation',
@@ -504,62 +501,66 @@ export default function QuestionShowPage({
                         )}
 
                         {canDeleteQuestion && (
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="gap-1.5 text-destructive hover:text-destructive"
-                                    data-test="delete-question-trigger"
-                                >
-                                    <Trash2
-                                        className="size-3.5"
-                                        aria-hidden="true"
-                                    />
-                                    <span>
-                                        {t('questions:actions.deleteQuestion')}
-                                    </span>
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>
-                                    {t('questions:actions.confirmDeleteTitle')}
-                                </DialogTitle>
-                                <DialogDescription>
-                                    {t(
-                                        'questions:actions.confirmDeleteDescription',
-                                    )}
-                                </DialogDescription>
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="gap-1.5 text-destructive hover:text-destructive"
+                                        data-test="delete-question-trigger"
+                                    >
+                                        <Trash2
+                                            className="size-3.5"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            {t(
+                                                'questions:actions.deleteQuestion',
+                                            )}
+                                        </span>
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogTitle>
+                                        {t(
+                                            'questions:actions.confirmDeleteTitle',
+                                        )}
+                                    </DialogTitle>
+                                    <DialogDescription>
+                                        {t(
+                                            'questions:actions.confirmDeleteDescription',
+                                        )}
+                                    </DialogDescription>
 
-                                <Form
-                                    {...questionsRoutes.destroyForm(
-                                        question.id,
-                                    )}
-                                >
-                                    {({ processing }) => (
-                                        <DialogFooter className="gap-2">
-                                            <DialogClose asChild>
-                                                <Button variant="secondary">
+                                    <Form
+                                        {...questionsRoutes.destroyForm(
+                                            question.id,
+                                        )}
+                                    >
+                                        {({ processing }) => (
+                                            <DialogFooter className="gap-2">
+                                                <DialogClose asChild>
+                                                    <Button variant="secondary">
+                                                        {t(
+                                                            'questions:actions.cancel',
+                                                        )}
+                                                    </Button>
+                                                </DialogClose>
+                                                <Button
+                                                    type="submit"
+                                                    variant="destructive"
+                                                    disabled={processing}
+                                                    data-test="confirm-delete-question-button"
+                                                >
                                                     {t(
-                                                        'questions:actions.cancel',
+                                                        'questions:actions.confirmDeleteButton',
                                                     )}
                                                 </Button>
-                                            </DialogClose>
-                                            <Button
-                                                type="submit"
-                                                variant="destructive"
-                                                disabled={processing}
-                                                data-test="confirm-delete-question-button"
-                                            >
-                                                {t(
-                                                    'questions:actions.confirmDeleteButton',
-                                                )}
-                                            </Button>
-                                        </DialogFooter>
-                                    )}
-                                </Form>
-                            </DialogContent>
-                        </Dialog>
+                                            </DialogFooter>
+                                        )}
+                                    </Form>
+                                </DialogContent>
+                            </Dialog>
                         )}
                     </div>
                 </div>

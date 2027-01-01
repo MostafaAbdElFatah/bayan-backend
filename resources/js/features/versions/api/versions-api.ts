@@ -1,4 +1,7 @@
-import { index as questionsIndex, show as showQuestion } from '@/routes/questions';
+import {
+    index as questionsIndex,
+    show as showQuestion,
+} from '@/routes/questions';
 import { history, store } from '@/routes/versions';
 import type { VersionableMorphType } from '../types/version.types';
 

@@ -331,7 +331,8 @@ export function SuggestVersionProposalDrawer({
                     >
                         {t('versions.drawer.missingBaseVersionNotice')}
                     </p>
-                ) : mode === 'translate' && untranslatedLanguages.length === 0 ? (
+                ) : mode === 'translate' &&
+                  untranslatedLanguages.length === 0 ? (
                     <p
                         className="rounded-lg border border-dashed border-border bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground"
                         data-test="no-untranslated-languages-notice"

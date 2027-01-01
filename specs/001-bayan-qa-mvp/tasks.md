@@ -239,10 +239,10 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 6C: US4 Edit Proposal Action, Resources & Endpoints + UI (4 Small Tasks)
 
-- [ ] T104 [US4] Implement `ProposeVersionEdit` Action (`DB::transaction` + `lockForUpdate()` on sequence calculation: allocates next `version_number`, links `base_version_id`, leaves live table untouched, dispatches `SubmissionQueuedForReviewNotification` to matching content/translation reviewers) in `app/Features/Versioning/Actions/ProposeVersionEdit.php`
-- [ ] T105 [P] [US4] Create `VersionHistoryResource` and `VersionCommentResource` (redacting non-approved snapshot bodies and private review comments for unauthorized viewers `FR-015`) in `app/Features/Versioning/Resources/VersionHistoryResource.php` and `app/Features/Versioning/Resources/VersionCommentResource.php`
-- [ ] T106 [US4] Implement thin `VersionController` (`store`, `history`) in `app/Features/Versioning/Controllers/VersionController.php` and Inertia `VersionHistoryController` in `app/Features/Versioning/Controllers/VersionHistoryController.php`, register routes, and regenerate Wayfinder actions
-- [ ] T107 [US4] Implement "Suggest Edit / Add Translation" drawer on `resources/js/pages/questions/show.tsx` and revision lineage timeline page in `resources/js/pages/versions/history.tsx`
+- [X] T104 [US4] Implement `ProposeVersionEdit` Action (`DB::transaction` + `lockForUpdate()` on sequence calculation: allocates next `version_number`, links `base_version_id`, leaves live table untouched, dispatches `SubmissionQueuedForReviewNotification` to matching content/translation reviewers) in `app/Features/Versioning/Actions/ProposeVersionEdit.php`
+- [X] T105 [P] [US4] Create `VersionHistoryResource` and `VersionCommentResource` (redacting non-approved snapshot bodies and private review comments for unauthorized viewers `FR-015`) in `app/Features/Versioning/Resources/VersionHistoryResource.php` and `app/Features/Versioning/Resources/VersionCommentResource.php`
+- [X] T106 [US4] Implement thin `VersionController` (`store`, `history`) in `app/Features/Versioning/Controllers/VersionController.php` and Inertia `VersionHistoryController` in `app/Features/Versioning/Controllers/VersionHistoryController.php`, register routes, and regenerate Wayfinder actions
+- [X] T107 [US4] Implement "Suggest Edit / Add Translation" drawer on `resources/js/pages/questions/show.tsx` and revision lineage timeline page in `resources/js/pages/versions/history.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 4 non-destructive polymorphic versioning and permission-scoped audit history are complete and tested.
 
