@@ -78,6 +78,7 @@ export type PendingAnswerQueueItem = {
 export type ModerationQueueFilters = {
     status: string;
     versionable_type: string | null;
+    language?: string | null;
 };
 
 export type ModerationQueuePageProps = {
@@ -85,6 +86,7 @@ export type ModerationQueuePageProps = {
     pendingQuestions: PendingQuestionQueueItem[];
     pendingAnswers: PendingAnswerQueueItem[];
     scope: ModerationScopeSummary;
+    availableTypes?: VersionableMorphType[];
     filters: ModerationQueueFilters;
 };
 

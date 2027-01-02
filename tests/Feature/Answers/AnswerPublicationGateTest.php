@@ -129,4 +129,133 @@ describe('Clarification Q5 Answer Publication Completeness Gate', function (): v
         expect($translation->fresh()?->status)->toBe(ContentStatus::Approved);
         expect($stepTranslation->fresh()?->status)->toBe(ContentStatus::Approved);
     });
+
+    it('allows an authorized reviewer to attach missing ordered methodology steps (1..7) directly during pending answer approval while rejecting malformed steps (FR-010)', function (): void {
+        $arabic = Language::factory()->arabic()->default()->create();
+        $question = Question::factory()->approved()->create();
+        QuestionTranslation::factory()->approved()->create([
+            'question_id' => $question->id,
+            'language_id' => $arabic->id,
+        ]);
+
+        $contributor = User::factory()->create();
+        $reviewer = User::factory()->reviewer()->create();
+
+        $answer = Answer::factory()->pending()->create([
+            'question_id' => $question->id,
+            'user_id' => $contributor->id,
+        ]);
+        $translation = AnswerTranslation::factory()->pending()->create([
+            'answer_id' => $answer->id,
+            'language_id' => $arabic->id,
+            'short_answer' => 'إجابة مجتمعية مركزة بدون خطوات أولية.',
+            'detailed_answer' => 'إجابة مجتمعية تفصيلية يستكمل المراجع خطوتها المنهجية قبل النشر [Ref: المصدر ص22].',
+            'translated_by' => $contributor->id,
+        ]);
+        Version::factory()->forVersionable($answer)->pending()->create([
+            'version_number' => 1,
+            'submitted_by' => $contributor->id,
+        ]);
+        Version::factory()->forVersionable($translation)->pending()->create([
+            'version_number' => 1,
+            'submitted_by' => $contributor->id,
+        ]);
+
+        // Malformed methodology_type outside 1..7 is rejected with 422 before mutating the answer.
+        $this->actingAs($reviewer)
+            ->postJson("/api/v1/admin/moderation/answers/{$answer->id}/approve", [
+                'steps' => [
+                    [
+                        'step_order' => 1,
+                        'methodology_type' => 99,
+                        'name' => 'خطوة غير صالحة',
+                        'description' => 'وصف خطوة غير صالحة.',
+                    ],
+                ],
+            ])
+            ->assertUnprocessable();
+
+        expect($answer->fresh()?->status)->toBe(ContentStatus::Pending)
+            ->and(ResponseMethodologyStep::query()->where('answer_id', $answer->id)->count())->toBe(0);
+
+        // Valid reviewer-supplied step attaches atomically, records approved Version #1 snapshots, and approves the answer.
+        $this->actingAs($reviewer)
+            ->postJson("/api/v1/admin/moderation/answers/{$answer->id}/approve", [
+                'steps' => [
+                    [
+                        'step_order' => 1,
+                        'methodology_type' => MethodologyType::Analytical->value,
+                        'name' => 'التحليل الدلالي والسياقي',
+                        'description' => 'ضبط المصطلحات وتحليل السياق الكلي للدليل.',
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', ContentStatus::Approved->wireValue())
+            ->assertJsonPath('data.reviewed_by', $reviewer->id);
+
+        $createdStep = ResponseMethodologyStep::query()
+            ->where('answer_id', $answer->id)
+            ->firstOrFail();
+
+        expect($answer->fresh()?->status)->toBe(ContentStatus::Approved)
+            ->and($translation->fresh()?->status)->toBe(ContentStatus::Approved)
+            ->and($createdStep->methodology_type)->toBe(MethodologyType::Analytical)
+            ->and($createdStep->step_order)->toBe(1);
+
+        $this->assertDatabaseHas('response_methodology_step_translations', [
+            'step_id' => $createdStep->id,
+            'language_id' => $arabic->id,
+            'name' => 'التحليل الدلالي والسياقي',
+            'status' => ContentStatus::Approved->value,
+            'reviewed_by' => $reviewer->id,
+        ]);
+
+        $this->assertDatabaseHas('versions', [
+            'versionable_type' => 'methodology_step',
+            'versionable_id' => $createdStep->id,
+            'version_number' => 1,
+            'status' => 1,
+            'reviewed_by' => $reviewer->id,
+        ]);
+
+        // Duplicate step_order colliding with an already-existing step on a pending answer returns 422 UNPUBLISHABLE_ANSWER.
+        $secondPendingAnswer = Answer::factory()->pending()->create([
+            'question_id' => $question->id,
+            'user_id' => $contributor->id,
+        ]);
+        AnswerTranslation::factory()->pending()->create([
+            'answer_id' => $secondPendingAnswer->id,
+            'language_id' => $arabic->id,
+            'short_answer' => 'خلاصة ثانية.',
+            'detailed_answer' => 'تفصيل ثانٍ.',
+            'translated_by' => $contributor->id,
+        ]);
+        ResponseMethodologyStep::factory()->create([
+            'answer_id' => $secondPendingAnswer->id,
+            'methodology_type' => MethodologyType::Descriptive,
+            'step_order' => 1,
+        ]);
+
+        $this->actingAs($reviewer)
+            ->postJson("/api/v1/admin/moderation/answers/{$secondPendingAnswer->id}/approve", [
+                'steps' => [
+                    [
+                        'step_order' => 1,
+                        'methodology_type' => MethodologyType::Deductive->value,
+                        'name' => 'تعارض ترتيب الخطوة',
+                        'description' => 'محاولة إدراج خطوة بنفس رقم الترتيب الموجود.',
+                    ],
+                ],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', UnpublishableAnswerException::ERROR_CODE);
+
+        // Soft-deleted pending answer returns 404 Not Found.
+        $secondPendingAnswer->delete();
+
+        $this->actingAs($reviewer)
+            ->postJson("/api/v1/admin/moderation/answers/{$secondPendingAnswer->id}/approve")
+            ->assertNotFound();
+    });
 });

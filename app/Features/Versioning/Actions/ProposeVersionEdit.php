@@ -194,16 +194,35 @@ final class ProposeVersionEdit
                 ]);
             }
 
-            $duplicateExists = $translationModelClass::query()
+            /** @var Model|null $existingTranslation */
+            $existingTranslation = $translationModelClass::query()
                 ->where($parentForeignKey, $lockedParent->getKey())
                 ->where('language_id', $languageId)
                 ->lockForUpdate()
-                ->exists();
+                ->first();
 
-            if ($duplicateExists) {
-                throw ValidationException::withMessages([
-                    'snapshot.language_id' => [__('validation.unique', ['attribute' => 'language'])],
-                ]);
+            if ($existingTranslation instanceof Model) {
+                $existingTranslationId = (int) $existingTranslation->getKey();
+                $hasApprovedPublication = $existingTranslation->getAttribute('status') === ContentStatus::Approved
+                    || Version::query()
+                        ->where('versionable_type', $versionableType)
+                        ->where('versionable_id', $existingTranslationId)
+                        ->where('status', VersionStatus::Approved->value)
+                        ->lockForUpdate()
+                        ->exists();
+
+                if ($hasApprovedPublication) {
+                    throw ValidationException::withMessages([
+                        'snapshot.language_id' => [__('validation.unique', ['attribute' => 'language'])],
+                    ]);
+                }
+
+                return $this->upsertUnapprovedTranslationProposal(
+                    actor: $actor,
+                    existingTranslation: $existingTranslation,
+                    versionableType: $versionableType,
+                    snapshotPayload: $schema->toArray(),
+                );
             }
 
             $snapshotPayload = $schema->toArray();
@@ -237,6 +256,87 @@ final class ProposeVersionEdit
 
             return $version;
         });
+    }
+
+    /**
+     * Handle a duplicate pending/unapproved translation submission for an existing `(parent_id, language_id)` pair:
+     * updates the submitter's own pending draft in place, or appends a sequential pending `Version` snapshot
+     * for another contributor without creating duplicate `*_translation` rows (Edge Case 6, FR-011).
+     *
+     * @param  array<string, mixed>  $snapshotPayload
+     */
+    private function upsertUnapprovedTranslationProposal(
+        User $actor,
+        Model $existingTranslation,
+        string $versionableType,
+        array $snapshotPayload,
+    ): Version {
+        $translationId = (int) $existingTranslation->getKey();
+
+        $ownPendingVersion = Version::query()
+            ->where('versionable_type', $versionableType)
+            ->where('versionable_id', $translationId)
+            ->where('status', VersionStatus::Pending->value)
+            ->where('submitted_by', $actor->id)
+            ->orderByDesc('version_number')
+            ->lockForUpdate()
+            ->first();
+
+        if ($ownPendingVersion instanceof Version) {
+            if (
+                (int) $existingTranslation->getAttribute('translated_by') === $actor->id
+                && $existingTranslation->getAttribute('status') === ContentStatus::Pending
+            ) {
+                $existingTranslation->update($snapshotPayload);
+            }
+
+            $ownPendingVersion->update([
+                'snapshot' => $snapshotPayload,
+            ]);
+
+            $this->notifyReviewers($actor, $ownPendingVersion, $snapshotPayload);
+            $ownPendingVersion->setRelation('submitter', $actor);
+
+            return $ownPendingVersion;
+        }
+
+        $latestVersionNumber = Version::query()
+            ->where('versionable_type', $versionableType)
+            ->where('versionable_id', $translationId)
+            ->orderByDesc('version_number')
+            ->lockForUpdate()
+            ->value('version_number');
+
+        $nextVersionNumber = is_numeric($latestVersionNumber)
+            ? ((int) $latestVersionNumber + 1)
+            : 1;
+
+        if ($existingTranslation->getAttribute('status') === ContentStatus::Rejected) {
+            $existingTranslation->update([
+                ...$snapshotPayload,
+                'status' => ContentStatus::Pending,
+                'translated_by' => $actor->id,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ]);
+        }
+
+        $version = Version::query()->create([
+            'versionable_type' => $versionableType,
+            'versionable_id' => $translationId,
+            'version_number' => $nextVersionNumber,
+            'base_version_id' => null,
+            'snapshot' => $snapshotPayload,
+            'status' => VersionStatus::Pending,
+            'submitted_by' => $actor->id,
+            'reviewed_by' => null,
+            'reviewed_at' => null,
+        ]);
+
+        $this->notifyReviewers($actor, $version, $snapshotPayload);
+        $version->setRelation('submitter', $actor);
+
+        return $version;
     }
 
     /**

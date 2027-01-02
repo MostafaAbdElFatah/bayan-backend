@@ -92,8 +92,9 @@ describe('User active-status, multi-role/direct-permission sync, escalation bloc
             ->and($refreshedTarget?->checkPermissionTo(PermissionName::VersionsReviewContent->value, 'web'))->toBeTrue();
     });
 
-    it('blocks non-super-admins from mutating super-admin accounts, granting super-admin, or mutating direct permissions without roles.manage (403)', function (): void {
+    it('blocks non-super-admins from mutating super-admin accounts, granting or revoking admin/super-admin roles, or mutating direct permissions without roles.manage (403)', function (): void {
         $admin = User::factory()->admin()->create();
+        $peerAdmin = User::factory()->admin()->create();
         $superAdmin = User::factory()->superAdmin()->create();
         $secondSuperAdmin = User::factory()->superAdmin()->create();
         $contributor = User::factory()->create();
@@ -125,6 +126,42 @@ describe('User active-status, multi-role/direct-permission sync, escalation bloc
                 'roles' => [RoleName::Admin->value, RoleName::SuperAdmin->value],
             ])
             ->assertForbidden();
+
+        // Admin cannot grant the admin role to a regular user or revoke the admin role from another admin (FR-021).
+        $this->actingAs($admin)
+            ->putJson("/api/v1/admin/users/{$contributor->id}/authorization", [
+                'roles' => [RoleName::Admin->value],
+            ])
+            ->assertForbidden();
+
+        expect($contributor->fresh()?->hasRole(RoleName::Admin->value))->toBeFalse();
+
+        $this->actingAs($admin)
+            ->putJson("/api/v1/admin/users/{$peerAdmin->id}/authorization", [
+                'roles' => [RoleName::Reviewer->value],
+            ])
+            ->assertForbidden();
+
+        expect($peerAdmin->fresh()?->hasRole(RoleName::Admin->value))->toBeTrue();
+
+        // Super-admin CAN grant and revoke the admin role on non-super-admin accounts.
+        $this->actingAs($superAdmin)
+            ->putJson("/api/v1/admin/users/{$contributor->id}/authorization", [
+                'roles' => [RoleName::Admin->value],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.roles', [RoleName::Admin->value]);
+
+        expect($contributor->fresh()?->hasRole(RoleName::Admin->value))->toBeTrue();
+
+        $this->actingAs($superAdmin)
+            ->putJson("/api/v1/admin/users/{$contributor->id}/authorization", [
+                'roles' => [RoleName::User->value],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.roles', [RoleName::User->value]);
+
+        expect($contributor->fresh()?->hasRole(RoleName::Admin->value))->toBeFalse();
 
         // Admin without roles.manage cannot assign direct permissions.
         $this->actingAs($admin)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Answers\Actions;
 
+use App\Features\Answers\Enums\MethodologyType;
 use App\Features\Answers\Exceptions\UnpublishableAnswerException;
 use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Models\AnswerTranslation;
@@ -15,6 +16,7 @@ use App\Features\Versioning\Models\Version;
 use App\Features\Versioning\Notifications\SubmissionReviewedNotification;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\VersionStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -30,18 +32,39 @@ final class ApproveAnswer
     ) {}
 
     /**
-     * Approve a pending answer submission after verifying the Clarification Q5 completeness gate.
+     * Approve a pending answer submission after optionally attaching reviewer-supplied methodology steps
+     * and verifying the Clarification Q5 completeness gate.
+     *
+     * @param  array{
+     *     language_id?: int|string|null,
+     *     steps?: array<int, array{
+     *         step_order: int|string,
+     *         methodology_type: MethodologyType|int|string,
+     *         name: string,
+     *         description: string,
+     *     }>|null,
+     * }  $attributes
      *
      * @throws AuthorizationException
      * @throws HttpException
      * @throws ModelNotFoundException<Answer>
      * @throws UnpublishableAnswerException
      */
-    public function handle(User $actor, Answer $answer): Answer
+    public function handle(User $actor, Answer $answer, array $attributes = []): Answer
     {
         $ensureAnswerPublishable = $this->ensureAnswerPublishable;
+        $normalizedSteps = $this->normalizeSteps($attributes['steps'] ?? null);
+        $explicitLanguageId = isset($attributes['language_id']) && (int) $attributes['language_id'] > 0
+            ? (int) $attributes['language_id']
+            : null;
 
-        return DB::transaction(static function () use ($actor, $answer, $ensureAnswerPublishable): Answer {
+        return DB::transaction(function () use (
+            $actor,
+            $answer,
+            $ensureAnswerPublishable,
+            $normalizedSteps,
+            $explicitLanguageId,
+        ): Answer {
             $lockedAnswer = Answer::query()
                 ->withTrashed()
                 ->whereKey($answer->id)
@@ -60,9 +83,21 @@ final class ApproveAnswer
 
             $lockedAnswer->load(['translations', 'methodologySteps.translations', 'author']);
 
-            $ensureAnswerPublishable->ensurePublishable($lockedAnswer);
-
             $now = now();
+
+            if ($normalizedSteps !== []) {
+                $this->attachReviewerSteps(
+                    actor: $actor,
+                    lockedAnswer: $lockedAnswer,
+                    steps: $normalizedSteps,
+                    explicitLanguageId: $explicitLanguageId,
+                    reviewedAt: $now,
+                );
+
+                $lockedAnswer->load(['translations', 'methodologySteps.translations']);
+            }
+
+            $ensureAnswerPublishable->ensurePublishable($lockedAnswer);
 
             $lockedAnswer->update([
                 'status' => ContentStatus::Approved,
@@ -166,5 +201,159 @@ final class ApproveAnswer
 
             return $lockedAnswer->load(['author', 'translations', 'methodologySteps.translations']);
         });
+    }
+
+    /**
+     * Persist reviewer-supplied methodology steps, localized translations, and approved Version #1 snapshots.
+     *
+     * @param  list<array{
+     *     step_order: int,
+     *     methodology_type: MethodologyType,
+     *     name: string,
+     *     description: string,
+     * }>  $steps
+     *
+     * @throws UnpublishableAnswerException
+     */
+    private function attachReviewerSteps(
+        User $actor,
+        Answer $lockedAnswer,
+        array $steps,
+        ?int $explicitLanguageId,
+        CarbonInterface $reviewedAt,
+    ): void {
+        /** @var EloquentCollection<int, AnswerTranslation> $translations */
+        $translations = $lockedAnswer->getRelation('translations');
+        $targetLanguageId = $explicitLanguageId;
+
+        if ($targetLanguageId === null) {
+            $primaryTranslation = $translations->first();
+            $targetLanguageId = $primaryTranslation instanceof AnswerTranslation
+                ? (int) $primaryTranslation->language_id
+                : null;
+        }
+
+        if ($targetLanguageId === null || $targetLanguageId < 1) {
+            throw new UnpublishableAnswerException(
+                missingRequirements: [
+                    EnsureAnswerPublishableService::REQUIREMENT_SHORT_ANSWER,
+                    EnsureAnswerPublishableService::REQUIREMENT_DETAILED_ANSWER,
+                    EnsureAnswerPublishableService::REQUIREMENT_METHODOLOGY_STEPS,
+                ],
+                answerId: $lockedAnswer->id,
+            );
+        }
+
+        /** @var EloquentCollection<int, ResponseMethodologyStep> $existingSteps */
+        $existingSteps = $lockedAnswer->getRelation('methodologySteps');
+        $existingOrders = [];
+
+        foreach ($existingSteps as $existingStep) {
+            $existingOrders[(int) $existingStep->step_order] = true;
+        }
+
+        foreach ($steps as $stepData) {
+            if (isset($existingOrders[$stepData['step_order']])) {
+                throw new UnpublishableAnswerException(
+                    missingRequirements: [EnsureAnswerPublishableService::REQUIREMENT_METHODOLOGY_STEPS],
+                    answerId: $lockedAnswer->id,
+                );
+            }
+        }
+
+        foreach ($steps as $stepData) {
+            $step = ResponseMethodologyStep::query()->create([
+                'answer_id' => $lockedAnswer->id,
+                'methodology_type' => $stepData['methodology_type'],
+                'step_order' => $stepData['step_order'],
+            ]);
+
+            $stepTranslation = ResponseMethodologyStepTranslation::query()->create([
+                'step_id' => $step->id,
+                'language_id' => $targetLanguageId,
+                'name' => $stepData['name'],
+                'description' => $stepData['description'],
+                'status' => ContentStatus::Approved,
+                'translated_by' => $actor->id,
+                'reviewed_by' => $actor->id,
+                'reviewed_at' => $reviewedAt,
+            ]);
+
+            Version::query()->create([
+                'versionable_type' => $step->getMorphClass(),
+                'versionable_id' => $step->id,
+                'version_number' => 1,
+                'base_version_id' => null,
+                'snapshot' => [
+                    'methodology_type' => $stepData['methodology_type']->value,
+                    'step_order' => $stepData['step_order'],
+                ],
+                'status' => VersionStatus::Approved,
+                'submitted_by' => $actor->id,
+                'reviewed_by' => $actor->id,
+                'reviewed_at' => $reviewedAt,
+            ]);
+
+            Version::query()->create([
+                'versionable_type' => $stepTranslation->getMorphClass(),
+                'versionable_id' => $stepTranslation->id,
+                'version_number' => 1,
+                'base_version_id' => null,
+                'snapshot' => [
+                    'language_id' => $targetLanguageId,
+                    'name' => $stepData['name'],
+                    'description' => $stepData['description'],
+                ],
+                'status' => VersionStatus::Approved,
+                'submitted_by' => $actor->id,
+                'reviewed_by' => $actor->id,
+                'reviewed_at' => $reviewedAt,
+            ]);
+        }
+    }
+
+    /**
+     * Normalize methodology step payloads and sort ascending by `step_order`.
+     *
+     * @param  array<int, array{
+     *     step_order: int|string,
+     *     methodology_type: MethodologyType|int|string,
+     *     name: string,
+     *     description: string,
+     * }>|null  $steps
+     * @return list<array{
+     *     step_order: int,
+     *     methodology_type: MethodologyType,
+     *     name: string,
+     *     description: string,
+     * }>
+     */
+    private function normalizeSteps(?array $steps): array
+    {
+        if ($steps === null || $steps === []) {
+            return [];
+        }
+
+        $normalized = [];
+
+        foreach ($steps as $step) {
+            $methodologyType = $step['methodology_type'] instanceof MethodologyType
+                ? $step['methodology_type']
+                : MethodologyType::from((int) $step['methodology_type']);
+
+            $normalized[] = [
+                'step_order' => (int) $step['step_order'],
+                'methodology_type' => $methodologyType,
+                'name' => trim($step['name']),
+                'description' => trim($step['description']),
+            ];
+        }
+
+        usort(
+            $normalized,
+            static fn (array $left, array $right): int => $left['step_order'] <=> $right['step_order'],
+        );
+
+        return $normalized;
     }
 }

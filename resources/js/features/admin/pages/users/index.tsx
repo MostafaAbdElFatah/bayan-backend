@@ -211,7 +211,8 @@ function UserAuthorizationCard({
                             <div className="flex flex-wrap gap-2">
                                 {availableRoles.map((roleOption) => {
                                     const roleDisabled =
-                                        (roleOption.name === 'super-admin' &&
+                                        ((roleOption.name === 'super-admin' ||
+                                            roleOption.name === 'admin') &&
                                             !capabilities.isSuperAdmin) ||
                                         (roleOption.grants_roles_manage &&
                                             !capabilities.canManageDirectPermissions);

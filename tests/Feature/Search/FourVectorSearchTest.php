@@ -114,6 +114,20 @@ describe('Four-vector matching in the active language', function (): void {
             ->and($itemsById[$answerVectorMatch->id]['matched_vectors'] ?? [])->toContain('answer')
             ->and($itemsById[$tagVectorMatch->id]['matched_vectors'] ?? [])->toContain('tag')
             ->and($itemsById[$categoryVectorMatch->id]['matched_vectors'] ?? [])->toContain('category');
+
+        // Verify relevance ranking orders stronger vector matches (question > answer > tag > category) ahead of newer weaker matches (US1/AC3).
+        /** @var list<int> $rankedIds */
+        $rankedIds = array_map(
+            static fn (array $item): int => (int) $item['id'],
+            $response->json('data'),
+        );
+
+        expect($rankedIds)->toBe([
+            $questionVectorMatch->id,
+            $answerVectorMatch->id,
+            $tagVectorMatch->id,
+            $categoryVectorMatch->id,
+        ]);
     });
 });
 

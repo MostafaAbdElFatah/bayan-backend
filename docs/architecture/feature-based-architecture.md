@@ -11,24 +11,31 @@ Composer retains a single `"App\\": "app/"` PSR-4 root. Every PHP class under `a
 ```text
 app/
 ├── Features/
-│   ├── Auth/
-│   │   ├── Actions/          # CreateNewUser, ResetUserPassword
-│   │   ├── Controllers/      # SecurityController
-│   │   └── Requests/         # PasswordUpdateRequest, TwoFactorAuthenticationRequest
-│   └── Users/
-│       ├── Controllers/      # ProfileController
-│       ├── Models/           # User
-│       ├── Requests/         # ProfileDeleteRequest, ProfileUpdateRequest
-│       └── Traits/           # ProfileValidationRules
+│   ├── Answers/          # Answer, AnswerTranslation, ResponseMethodologyStep, MethodologyType, actions, rules, policies, resources, controllers
+│   ├── Auth/             # Fortify actions, SecurityController, Spatie Role & Permission governance actions, policies, requests, resources, controllers
+│   ├── Categories/       # Category, CategoryTranslation, Categorizable, CategoryType, observers, rules, actions, policies, resources, controllers
+│   ├── Comments/         # Comment, actions, policy, requests, resource, controllers
+│   ├── Dbml/             # Local-only DBML schema inspection studio (EnsureLocalDbmlEnvironment, DbmlStudioController, DatabaseSchemaToDbmlService)
+│   ├── Languages/        # Language, observer, single-default governance actions, exceptions, policy, requests, resources, controllers
+│   ├── Questions/        # Question, QuestionTranslation, RelatedQuestion, 4-vector SearchKnowledgeBaseService, actions, policies, resources, controllers
+│   ├── Tags/             # Tag, TagTranslation, QuestionTag, observers, actions, policy, requests, resources, controllers
+│   ├── Users/            # User (HasRoles, SoftDeletes, isActive, isAnonymized), ProfileController, user governance actions, policy, requests, resources
+│   └── Versioning/       # Version, VersionComment, VersionSnapshotSchema, VersionDiffService, PromoteVersionSnapshotService, moderation controllers & notifications
 ├── Providers/
 │   ├── AppServiceProvider.php
-│   └── FortifyServiceProvider.php
+│   ├── FortifyServiceProvider.php
+│   └── TelescopeServiceProvider.php
 └── Shared/
-    ├── Controllers/          # Controller (abstract base)
-    ├── Enums/                # PermissionName, RateLimiterType, RoleName, TextDirection, ContentStatus, VersionStatus
-    ├── Localization/         # ActiveLanguageResolver, AvailableLanguageProvider
-    ├── Middleware/           # EnsureUserIsActive, HandleAppearance, HandleInertiaRequests, ResolveActiveLanguage
-    └── Traits/               # HasTranslations, HasVersions, PasswordValidationRules
+    ├── Authorization/    # AuthorizableUser & OwnedResource contracts + reusable policy authorization concerns
+    ├── Controllers/      # Controller (abstract base)
+    ├── Data/             # UserSharedDataResolver (shared Inertia auth & RBAC user payload)
+    ├── Enums/            # ContentStatus, PermissionName, RateLimiterType, RoleName, TextDirection, VersionStatus
+    ├── Exceptions/       # DomainHttpException (base domain conflict/validation HTTP exception)
+    ├── Localization/     # ActiveLanguageResolver, AvailableLanguageProvider, TranslationService
+    ├── Middleware/       # EnsureUserIsActive, HandleAppearance, HandleInertiaRequests, ResolveActiveLanguage
+    ├── Resources/        # LocalizedJsonResource & ResolvesApprovedTranslations concern
+    ├── Services/         # ActiveLanguageResolver (request attribute reader), FeaturePageViewFinder, PaginationResolver
+    └── Traits/           # HasLocalizedEnum, HasTranslations, HasVersions, PasswordValidationRules
 ```
 
 Standard framework roots retained unchanged:
@@ -39,23 +46,24 @@ Standard framework roots retained unchanged:
 
 **Zero empty directories**: Do not create placeholder feature folders or unused sub-layer directories. Create a directory only when adding its first concrete class. `tests/Architecture/LayerArchitectureTest.php` enforces this invariant under `app/`.
 
-## 2. Nine-Domain Ownership Catalog
+## 2. Domain Ownership Catalog
 
 Every business component belongs to exactly one authoritative boundary:
 
-| Boundary                  | Status          | Owned Responsibilities & Planned Components                                                                                                                                                                                                                                                                                                                                                                                                            |
-| :------------------------ | :-------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `App\Shared`              | Active          | Abstract base `Controller`, global web middleware (`HandleAppearance`, `HandleInertiaRequests`, `ResolveActiveLanguage`, `EnsureUserIsActive`), cross-cutting enums (`RateLimiterType`, `RoleName`, `PermissionName`, `TextDirection`, `ContentStatus`, `VersionStatus`), shared traits (`PasswordValidationRules`, `HasTranslations`, `HasVersions`).                                                                                                 |
-| `App\Providers`           | Active          | Top-level bootstrap providers only: `AppServiceProvider` and `FortifyServiceProvider`.                                                                                                                                                                                                                                                                                                                                                                 |
-| `App\Features\Users`      | Active          | `User` model, `ProfileController`, `ProfileUpdateRequest`, `ProfileDeleteRequest`, `ProfileValidationRules`, and planned user lifecycle/admin components (`UpdateUserStatus`, `DeactivateOrAnonymizeUser`, `SyncUserAuthorization`, `UserPolicy`, `AdminUserResource`, `UserManagementController`, `AdminUserController`).                                                                                                                             |
-| `App\Features\Auth`       | Active          | `CreateNewUser`, `ResetUserPassword`, `SecurityController`, `PasswordUpdateRequest`, `TwoFactorAuthenticationRequest`, and planned custom Spatie role/permission governance (`CreateCustomRole`, `UpdateRolePermissions`, `DeleteCustomRole`, `RolePolicy`, `RoleResource`, `PermissionResource`, `AdminRoleController`, `AdminPermissionController`, `RoleManagementController`, `SystemRoleProtectedException`, `LastSuperAdminProtectedException`). |
-| `App\Features\Languages`  | Planned (`001`) | `Language`, `CreateLanguage`, `UpdateLanguage`, `SetDefaultLanguage`, `LanguagePolicy`, `LanguageResource`, `LanguageController`, `AdminLanguageController`, `DefaultLanguageProtectedException`.                                                                                                                                                                                                                                                      |
-| `App\Features\Categories` | Planned (`001`) | `Category`, `CategoryTranslation`, `Categorizable`, `CategoryType`, `CreateCategory`, `UpdateCategory`, `DeleteCategory`, `NoCategoryParentCycle`, `MatchingCategoryType`, `CategoryPolicy`, `CategoryResource`, `CategoryController`, `AdminCategoryController`, `TaxonomyManagementController`.                                                                                                                                                      |
-| `App\Features\Tags`       | Planned (`001`) | `Tag`, `TagTranslation`, `QuestionTag`, `CreateTag`, `UpdateTag`, `DeleteTag`, `TagPolicy`, `TagResource`, `TagController`, `AdminTagController`.                                                                                                                                                                                                                                                                                                      |
-| `App\Features\Questions`  | Planned (`001`) | `Question`, `QuestionTranslation`, `RelatedQuestion`, `SearchFilterData`, `SearchKnowledgeBaseService`, `SubmitQuestion`, `ApproveQuestion`, `RejectQuestion`, `SoftDeleteQuestion`, `SyncRelatedQuestions`, `QuestionHasAnswersDeletionException`, `QuestionPolicy`, `QuestionSummaryResource`, `QuestionDetailResource`, question/search controllers.                                                                                                |
-| `App\Features\Answers`    | Planned (`001`) | `Answer`, `AnswerTranslation`, `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, `MethodologyType`, `DistinctMethodologyStepOrder`, `EnsureAnswerPublishableService`, `UnpublishableAnswerException`, answer actions, `AnswerPolicy`, `AnswerResource`, `MethodologyStepResource`, answer controllers.                                                                                                                                  |
-| `App\Features\Comments`   | Planned (`001`) | `Comment`, `CreateComment`, `UpdateComment`, `SoftDeleteComment`, `CommentPolicy`, `CommentResource`, comment requests and controllers.                                                                                                                                                                                                                                                                                                                |
-| `App\Features\Versioning` | Planned (`001`) | `Version`, `VersionComment`, `VersionCommentType`, `VersionDiffData`, `VersionSnapshotSchema`, `VersionDiffService`, `StaleBaseVersionConflictException`, version actions, review notifications, `VersionPolicy`, version resources, `ModerationStudioController`, version controllers.                                                                                                                                                                |
+| Boundary                  | Status | Owned Responsibilities & Active Components                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :------------------------ | :----- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App\Shared`              | Active | Abstract base `Controller`, global middleware (`HandleAppearance`, `HandleInertiaRequests`, `ResolveActiveLanguage`, `EnsureUserIsActive`), cross-cutting enums (`RateLimiterType`, `RoleName`, `PermissionName`, `TextDirection`, `ContentStatus`, `VersionStatus`), authorization contracts/concerns, `DomainHttpException`, localization services, `LocalizedJsonResource`, `FeaturePageViewFinder`, `PaginationResolver`, and shared traits.           |
+| `App\Providers`           | Active | Top-level bootstrap providers: `AppServiceProvider`, `FortifyServiceProvider`, and local/testing `TelescopeServiceProvider`.                                                                                                                                                                                                                                                                                                                               |
+| `App\Features\Users`      | Active | `User` model (`isActive()`, `isAnonymized()`), `ProfileController`, `ProfileUpdateRequest`, `ProfileDeleteRequest`, `ProfileValidationRules`, `UpdateUserStatus`, `DeactivateOrAnonymizeUser`, `SyncUserAuthorization`, `UserPolicy`, `AdminUserResource`, `UserGovernanceQueryService`, `UserManagementController`, and `AdminUserController`.                                                                                                            |
+| `App\Features\Auth`       | Active | `CreateNewUser`, `ResetUserPassword`, `SecurityController`, `PasswordUpdateRequest`, `TwoFactorAuthenticationRequest`, `CreateCustomRole`, `UpdateRolePermissions`, `DeleteCustomRole`, `RolePolicy`, `RoleResource`, `PermissionResource`, `RoleGovernanceQueryService`, `AdminRoleController`, `AdminPermissionController`, `RoleManagementController`, `SystemRoleProtectedException`, and `LastSuperAdminProtectedException`.                          |
+| `App\Features\Languages`  | Active | `Language`, `LanguageObserver`, `CreateLanguage`, `UpdateLanguage`, `SetDefaultLanguage`, `DeleteLanguage`, `LanguagePolicy`, `LanguageResource`, `AdminLanguageResource`, `LanguageController`, `AdminLanguageController`, `DefaultLanguageProtectedException`, and `LanguageInUseConflictException`.                                                                                                                                                     |
+| `App\Features\Categories` | Active | `Category`, `CategoryTranslation`, `Categorizable`, `CategoryType`, `CategoryObserver`, `CategoryTranslationObserver`, `CreateCategory`, `UpdateCategory`, `DeleteCategory`, `NoCategoryParentCycle`, `MatchingCategoryType`, `CategoryHasChildrenConflictException`, `CategoryPolicy`, `CategoryResource`, `AdminCategoryResource`, `TaxonomyGovernanceOverviewService`, `CategoryController`, `AdminCategoryController`, `TaxonomyManagementController`. |
+| `App\Features\Tags`       | Active | `Tag`, `TagTranslation`, `QuestionTag`, `TagObserver`, `TagTranslationObserver`, `CreateTag`, `UpdateTag`, `DeleteTag`, `TagPolicy`, `TagResource`, `AdminTagResource`, `TagController`, and `AdminTagController`.                                                                                                                                                                                                                                         |
+| `App\Features\Questions`  | Active | `Question`, `QuestionTranslation`, `RelatedQuestion`, `SearchFilterData`, `SearchKnowledgeBaseService`, `PublishedQuestionDetailService`, `QuestionLanguageDetectorService`, `SubmitQuestion`, `ApproveQuestion`, `RejectQuestion`, `SoftDeleteQuestion`, `SyncRelatedQuestions`, `QuestionHasAnswersDeletionException`, `QuestionPolicy`, `QuestionSummaryResource`, `QuestionDetailResource`, and question/search controllers.                           |
+| `App\Features\Answers`    | Active | `Answer`, `AnswerTranslation`, `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, `MethodologyType`, `DistinctMethodologyStepOrder`, `EnsureAnswerPublishableService`, `UnpublishableAnswerException`, `SubmitAnswer`, `PublishOfficialAnswer`, `ApproveAnswer`, `RejectAnswer`, `SoftDeleteAnswer`, `AnswerPolicy`, `AnswerResource`, `MethodologyStepResource`, `StoreAnswerRequest`, and answer controllers.                              |
+| `App\Features\Comments`   | Active | `Comment`, `CreateComment`, `UpdateComment`, `SoftDeleteComment`, `CommentPolicy`, `CommentResource`, `StoreCommentRequest`, `UpdateCommentRequest`, `CommentController`, and `ContributorCommentController`.                                                                                                                                                                                                                                              |
+| `App\Features\Versioning` | Active | `Version`, `VersionComment`, `VersionCommentType`, `VersionDiffData`, `VersionSnapshotSchema`, `VersionDiffService`, `PromoteVersionSnapshotService`, `VersionModerationQueueService`, `VersionHistoryService`, `ContributorSubmissionsService`, conflict exceptions, version/moderation actions, queued review notifications, `VersionPolicy`, version resources, `ModerationStudioController`, and version controllers.                                  |
+| `App\Features\Dbml`       | Active | Local-environment-only DBML schema studio (`EnsureLocalDbmlEnvironment`, `DbmlStudioController`, `GenerateDbmlRequest`, `DatabaseSchemaToDbmlService`).                                                                                                                                                                                                                                                                                                    |
 
 ### Permitted Sub-Directories Inside a Feature
 
@@ -173,13 +181,13 @@ tests/
 
 - Allowed top-level `app/` directories only (`Features`, `Providers`, `Shared`).
 - Zero empty directories under `app/`.
-- `declare(strict_types=1);` on all `App\Features` and `App\Shared` classes (only pre-existing `App\Providers` files are excluded).
+- `declare(strict_types=1);` across all `App` classes (`App\Features`, `App\Providers`, and `App\Shared`).
 - No debug or unsafe globals (`dd`, `ddd`, `dump`, `env`, `exit`, `ray`).
 - `Shared` purity (`App\Shared` never uses `App\Features`).
-- Unidirectional `DAG` (`App\Features\Users` never uses `App\Features\Auth`; extend with new feature `DAG` assertions as new features land).
+- Unidirectional `DAG` (`App\Features\Users` never uses `App\Features\Auth` outside pure leaf exceptions).
 - Cross-feature isolation blocking imports of another feature's `Controllers`, `Requests`, `Policies`, or `Resources`.
-- Thin controllers (`*Controller` suffix, no `Illuminate\Support\Facades\DB`).
-- Layer invariants for `Models`, `Enums` (string-backed; expand if int-backed feature enums are added), `Requests`, `Actions`, and `Providers`.
+- Thin controllers (`*Controller` suffix, `<= 200` lines, no `Illuminate\Support\Facades\DB`).
+- Layer invariants for `Models`, `Enums` (`BackedEnum` + `HasLocalizedEnum` + `TitleCase` cases), `DTOs` (`final readonly`), `Policies` (`final *Policy`), `Resources`, `Rules`, `Exceptions` (`final` extending `DomainHttpException`), `Requests`, `Actions`, and `Providers`.
 
 ## 8. Adding a New Feature (Step-by-Step)
 

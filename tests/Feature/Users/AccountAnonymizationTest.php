@@ -89,6 +89,7 @@ describe('Account deletion anonymization and credential revocation', function ()
         expect($anonymized?->is_active)->toBeFalse();
         expect($anonymized?->deleted_at)->not->toBeNull();
         expect($anonymized?->trashed())->toBeTrue();
+        expect($anonymized?->isAnonymized())->toBeTrue();
         expect($anonymized?->name)->not->toBe('Dr. Kareem Mansour');
         expect($anonymized?->email)->not->toBe('kareem@example.com');
         expect($anonymized?->email_verified_at)->toBeNull();

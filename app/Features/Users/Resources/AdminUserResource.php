@@ -62,7 +62,7 @@ final class AdminUserResource extends JsonResource
             'name' => $user->name,
             'email' => $user->email,
             'is_active' => $user->is_active,
-            'is_anonymized' => $user->trashed(),
+            'is_anonymized' => $user->isAnonymized(),
             'email_verified_at' => $user->email_verified_at?->toIso8601ZuluString(),
             'roles' => $roles,
             'direct_permissions' => $directPermissions,

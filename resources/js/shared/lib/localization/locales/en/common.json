@@ -161,14 +161,27 @@
         "backToQueue": "Back to Moderation Queue",
         "openDiffStudio": "Open Diff Studio",
         "emptyQueue": "No version proposals match the selected moderation filter.",
+        "filters": {
+            "entityTypeLabel": "Entity type",
+            "allEntityTypes": "All entity types",
+            "languageLabel": "Language",
+            "allLanguages": "All languages"
+        },
         "initialQuestionsHeading": "Pending Initial Questions",
         "initialAnswersHeading": "Pending Initial Answers",
         "initialActions": {
             "viewQuestionButton": "View question",
             "approveButton": "Approve",
+            "addStepToggleButton": "Add step & approve",
             "rejectToggleButton": "Reject / Request changes",
             "cancelButton": "Cancel",
             "confirmRejectButton": "Submit decision",
+            "confirmAddStepApproveButton": "Attach step & approve",
+            "stepMethodologyLabel": "Methodology type (1–7)",
+            "stepNameLabel": "Step heading",
+            "stepNamePlaceholder": "e.g. Textual & contextual verification",
+            "stepDescriptionLabel": "Step reasoning & evidence",
+            "stepDescriptionPlaceholder": "Summarize the methodological argument and source proof...",
             "missingStepsGateNotice": "Requires >= 1 methodology step before approval (Q5)"
         },
         "studioTitle": "Editorial Diff Studio",

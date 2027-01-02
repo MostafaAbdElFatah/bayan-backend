@@ -19,6 +19,7 @@ import { sendGovernanceRequest } from './governance-api';
 export type ModerationQueueQuery = {
     status?: string | null;
     versionable_type?: string | null;
+    language?: string | null;
     page?: number | null;
 };
 
@@ -49,6 +50,10 @@ export const moderationRoutes = {
 
         if (query.versionable_type && query.versionable_type.trim() !== '') {
             cleaned.versionable_type = query.versionable_type.trim();
+        }
+
+        if (query.language && query.language.trim() !== '') {
+            cleaned.language = query.language.trim();
         }
 
         if (query.page && query.page > 1) {

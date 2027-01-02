@@ -154,6 +154,10 @@ describe('ModerationQueuePage and Editorial Diff Studio rendering', () => {
 
         expect(translatorHtml).toContain('قائمة المراجعة التحريرية');
         expect(translatorHtml).toContain('نطاق مراجعة الترجمات فقط');
+        expect(translatorHtml).toContain('data-test="moderation-type-filter"');
+        expect(translatorHtml).toContain(
+            'data-test="moderation-language-filter"',
+        );
         expect(translatorHtml).toContain('data-test="open-diff-studio-12"');
         expect(translatorHtml).not.toContain(
             'data-test="moderation-pending-questions-panel"',
@@ -228,7 +232,9 @@ describe('ModerationQueuePage and Editorial Diff Studio rendering', () => {
         expect(reviewerHtml).toContain(
             'data-test="toggle-reject-initial-question-5"',
         );
-        expect(reviewerHtml).toContain('data-test="approve-initial-answer-8"');
+        expect(reviewerHtml).toContain(
+            'data-test="toggle-add-step-initial-answer-8"',
+        );
         expect(reviewerHtml).toContain(
             'data-test="pending-answer-missing-steps-8"',
         );

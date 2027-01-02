@@ -6,6 +6,7 @@ namespace App\Features\Versioning\Requests;
 
 use App\Features\Versioning\DTOs\VersionSnapshotSchema;
 use App\Features\Versioning\Models\Version;
+use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\VersionStatus;
 use Closure;
 use Illuminate\Auth\Access\Response;
@@ -342,12 +343,13 @@ final class StoreVersionProposalRequest extends FormRequest
 
                     if ($snapshotLanguageId !== null) {
                         $translationModelClass = VersionSnapshotSchema::modelClassFor($versionableType);
-                        $alreadyExists = $translationModelClass::query()
+                        $approvedAlreadyExists = $translationModelClass::query()
                             ->where($parentDefinition['foreign_key'], $parentId)
                             ->where('language_id', $snapshotLanguageId)
+                            ->where('status', ContentStatus::Approved->value)
                             ->exists();
 
-                        if ($alreadyExists) {
+                        if ($approvedAlreadyExists) {
                             $fail('snapshot.language_id', 'validation.unique')->translate();
                         }
                     }

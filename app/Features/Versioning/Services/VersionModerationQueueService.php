@@ -6,6 +6,7 @@ namespace App\Features\Versioning\Services;
 
 use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Models\AnswerTranslation;
+use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
 use App\Features\Users\Models\User;
@@ -14,10 +15,12 @@ use App\Features\Versioning\Models\Version;
 use App\Shared\Enums\ContentStatus;
 use App\Shared\Enums\VersionStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Pagination\LengthAwarePaginator as ConcreteLengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -67,6 +70,62 @@ final class VersionModerationQueueService
     }
 
     /**
+     * List the versionable morph aliases the actor is permitted to moderate.
+     *
+     * @return list<string>
+     */
+    public function allowedVersionableTypes(User $actor): array
+    {
+        $scope = $this->resolveScope($actor);
+
+        if ($scope['canReviewContent']) {
+            return VersionSnapshotSchema::supportedTypes();
+        }
+
+        if ($scope['canReviewTranslations']) {
+            return VersionSnapshotSchema::TRANSLATION_TYPES;
+        }
+
+        return [];
+    }
+
+    /**
+     * Resolve an optional `language` (code or ID) or `language_id` query filter to a Language ID.
+     *
+     * Returns:
+     * - `null` when no language filter was provided,
+     * - `-1` when a non-empty filter was provided that matches no active platform language,
+     * - a positive integer `languages.id` when matched.
+     */
+    public function resolveFilterLanguageId(?string $languageFilter = null, ?string $languageIdFilter = null): ?int
+    {
+        $candidate = $languageFilter !== null && trim($languageFilter) !== ''
+            ? trim($languageFilter)
+            : ($languageIdFilter !== null && trim($languageIdFilter) !== '' ? trim($languageIdFilter) : null);
+
+        if ($candidate === null) {
+            return null;
+        }
+
+        if (ctype_digit($candidate)) {
+            $id = (int) $candidate;
+            $matchedId = Language::query()
+                ->whereKey($id)
+                ->where('is_active', true)
+                ->value('id');
+
+            return is_numeric($matchedId) ? (int) $matchedId : -1;
+        }
+
+        $matchedId = Language::query()
+            ->where('code', strtolower($candidate))
+            ->where('is_active', true)
+            ->value('id');
+
+        return is_numeric($matchedId) ? (int) $matchedId : -1;
+    }
+
+    /**
      * Paginate moderation queue `Version` records strictly scoped to the actor's `review` permissions.
      *
      * @return LengthAwarePaginator<int, Version>
@@ -76,16 +135,13 @@ final class VersionModerationQueueService
         int $perPage,
         ?string $statusFilter = null,
         ?string $versionableTypeFilter = null,
+        ?int $filterLanguageId = null,
     ): LengthAwarePaginator {
-        $scope = $this->resolveScope($actor);
+        $allowedMorphTypes = $this->allowedVersionableTypes($actor);
 
-        if (! $scope['canReviewContent'] && ! $scope['canReviewTranslations']) {
+        if ($allowedMorphTypes === []) {
             return new ConcreteLengthAwarePaginator([], 0, $perPage, 1);
         }
-
-        $allowedMorphTypes = $scope['canReviewContent']
-            ? VersionSnapshotSchema::supportedTypes()
-            : VersionSnapshotSchema::TRANSLATION_TYPES;
 
         if ($versionableTypeFilter !== null && $versionableTypeFilter !== '') {
             $allowedMorphTypes = in_array($versionableTypeFilter, $allowedMorphTypes, true)
@@ -93,7 +149,7 @@ final class VersionModerationQueueService
                 : [];
         }
 
-        if ($allowedMorphTypes === []) {
+        if ($allowedMorphTypes === [] || ($filterLanguageId !== null && $filterLanguageId < 1)) {
             return new ConcreteLengthAwarePaginator([], 0, $perPage, 1);
         }
 
@@ -101,9 +157,15 @@ final class VersionModerationQueueService
             ? (VersionStatus::tryFromMixed($statusFilter) ?? VersionStatus::Pending)
             : VersionStatus::Pending;
 
-        return Version::query()
+        $query = Version::query()
             ->whereIn('versionable_type', $allowedMorphTypes)
-            ->where('status', $resolvedStatus->value)
+            ->where('status', $resolvedStatus->value);
+
+        if ($filterLanguageId !== null) {
+            $this->applyVersionLanguageFilter($query, $allowedMorphTypes, $filterLanguageId);
+        }
+
+        return $query
             ->with([
                 'submitter:id,name',
                 'reviewer:id,name',
@@ -125,15 +187,31 @@ final class VersionModerationQueueService
      *
      * @return list<PendingQuestionQueueItem>
      */
-    public function listPendingQuestions(User $actor, ?int $activeLanguageId = null): array
-    {
+    public function listPendingQuestions(
+        User $actor,
+        ?int $activeLanguageId = null,
+        ?int $filterLanguageId = null,
+    ): array {
         if (! Gate::forUser($actor)->allows('moderate', Question::class)) {
             return [];
         }
 
+        if ($filterLanguageId !== null && $filterLanguageId < 1) {
+            return [];
+        }
+
+        $query = Question::query()
+            ->where('status', ContentStatus::Pending->value);
+
+        if ($filterLanguageId !== null) {
+            $query->whereHas(
+                'translations',
+                static fn (Builder $translationQuery): Builder => $translationQuery->where('language_id', $filterLanguageId),
+            );
+        }
+
         /** @var EloquentCollection<int, Question> $questions */
-        $questions = Question::query()
-            ->where('status', ContentStatus::Pending->value)
+        $questions = $query
             ->with(['author:id,name', 'translations.language'])
             ->orderBy('created_at')
             ->orderBy('id')
@@ -143,7 +221,7 @@ final class VersionModerationQueueService
         $items = [];
 
         foreach ($questions as $question) {
-            $translation = $this->pickTranslation($question, $activeLanguageId);
+            $translation = $this->pickTranslation($question, $filterLanguageId ?? $activeLanguageId);
             $questionTranslation = $translation instanceof QuestionTranslation ? $translation : null;
             $author = $question->relationLoaded('author') ? $question->getRelation('author') : null;
 
@@ -166,15 +244,31 @@ final class VersionModerationQueueService
      *
      * @return list<PendingAnswerQueueItem>
      */
-    public function listPendingAnswers(User $actor, ?int $activeLanguageId = null): array
-    {
+    public function listPendingAnswers(
+        User $actor,
+        ?int $activeLanguageId = null,
+        ?int $filterLanguageId = null,
+    ): array {
         if (! Gate::forUser($actor)->allows('moderate', Answer::class)) {
             return [];
         }
 
+        if ($filterLanguageId !== null && $filterLanguageId < 1) {
+            return [];
+        }
+
+        $query = Answer::query()
+            ->where('status', ContentStatus::Pending->value);
+
+        if ($filterLanguageId !== null) {
+            $query->whereHas(
+                'translations',
+                static fn (Builder $translationQuery): Builder => $translationQuery->where('language_id', $filterLanguageId),
+            );
+        }
+
         /** @var EloquentCollection<int, Answer> $answers */
-        $answers = Answer::query()
-            ->where('status', ContentStatus::Pending->value)
+        $answers = $query
             ->with(['author:id,name', 'translations', 'question.translations'])
             ->withCount('methodologySteps')
             ->orderBy('created_at')
@@ -185,11 +279,11 @@ final class VersionModerationQueueService
         $items = [];
 
         foreach ($answers as $answer) {
-            $translation = $this->pickTranslation($answer, $activeLanguageId);
+            $translation = $this->pickTranslation($answer, $filterLanguageId ?? $activeLanguageId);
             $answerTranslation = $translation instanceof AnswerTranslation ? $translation : null;
             $question = $answer->relationLoaded('question') ? $answer->getRelation('question') : null;
             $questionTranslation = $question instanceof Question
-                ? $this->pickTranslation($question, $activeLanguageId)
+                ? $this->pickTranslation($question, $filterLanguageId ?? $activeLanguageId)
                 : null;
             $resolvedQuestionTranslation = $questionTranslation instanceof QuestionTranslation
                 ? $questionTranslation
@@ -209,6 +303,71 @@ final class VersionModerationQueueService
         }
 
         return $items;
+    }
+
+    /**
+     * Constrain a `Version` query to versions targeting entities or translations in `$languageId`.
+     *
+     * @param  Builder<Version>  $query
+     * @param  list<string>  $allowedMorphTypes
+     */
+    private function applyVersionLanguageFilter(
+        Builder $query,
+        array $allowedMorphTypes,
+        int $languageId,
+    ): void {
+        $tableMap = [
+            'question_translation' => ['table' => 'question_translations', 'column' => 'id'],
+            'answer_translation' => ['table' => 'answer_translations', 'column' => 'id'],
+            'methodology_step_translation' => ['table' => 'response_methodology_step_translations', 'column' => 'id'],
+            'category_translation' => ['table' => 'category_translations', 'column' => 'id'],
+            'tag_translation' => ['table' => 'tag_translations', 'column' => 'id'],
+            'question' => ['table' => 'question_translations', 'column' => 'question_id'],
+            'answer' => ['table' => 'answer_translations', 'column' => 'answer_id'],
+            'methodology_step' => ['table' => 'response_methodology_step_translations', 'column' => 'step_id'],
+        ];
+
+        $query->where(static function (Builder $languageGroup) use ($allowedMorphTypes, $languageId, $tableMap): void {
+            $appliedAny = false;
+
+            foreach ($allowedMorphTypes as $morphType) {
+                if ($morphType === 'comment') {
+                    $languageGroup->orWhere(static function (Builder $branch) use ($languageId): void {
+                        $branch->where('versionable_type', 'comment')
+                            ->whereIn(
+                                'versionable_id',
+                                DB::table('comments')
+                                    ->join('question_translations', 'question_translations.question_id', '=', 'comments.question_id')
+                                    ->where('question_translations.language_id', $languageId)
+                                    ->select('comments.id'),
+                            );
+                    });
+                    $appliedAny = true;
+
+                    continue;
+                }
+
+                if (! isset($tableMap[$morphType])) {
+                    continue;
+                }
+
+                $definition = $tableMap[$morphType];
+                $languageGroup->orWhere(static function (Builder $branch) use ($morphType, $definition, $languageId): void {
+                    $branch->where('versionable_type', $morphType)
+                        ->whereIn(
+                            'versionable_id',
+                            DB::table($definition['table'])
+                                ->where('language_id', $languageId)
+                                ->select($definition['column']),
+                        );
+                });
+                $appliedAny = true;
+            }
+
+            if (! $appliedAny) {
+                $languageGroup->whereRaw('1 = 0');
+            }
+        });
     }
 
     private function pickTranslation(Model $model, ?int $activeLanguageId): ?Model

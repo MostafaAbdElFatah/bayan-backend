@@ -138,6 +138,12 @@ final class SearchKnowledgeBaseService
                 [$questionVectorBinding],
             );
 
+            [$rankSql, $rankBindings] = $this->buildQuestionRelevanceRankExpression(
+                $searchTerm,
+                $isPostgres,
+            );
+            $query->selectRaw("{$rankSql} AS search_rank", $rankBindings);
+
             $relatedVectorSubqueries = [
                 self::VECTOR_ANSWER => $this->buildAnswerVectorSubquery($searchTerm, $languageId, $isPostgres),
                 self::VECTOR_TAG => $this->buildTagVectorSubquery($searchTerm, $languageId, $isPostgres),
@@ -150,7 +156,10 @@ final class SearchKnowledgeBaseService
             ];
 
             foreach ($relatedVectorSubqueries as $vector => $subquery) {
-                $query->selectSub((clone $subquery)->limit(1), "matched_{$vector}");
+                $flagSubquery = (clone $subquery)->select(
+                    DB::raw('CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END'),
+                );
+                $query->selectSub($flagSubquery, "matched_{$vector}");
             }
 
             $query->where(static function (Builder $outerQuery) use (
@@ -167,6 +176,15 @@ final class SearchKnowledgeBaseService
         }
 
         $sortDirection = $filters->sort === SearchFilterData::SORT_OLDEST ? 'asc' : 'desc';
+
+        if ($hasSearchTerm) {
+            $query
+                ->orderByDesc('matched_'.self::VECTOR_QUESTION)
+                ->orderByDesc('search_rank')
+                ->orderByDesc('matched_'.self::VECTOR_ANSWER)
+                ->orderByDesc('matched_'.self::VECTOR_TAG)
+                ->orderByDesc('matched_'.self::VECTOR_CATEGORY);
+        }
 
         $paginator = $query
             ->orderBy('questions.created_at', $sortDirection)
@@ -210,6 +228,28 @@ final class SearchKnowledgeBaseService
         return [
             "LOWER(coalesce(question_translations.title, '') || ' ' || coalesce(question_translations.body, '')) LIKE ? ESCAPE '\\'",
             $this->toLikePattern($term),
+        ];
+    }
+
+    /**
+     * Build the driver-specific relevance rank expression for matched question title/body content.
+     *
+     * @return array{0: literal-string, 1: list<string>}
+     */
+    private function buildQuestionRelevanceRankExpression(string $term, bool $isPostgres): array
+    {
+        if ($isPostgres) {
+            return [
+                "ts_rank(setweight(to_tsvector('simple', coalesce(question_translations.title, '')), 'A') || setweight(to_tsvector('simple', coalesce(question_translations.body, '')), 'B'), plainto_tsquery('simple', ?))",
+                [$term],
+            ];
+        }
+
+        $likePattern = $this->toLikePattern($term);
+
+        return [
+            "CASE WHEN LOWER(coalesce(question_translations.title, '')) LIKE ? ESCAPE '\\' THEN 2 WHEN LOWER(coalesce(question_translations.body, '')) LIKE ? ESCAPE '\\' THEN 1 ELSE 0 END",
+            [$likePattern, $likePattern],
         ];
     }
 

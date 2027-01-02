@@ -46,22 +46,31 @@ class ModerationStudioController
         $perPage = $this->paginationResolver->resolvePerPage($request->query('per_page'));
         $statusFilter = is_string($request->query('status')) ? $request->query('status') : null;
         $typeFilter = is_string($request->query('versionable_type')) ? $request->query('versionable_type') : null;
+        $rawLanguage = is_scalar($request->query('language')) ? trim((string) $request->query('language')) : null;
+        $rawLanguageId = is_scalar($request->query('language_id')) ? trim((string) $request->query('language_id')) : null;
+        $normalizedLanguageFilter = ($rawLanguage !== null && $rawLanguage !== '')
+            ? $rawLanguage
+            : (($rawLanguageId !== null && $rawLanguageId !== '') ? $rawLanguageId : null);
+        $filterLanguageId = $this->moderationQueueService->resolveFilterLanguageId($rawLanguage, $rawLanguageId);
 
         $versions = $this->moderationQueueService->paginateScopedVersions(
             actor: $actor,
             perPage: $perPage,
             statusFilter: $statusFilter,
             versionableTypeFilter: $typeFilter,
+            filterLanguageId: $filterLanguageId,
         );
 
         return Inertia::render('admin/moderation/index', [
             'versions' => VersionHistoryResource::collection($versions),
-            'pendingQuestions' => $this->moderationQueueService->listPendingQuestions($actor, $activeLanguageId),
-            'pendingAnswers' => $this->moderationQueueService->listPendingAnswers($actor, $activeLanguageId),
+            'pendingQuestions' => $this->moderationQueueService->listPendingQuestions($actor, $activeLanguageId, $filterLanguageId),
+            'pendingAnswers' => $this->moderationQueueService->listPendingAnswers($actor, $activeLanguageId, $filterLanguageId),
             'scope' => $this->moderationQueueService->resolveScope($actor),
+            'availableTypes' => $this->moderationQueueService->allowedVersionableTypes($actor),
             'filters' => [
                 'status' => $statusFilter ?? 'pending',
                 'versionable_type' => $typeFilter,
+                'language' => $normalizedLanguageFilter,
             ],
         ]);
     }

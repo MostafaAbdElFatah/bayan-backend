@@ -13,6 +13,7 @@ use App\Features\Questions\Actions\ApproveQuestion;
 use App\Features\Questions\Actions\RejectQuestion;
 use App\Features\Questions\Models\Question;
 use App\Features\Users\Models\User;
+use App\Features\Versioning\Requests\ApproveInitialAnswerRequest;
 use App\Features\Versioning\Requests\RejectSubmissionRequest;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -102,16 +103,28 @@ class InitialSubmissionModerationController
     }
 
     /**
-     * Approve a pending initial answer submission after enforcing the Q5 publication completeness gate.
+     * Approve a pending initial answer submission after optionally attaching methodology steps and enforcing Q5.
      */
     public function approveAnswer(
-        Request $request,
+        ApproveInitialAnswerRequest $request,
         Answer $answer,
         ApproveAnswer $approveAnswer,
     ): JsonResponse {
         /** @var User $actor */
         $actor = $request->user();
-        $approved = $approveAnswer->handle($actor, $answer);
+        /**
+         * @var array{
+         *     language_id?: int|string|null,
+         *     steps?: array<int, array{
+         *         step_order: int|string,
+         *         methodology_type: int|string,
+         *         name: string,
+         *         description: string,
+         *     }>|null,
+         * } $validated
+         */
+        $validated = $request->validated();
+        $approved = $approveAnswer->handle($actor, $answer, $validated);
 
         return response()->json([
             'data' => [

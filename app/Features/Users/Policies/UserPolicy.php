@@ -65,12 +65,17 @@ final class UserPolicy
             return false;
         }
 
-        if (
-            $requestedRoles !== null
-            && in_array(RoleName::SuperAdmin->value, $requestedRoles, true)
-            && ! $actorIsSuperAdmin
-        ) {
-            return false;
+        if ($requestedRoles !== null && ! $actorIsSuperAdmin) {
+            if (in_array(RoleName::SuperAdmin->value, $requestedRoles, true)) {
+                return false;
+            }
+
+            $targetHasAdminRole = $target->hasRole(RoleName::Admin->value);
+            $requestsAdminRole = in_array(RoleName::Admin->value, $requestedRoles, true);
+
+            if ($targetHasAdminRole !== $requestsAdminRole) {
+                return false;
+            }
         }
 
         if ($requestedDirectPermissions !== null && ! $actorIsSuperAdmin) {

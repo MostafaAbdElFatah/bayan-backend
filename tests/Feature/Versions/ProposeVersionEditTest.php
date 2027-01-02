@@ -459,7 +459,7 @@ describe('Clarification Q1 own-published-question edits, sequential numbering, a
             ->assertJsonPath('data.translation.body', 'النص المنشور الأصلي قبل اقتراح التعديل.');
     });
 
-    it('creates a pending new-language translation proposal with Version #1 while keeping public fallback intact and rejects duplicate language translations', function (): void {
+    it('creates a pending new-language translation proposal with Version #1, updates the submitter own pending draft, appends sequential pending versions for peers, and rejects duplicate already-approved language translations', function (): void {
         Notification::fake();
 
         $arabic = Language::factory()->arabic()->default()->create();
@@ -522,16 +522,83 @@ describe('Clarification Q1 own-published-question edits, sequential numbering, a
             ->assertJsonPath('meta.fallback_applied', true)
             ->assertJsonPath('meta.displayed_language_code', 'ar');
 
-        $this->actingAs($translator)->postJson('/api/v1/versions', [
+        // Submitter updating their own pending translation draft updates Version #1 in-place without creating duplicate rows (Edge Case 6).
+        $updatedDraftResponse = $this->actingAs($translator)->postJson('/api/v1/versions', [
             'versionable_type' => 'question_translation',
             'parent_id' => $question->id,
             'base_version_id' => null,
             'snapshot' => [
                 'language_id' => $english->id,
-                'title' => 'Duplicate English Translation Attempt',
-                'body' => 'Attempting to propose a duplicate language translation on the same question.',
+                'title' => 'Refined English Question Translation Draft',
+                'body' => 'Refined English draft updated by its original translator before review.',
             ],
-        ])->assertUnprocessable();
+        ]);
+
+        $updatedDraftResponse->assertCreated()
+            ->assertJsonPath('data.versionable_id', $newTranslation->id)
+            ->assertJsonPath('data.version_number', 1)
+            ->assertJsonPath('data.status', VersionStatus::Pending->wireValue())
+            ->assertJsonPath('data.snapshot.title', 'Refined English Question Translation Draft');
+
+        expect($newTranslation->fresh()?->title)->toBe('Refined English Question Translation Draft')
+            ->and(QuestionTranslation::query()->where('question_id', $question->id)->where('language_id', $english->id)->count())->toBe(1);
+
+        // A second translator submitting a pending translation for the same language appends sequential Version #2 (pending) on the same translation record.
+        $peerPendingResponse = $this->actingAs($peerTranslator)->postJson('/api/v1/versions', [
+            'versionable_type' => 'question_translation',
+            'parent_id' => $question->id,
+            'base_version_id' => null,
+            'snapshot' => [
+                'language_id' => $english->id,
+                'title' => 'Alternative Peer English Translation',
+                'body' => 'Alternative English translation queued sequentially while awaiting editorial review.',
+            ],
+        ]);
+
+        $peerPendingResponse->assertCreated()
+            ->assertJsonPath('data.versionable_id', $newTranslation->id)
+            ->assertJsonPath('data.version_number', 2)
+            ->assertJsonPath('data.base_version_id', null)
+            ->assertJsonPath('data.status', VersionStatus::Pending->wireValue());
+
+        expect(QuestionTranslation::query()->where('question_id', $question->id)->where('language_id', $english->id)->count())->toBe(1);
+
+        // Attempting to propose a new-language translation via parent_id for an ALREADY APPROVED language (Arabic) still returns 422.
+        $this->actingAs($translator)->postJson('/api/v1/versions', [
+            'versionable_type' => 'question_translation',
+            'parent_id' => $question->id,
+            'base_version_id' => null,
+            'snapshot' => [
+                'language_id' => $arabic->id,
+                'title' => 'Duplicate Approved Arabic Translation Attempt',
+                'body' => 'Attempting to create a duplicate row for an already approved language.',
+            ],
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['snapshot.language_id']);
+
+        // Resubmitting a new translation proposal after an initial unapproved translation row was marked rejected re-queues it as pending Version #3.
+        Version::query()
+            ->where('versionable_type', 'question_translation')
+            ->where('versionable_id', $newTranslation->id)
+            ->update(['status' => VersionStatus::Rejected->value]);
+        $newTranslation->update(['status' => ContentStatus::Rejected]);
+
+        $resubmittedAfterRejection = $this->actingAs($translator)->postJson('/api/v1/versions', [
+            'versionable_type' => 'question_translation',
+            'parent_id' => $question->id,
+            'base_version_id' => null,
+            'snapshot' => [
+                'language_id' => $english->id,
+                'title' => 'Resubmitted English Translation After Feedback',
+                'body' => 'Revised English translation addressing editorial rejection feedback.',
+            ],
+        ]);
+
+        $resubmittedAfterRejection->assertCreated()
+            ->assertJsonPath('data.version_number', 3)
+            ->assertJsonPath('data.status', VersionStatus::Pending->wireValue());
+
+        expect($newTranslation->fresh()?->status)->toBe(ContentStatus::Pending);
     });
 });
 

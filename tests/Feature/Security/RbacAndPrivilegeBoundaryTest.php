@@ -251,6 +251,9 @@ describe('Holistic 6-tier RBAC & privilege-escalation security boundary matrix (
             'roles' => [RoleName::SuperAdmin->value],
         ])->assertForbidden();
         $this->actingAs($admin)->putJson("/api/v1/admin/users/{$contributor->id}/authorization", [
+            'roles' => [RoleName::Admin->value],
+        ])->assertForbidden();
+        $this->actingAs($admin)->putJson("/api/v1/admin/users/{$contributor->id}/authorization", [
             'roles' => [RoleName::User->value],
             'permissions' => [PermissionName::RolesManage->value],
         ])->assertForbidden();

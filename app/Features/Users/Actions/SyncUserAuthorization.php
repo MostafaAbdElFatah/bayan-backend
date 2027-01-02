@@ -46,18 +46,20 @@ final class SyncUserAuthorization
         );
 
         $actorIsSuperAdmin = $actor->isActive() && $actor->hasRole(RoleName::SuperAdmin->value);
+        $requestsAdminRole = in_array(RoleName::Admin->value, $roleNames, true);
 
         if (
             ! $actorIsSuperAdmin
             && (
                 $targetUser->hasRole(RoleName::SuperAdmin->value)
                 || in_array(RoleName::SuperAdmin->value, $roleNames, true)
+                || $targetUser->hasRole(RoleName::Admin->value) !== $requestsAdminRole
             )
         ) {
             throw new AuthorizationException;
         }
 
-        return DB::transaction(function () use ($targetUser, $roleNames, $directPermissionNames): User {
+        return DB::transaction(function () use ($targetUser, $roleNames, $directPermissionNames, $actorIsSuperAdmin, $requestsAdminRole): User {
             $superAdminRoleExists = Role::query()
                 ->where('name', RoleName::SuperAdmin->value)
                 ->where('guard_name', 'web')
@@ -84,6 +86,16 @@ final class SyncUserAuthorization
 
             if (! $lockedTarget instanceof User) {
                 throw (new ModelNotFoundException)->setModel(User::class, [$targetUser->id]);
+            }
+
+            if (
+                ! $actorIsSuperAdmin
+                && (
+                    $lockedTarget->hasRole(RoleName::SuperAdmin->value)
+                    || $lockedTarget->hasRole(RoleName::Admin->value) !== $requestsAdminRole
+                )
+            ) {
+                throw new AuthorizationException;
             }
 
             $retainsSuperAdmin = in_array(RoleName::SuperAdmin->value, $roleNames, true);

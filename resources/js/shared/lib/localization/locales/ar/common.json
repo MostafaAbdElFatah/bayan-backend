@@ -161,14 +161,27 @@
         "backToQueue": "العودة إلى قائمة المراجعة",
         "openDiffStudio": "فتح استوديو المقارنة",
         "emptyQueue": "لا توجد مقترحات إصدارات تطابق حالة التصفية المحددة.",
+        "filters": {
+            "entityTypeLabel": "نوع الكيان",
+            "allEntityTypes": "جميع أنواع الكيانات",
+            "languageLabel": "اللغة",
+            "allLanguages": "جميع اللغات"
+        },
         "initialQuestionsHeading": "الأسئلة التأسيسية قيد المراجعة",
         "initialAnswersHeading": "الإجابات التأسيسية قيد المراجعة",
         "initialActions": {
             "viewQuestionButton": "عرض السؤال",
             "approveButton": "اعتماد",
+            "addStepToggleButton": "إضافة خطوة منهجية والاعتماد",
             "rejectToggleButton": "رفض / طلب تعديل",
             "cancelButton": "إلغاء",
             "confirmRejectButton": "تأكيد القرار",
+            "confirmAddStepApproveButton": "إرفاق الخطوة واعتماد الإجابة",
+            "stepMethodologyLabel": "نوع المنهجية (١–٧)",
+            "stepNameLabel": "عنوان الخطوة المنهجية",
+            "stepNamePlaceholder": "مثال: تحرير الدليل النصي والسياقي",
+            "stepDescriptionLabel": "بيان الخطوة والاستدلال",
+            "stepDescriptionPlaceholder": "لخِّص الحجة المنهجية والدليل الموثق...",
             "missingStepsGateNotice": "يلزم خطوة منهجية واحدة على الأقل قبل الاعتماد (Q5)"
         },
         "studioTitle": "استوديو المقارنة التحريرية",

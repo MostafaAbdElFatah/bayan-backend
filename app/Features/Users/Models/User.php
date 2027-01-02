@@ -76,6 +76,14 @@ class User extends Authenticatable implements AuthorizableUser, MustVerifyEmail,
     }
 
     /**
+     * Determine whether the account has been anonymized (soft-deleted while retaining FK lineage).
+     */
+    public function isAnonymized(): bool
+    {
+        return $this->trashed();
+    }
+
+    /**
      * @return HasMany<Question, $this>
      */
     public function authoredQuestions(): HasMany

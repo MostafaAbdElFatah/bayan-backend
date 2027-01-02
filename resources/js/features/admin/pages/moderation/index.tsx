@@ -1,10 +1,11 @@
-import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, router, setLayoutProps, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     ExternalLink,
     GitCompareArrows,
     HelpCircle,
     MessageSquareText,
+    PlusCircle,
     ShieldCheck,
     XCircle,
 } from 'lucide-react';
@@ -12,7 +13,9 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/shared/components/ui/badge/badge';
 import { Button } from '@/shared/components/ui/button/button';
+import { Input } from '@/shared/components/ui/input/input';
 import { Label } from '@/shared/components/ui/label/label';
+import { METHODOLOGY_TRANSLATION_KEYS } from '@/shared/lib/localization';
 import { cn } from '@/shared/lib/utils';
 import type { BreadcrumbItem } from '@/shared/types';
 import {
@@ -22,6 +25,26 @@ import {
 import type { ModerationQueuePageProps } from '../../types/moderation.types';
 
 const STATUS_TABS = ['pending', 'approved', 'rejected'] as const;
+
+const TRANSLATION_ENTITY_TYPES = [
+    'question_translation',
+    'answer_translation',
+    'methodology_step_translation',
+    'category_translation',
+    'tag_translation',
+] as const;
+
+const ALL_ENTITY_TYPES = [
+    'question',
+    'question_translation',
+    'answer',
+    'answer_translation',
+    'methodology_step',
+    'methodology_step_translation',
+    'comment',
+    'category_translation',
+    'tag_translation',
+] as const;
 
 type InitialRejectionTarget = {
     kind: 'question' | 'answer';
@@ -33,12 +56,26 @@ export default function ModerationQueuePage({
     pendingQuestions,
     pendingAnswers,
     scope,
+    availableTypes,
     filters,
 }: ModerationQueuePageProps) {
-    const { t } = useTranslation('common');
+    const { locale } = usePage().props;
+    const { t } = useTranslation(['common', 'methodology']);
 
-    const pageTitle = t('moderation.queueTitle');
+    const pageTitle = t('common:moderation.queueTitle');
     const activeStatus = filters.status || 'pending';
+    const activeEntityType = filters.versionable_type ?? '';
+    const activeLanguage = filters.language ?? '';
+
+    const permittedEntityTypes =
+        availableTypes && availableTypes.length > 0
+            ? availableTypes
+            : scope.canReviewContent
+              ? [...ALL_ENTITY_TYPES]
+              : scope.canReviewTranslations
+                ? [...TRANSLATION_ENTITY_TYPES]
+                : [];
+    const languageOptions = locale?.available ?? [];
 
     const [busy, setBusy] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -48,6 +85,11 @@ export default function ModerationQueuePage({
         'rejection' | 'change_request'
     >('rejection');
     const [rejectBody, setRejectBody] = useState('');
+
+    const [addStepAnswerId, setAddStepAnswerId] = useState<number | null>(null);
+    const [stepMethodologyType, setStepMethodologyType] = useState<number>(1);
+    const [stepName, setStepName] = useState('');
+    const [stepDescription, setStepDescription] = useState('');
 
     async function runInitialModeration(
         action: () => Promise<void>,
@@ -59,6 +101,9 @@ export default function ModerationQueuePage({
             await action();
             setRejectionTarget(null);
             setRejectBody('');
+            setAddStepAnswerId(null);
+            setStepName('');
+            setStepDescription('');
             router.reload();
         } catch (error: unknown) {
             const message =
@@ -80,8 +125,47 @@ export default function ModerationQueuePage({
         }
 
         setRejectionTarget({ kind, id });
+        setAddStepAnswerId(null);
         setRejectCommentType('rejection');
         setRejectBody('');
+    }
+
+    function toggleAddStepForm(answerId: number): void {
+        if (addStepAnswerId === answerId) {
+            setAddStepAnswerId(null);
+            setStepName('');
+            setStepDescription('');
+            return;
+        }
+
+        setRejectionTarget(null);
+        setAddStepAnswerId(answerId);
+        setStepMethodologyType(1);
+        setStepName('');
+        setStepDescription('');
+    }
+
+    function handleAttachStepAndApproveSubmit(
+        event: FormEvent<HTMLFormElement>,
+        answerId: number,
+    ): void {
+        event.preventDefault();
+
+        void runInitialModeration(() =>
+            sendModerationRequest(
+                moderationRoutes.approveInitialAnswer(answerId),
+                {
+                    steps: [
+                        {
+                            step_order: 1,
+                            methodology_type: stepMethodologyType,
+                            name: stepName.trim(),
+                            description: stepDescription.trim(),
+                        },
+                    ],
+                },
+            ),
+        );
     }
 
     function handleRejectQuestionSubmit(
@@ -166,30 +250,104 @@ export default function ModerationQueuePage({
                         </p>
                     </div>
 
-                    <div
-                        className="flex flex-wrap items-center gap-2"
-                        role="group"
-                        aria-label={pageTitle}
-                        data-test="moderation-status-filters"
-                    >
-                        {STATUS_TABS.map((statusKey) => (
-                            <Link
-                                key={statusKey}
-                                href={moderationRoutes.queueUrl({
-                                    status: statusKey,
-                                    versionable_type: filters.versionable_type,
-                                })}
-                                className={cn(
-                                    'inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
-                                    activeStatus === statusKey
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-border bg-card text-foreground hover:bg-accent',
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div
+                            className="flex flex-wrap items-center gap-2"
+                            role="group"
+                            aria-label={pageTitle}
+                            data-test="moderation-status-filters"
+                        >
+                            {STATUS_TABS.map((statusKey) => (
+                                <Link
+                                    key={statusKey}
+                                    href={moderationRoutes.queueUrl({
+                                        status: statusKey,
+                                        versionable_type:
+                                            filters.versionable_type,
+                                        language: filters.language,
+                                    })}
+                                    className={cn(
+                                        'inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                                        activeStatus === statusKey
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-card text-foreground hover:bg-accent',
+                                    )}
+                                    data-test={`moderation-filter-${statusKey}`}
+                                >
+                                    {t(`submissions.statuses.${statusKey}`)}
+                                </Link>
+                            ))}
+                        </div>
+
+                        {permittedEntityTypes.length > 0 && (
+                            <select
+                                aria-label={t(
+                                    'moderation.filters.entityTypeLabel',
                                 )}
-                                data-test={`moderation-filter-${statusKey}`}
+                                value={activeEntityType}
+                                onChange={(event) =>
+                                    router.visit(
+                                        moderationRoutes.queueUrl({
+                                            status: activeStatus,
+                                            versionable_type:
+                                                event.target.value || null,
+                                            language: filters.language,
+                                        }),
+                                    )
+                                }
+                                className="flex h-8 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground"
+                                data-test="moderation-type-filter"
                             >
-                                {t(`submissions.statuses.${statusKey}`)}
-                            </Link>
-                        ))}
+                                <option value="">
+                                    {t('moderation.filters.allEntityTypes')}
+                                </option>
+                                {permittedEntityTypes.map((entityType) => (
+                                    <option key={entityType} value={entityType}>
+                                        {t(
+                                            `versions.entityTypes.${entityType}`,
+                                            {
+                                                defaultValue: entityType,
+                                            },
+                                        )}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+
+                        {languageOptions.length > 0 && (
+                            <select
+                                aria-label={t(
+                                    'moderation.filters.languageLabel',
+                                )}
+                                value={activeLanguage}
+                                onChange={(event) =>
+                                    router.visit(
+                                        moderationRoutes.queueUrl({
+                                            status: activeStatus,
+                                            versionable_type:
+                                                filters.versionable_type,
+                                            language:
+                                                event.target.value || null,
+                                        }),
+                                    )
+                                }
+                                className="flex h-8 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground"
+                                data-test="moderation-language-filter"
+                            >
+                                <option value="">
+                                    {t('moderation.filters.allLanguages')}
+                                </option>
+                                {languageOptions.map((languageOption) => (
+                                    <option
+                                        key={languageOption.code}
+                                        value={languageOption.code}
+                                    >
+                                        {languageOption.name} (
+                                        {languageOption.code.toUpperCase()})
+                                    </option>
+                                ))}
+                            </select>
+                        )}
                     </div>
                 </header>
 
@@ -323,6 +481,7 @@ export default function ModerationQueuePage({
                                             status: activeStatus,
                                             versionable_type:
                                                 filters.versionable_type,
+                                            language: filters.language,
                                             page: currentPage - 1,
                                         })}
                                     >
@@ -340,6 +499,7 @@ export default function ModerationQueuePage({
                                             status: activeStatus,
                                             versionable_type:
                                                 filters.versionable_type,
+                                            language: filters.language,
                                             page: currentPage + 1,
                                         })}
                                     >
@@ -649,6 +809,8 @@ export default function ModerationQueuePage({
                                                     'answer' &&
                                                 rejectionTarget.id ===
                                                     answer.id;
+                                            const isAddStepOpen =
+                                                addStepAnswerId === answer.id;
                                             const missingSteps =
                                                 answer.methodology_steps_count <
                                                 1;
@@ -728,36 +890,62 @@ export default function ModerationQueuePage({
                                                     )}
 
                                                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            disabled={
-                                                                busy ||
-                                                                missingSteps
-                                                            }
-                                                            className="h-7 gap-1 px-2.5 text-xs"
-                                                            onClick={() =>
-                                                                void runInitialModeration(
-                                                                    () =>
-                                                                        sendModerationRequest(
-                                                                            moderationRoutes.approveInitialAnswer(
-                                                                                answer.id,
+                                                        {!missingSteps ? (
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                className="h-7 gap-1 px-2.5 text-xs"
+                                                                onClick={() =>
+                                                                    void runInitialModeration(
+                                                                        () =>
+                                                                            sendModerationRequest(
+                                                                                moderationRoutes.approveInitialAnswer(
+                                                                                    answer.id,
+                                                                                ),
                                                                             ),
-                                                                        ),
-                                                                )
-                                                            }
-                                                            data-test={`approve-initial-answer-${answer.id}`}
-                                                        >
-                                                            <CheckCircle2
-                                                                className="size-3.5"
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span>
-                                                                {t(
-                                                                    'moderation.initialActions.approveButton',
-                                                                )}
-                                                            </span>
-                                                        </Button>
+                                                                    )
+                                                                }
+                                                                data-test={`approve-initial-answer-${answer.id}`}
+                                                            >
+                                                                <CheckCircle2
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span>
+                                                                    {t(
+                                                                        'moderation.initialActions.approveButton',
+                                                                    )}
+                                                                </span>
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                className="h-7 gap-1 px-2.5 text-xs"
+                                                                onClick={() =>
+                                                                    toggleAddStepForm(
+                                                                        answer.id,
+                                                                    )
+                                                                }
+                                                                data-test={`toggle-add-step-initial-answer-${answer.id}`}
+                                                            >
+                                                                <PlusCircle
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span>
+                                                                    {isAddStepOpen
+                                                                        ? t(
+                                                                              'moderation.initialActions.cancelButton',
+                                                                          )
+                                                                        : t(
+                                                                              'moderation.initialActions.addStepToggleButton',
+                                                                          )}
+                                                                </span>
+                                                            </Button>
+                                                        )}
 
                                                         <Button
                                                             type="button"
@@ -788,6 +976,165 @@ export default function ModerationQueuePage({
                                                             </span>
                                                         </Button>
                                                     </div>
+
+                                                    {isAddStepOpen && (
+                                                        <form
+                                                            onSubmit={(event) =>
+                                                                handleAttachStepAndApproveSubmit(
+                                                                    event,
+                                                                    answer.id,
+                                                                )
+                                                            }
+                                                            className="flex flex-col gap-2.5 rounded-md border border-border bg-card p-3"
+                                                            data-test={`add-step-initial-answer-form-${answer.id}`}
+                                                        >
+                                                            <div className="flex flex-col gap-1">
+                                                                <Label
+                                                                    htmlFor={`add-step-type-${answer.id}`}
+                                                                    className="text-xs"
+                                                                >
+                                                                    {t(
+                                                                        'moderation.initialActions.stepMethodologyLabel',
+                                                                    )}
+                                                                </Label>
+                                                                <select
+                                                                    id={`add-step-type-${answer.id}`}
+                                                                    value={
+                                                                        stepMethodologyType
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        setStepMethodologyType(
+                                                                            Number(
+                                                                                event
+                                                                                    .target
+                                                                                    .value,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                    className="flex h-8 w-full rounded-md border border-input bg-transparent px-2.5 py-1 text-xs text-foreground"
+                                                                >
+                                                                    {METHODOLOGY_TRANSLATION_KEYS.map(
+                                                                        (
+                                                                            key,
+                                                                            index,
+                                                                        ) => (
+                                                                            <option
+                                                                                key={
+                                                                                    key
+                                                                                }
+                                                                                value={
+                                                                                    index +
+                                                                                    1
+                                                                                }
+                                                                            >
+                                                                                {index +
+                                                                                    1}
+                                                                                .{' '}
+                                                                                {t(
+                                                                                    `methodology:${key}.label`,
+                                                                                    {
+                                                                                        defaultValue:
+                                                                                            key,
+                                                                                    },
+                                                                                )}
+                                                                            </option>
+                                                                        ),
+                                                                    )}
+                                                                </select>
+                                                            </div>
+
+                                                            <div className="flex flex-col gap-1">
+                                                                <Label
+                                                                    htmlFor={`add-step-name-${answer.id}`}
+                                                                    className="text-xs"
+                                                                >
+                                                                    {t(
+                                                                        'moderation.initialActions.stepNameLabel',
+                                                                    )}
+                                                                </Label>
+                                                                <Input
+                                                                    id={`add-step-name-${answer.id}`}
+                                                                    type="text"
+                                                                    dir="auto"
+                                                                    required
+                                                                    maxLength={
+                                                                        255
+                                                                    }
+                                                                    value={
+                                                                        stepName
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        setStepName(
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                        )
+                                                                    }
+                                                                    placeholder={t(
+                                                                        'moderation.initialActions.stepNamePlaceholder',
+                                                                    )}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+
+                                                            <div className="flex flex-col gap-1">
+                                                                <Label
+                                                                    htmlFor={`add-step-description-${answer.id}`}
+                                                                    className="text-xs"
+                                                                >
+                                                                    {t(
+                                                                        'moderation.initialActions.stepDescriptionLabel',
+                                                                    )}
+                                                                </Label>
+                                                                <textarea
+                                                                    id={`add-step-description-${answer.id}`}
+                                                                    dir="auto"
+                                                                    rows={3}
+                                                                    required
+                                                                    value={
+                                                                        stepDescription
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        setStepDescription(
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                        )
+                                                                    }
+                                                                    placeholder={t(
+                                                                        'moderation.initialActions.stepDescriptionPlaceholder',
+                                                                    )}
+                                                                    className="w-full rounded-md border border-input bg-transparent p-2 text-xs text-foreground"
+                                                                />
+                                                            </div>
+
+                                                            <div className="flex justify-end">
+                                                                <Button
+                                                                    type="submit"
+                                                                    size="sm"
+                                                                    disabled={
+                                                                        busy ||
+                                                                        stepName.trim() ===
+                                                                            '' ||
+                                                                        stepDescription.trim() ===
+                                                                            ''
+                                                                    }
+                                                                    className="h-7 px-3 text-xs"
+                                                                    data-test={`confirm-add-step-approve-${answer.id}`}
+                                                                >
+                                                                    {t(
+                                                                        'moderation.initialActions.confirmAddStepApproveButton',
+                                                                    )}
+                                                                </Button>
+                                                            </div>
+                                                        </form>
+                                                    )}
 
                                                     {isRejectOpen && (
                                                         <form

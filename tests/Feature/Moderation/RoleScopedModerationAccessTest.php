@@ -6,6 +6,7 @@ use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Models\AnswerTranslation;
 use App\Features\Answers\Models\ResponseMethodologyStep;
 use App\Features\Categories\Models\Category;
+use App\Features\Comments\Models\Comment;
 use App\Features\Languages\Models\Language;
 use App\Features\Questions\Models\Question;
 use App\Features\Questions\Models\QuestionTranslation;
@@ -182,5 +183,122 @@ describe('Translator (versions.review.translations) vs Reviewer (versions.review
         $this->actingAs($reviewer)
             ->postJson("/api/v1/admin/moderation/versions/{$pendingQuestionContentVersion->id}/approve")
             ->assertOk();
+    });
+
+    it('filters moderation queue items by versionable_type, language (code or ID), and status across API and Inertia endpoints (US5/AC1)', function (): void {
+        $arabic = Language::factory()->arabic()->default()->create();
+        $english = Language::factory()->english()->create();
+
+        $contributor = User::factory()->create();
+        $contributor->assignRole(RoleName::User->value);
+        $reviewer = User::factory()->reviewer()->create();
+
+        $question = Question::factory()->approved()->create();
+        $arTranslation = QuestionTranslation::factory()->approved()->create([
+            'question_id' => $question->id,
+            'language_id' => $arabic->id,
+            'title' => 'سؤال عربي للمراجعة',
+        ]);
+        $enTranslation = QuestionTranslation::factory()->approved()->create([
+            'question_id' => $question->id,
+            'language_id' => $english->id,
+            'title' => 'English Question For Review',
+        ]);
+
+        $arBase = Version::factory()->forVersionable($arTranslation)->approved()->create([
+            'version_number' => 1,
+            'snapshot' => [
+                'language_id' => $arabic->id,
+                'title' => $arTranslation->title,
+                'body' => $arTranslation->body,
+            ],
+        ]);
+        $arPending = Version::factory()->forVersionable($arTranslation)->pending()->create([
+            'version_number' => 2,
+            'base_version_id' => $arBase->id,
+            'snapshot' => [
+                'language_id' => $arabic->id,
+                'title' => 'تعديل عربي مقترح',
+                'body' => $arTranslation->body,
+            ],
+            'submitted_by' => $contributor->id,
+        ]);
+
+        $enBase = Version::factory()->forVersionable($enTranslation)->approved()->create([
+            'version_number' => 1,
+            'snapshot' => [
+                'language_id' => $english->id,
+                'title' => $enTranslation->title,
+                'body' => $enTranslation->body,
+            ],
+        ]);
+        $enPending = Version::factory()->forVersionable($enTranslation)->pending()->create([
+            'version_number' => 2,
+            'base_version_id' => $enBase->id,
+            'snapshot' => [
+                'language_id' => $english->id,
+                'title' => 'Proposed English Update',
+                'body' => $enTranslation->body,
+            ],
+            'submitted_by' => $contributor->id,
+        ]);
+
+        $this->actingAs($reviewer)
+            ->getJson('/api/v1/admin/moderation/versions?status=pending&versionable_type=question_translation&language=ar')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $arPending->id);
+
+        $this->actingAs($reviewer)
+            ->getJson("/api/v1/admin/moderation/versions?status=pending&versionable_type=question_translation&language_id={$english->id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $enPending->id);
+
+        $this->actingAs($reviewer)
+            ->getJson('/api/v1/admin/moderation/versions?status=approved&language=en')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $enBase->id);
+
+        $comment = Comment::factory()->create([
+            'question_id' => $question->id,
+            'user_id' => $contributor->id,
+            'body' => 'Comment on bilingual question.',
+        ]);
+        $commentBase = Version::factory()->forVersionable($comment)->approved()->create([
+            'version_number' => 1,
+            'snapshot' => ['body' => $comment->body],
+        ]);
+        $commentPending = Version::factory()->forVersionable($comment)->pending()->create([
+            'version_number' => 2,
+            'base_version_id' => $commentBase->id,
+            'snapshot' => ['body' => 'Refined comment on bilingual question.'],
+            'submitted_by' => $contributor->id,
+        ]);
+
+        $this->actingAs($reviewer)
+            ->getJson('/api/v1/admin/moderation/versions?status=pending&versionable_type=comment&language=ar')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $commentPending->id);
+
+        $this->actingAs($reviewer)
+            ->getJson('/api/v1/admin/moderation/versions?language=unknown')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        $this->actingAs($reviewer)
+            ->get('/admin/moderation?status=pending&versionable_type=question_translation&language=en')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/moderation/index')
+                ->has('versions.data', 1)
+                ->where('versions.data.0.id', $enPending->id)
+                ->where('filters.status', 'pending')
+                ->where('filters.versionable_type', 'question_translation')
+                ->where('filters.language', 'en')
+                ->has('availableTypes', 9),
+            );
     });
 });

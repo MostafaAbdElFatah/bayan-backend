@@ -44,12 +44,16 @@ class VersionModerationController
         $perPage = $this->paginationResolver->resolvePerPage($request->query('per_page'));
         $statusFilter = is_string($request->query('status')) ? $request->query('status') : null;
         $typeFilter = is_string($request->query('versionable_type')) ? $request->query('versionable_type') : null;
+        $rawLanguage = is_scalar($request->query('language')) ? (string) $request->query('language') : null;
+        $rawLanguageId = is_scalar($request->query('language_id')) ? (string) $request->query('language_id') : null;
+        $filterLanguageId = $this->moderationQueueService->resolveFilterLanguageId($rawLanguage, $rawLanguageId);
 
         $versions = $this->moderationQueueService->paginateScopedVersions(
             actor: $actor,
             perPage: $perPage,
             statusFilter: $statusFilter,
             versionableTypeFilter: $typeFilter,
+            filterLanguageId: $filterLanguageId,
         );
 
         return VersionHistoryResource::collection($versions);

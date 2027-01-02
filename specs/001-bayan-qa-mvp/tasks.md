@@ -424,3 +424,15 @@ T139: app/Features/Auth/Actions/{CreateCustomRole,UpdateRolePermissions,DeleteCu
     - Layer registration `user` role & contributor questions/comments (`US2`), pending community answers + Q5 completeness gate (`US3`), non-destructive edit snapshots (`US4`), `translator`/`reviewer` Editorial Diff Studio + Q2 conflict resolution (`US5`), and full taxonomy/language/user/`super-admin` Role-Permission Matrix administration (`US6`).
 4. **Hardening & Sign-Off (`Phases 9 → 10`)**:
     - Verify 100% target coverage, `arch()` compliance, N+1 ceilings, 6-tier security matrix, and complete English documentation.
+
+---
+
+## Phase 11: Convergence
+
+- [x] T157 Restrict granting or revoking the `admin` role strictly to active `super-admin` actors in `app/Features/Users/Policies/UserPolicy.php`, `app/Features/Users/Requests/SyncUserAuthorizationRequest.php`, `app/Features/Users/Actions/SyncUserAuthorization.php`, and `tests/Feature/Admin/UserAuthorizationGovernanceTest.php` per FR-021 (contradicts)
+- [x] T158 Add language filtering to the moderation queue backend and expose entity-type and language filter controls on the moderation queue page in `app/Features/Versioning/Services/VersionModerationQueueService.php`, `app/Features/Versioning/Controllers/VersionModerationController.php`, `app/Features/Versioning/Controllers/ModerationStudioController.php`, `resources/js/features/admin/pages/moderation/index.tsx`, and `tests/Feature/Moderation/RoleScopedModerationAccessTest.php` per US5/AC1 (partial)
+- [x] T159 Handle duplicate pending translation proposals for the same entity and language by updating the submitter's own pending draft or appending a sequential pending version snapshot in `app/Features/Versioning/Actions/ProposeVersionEdit.php` and `tests/Feature/Versions/ProposeVersionEditTest.php` per FR-011, Edge Case 6 (partial)
+- [x] T160 Add a reviewer workflow and endpoint to attach missing ordered methodology steps (`1..7`) to a pending community answer prior to approval in `app/Features/Answers/Actions/ApproveAnswer.php`, `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php`, `resources/js/features/admin/pages/moderation/index.tsx`, and `tests/Feature/Answers/AnswerPublicationGateTest.php` per FR-010 (partial)
+- [x] T161 Rank 4-vector search results by match relevance (`ts_rank` on PostgreSQL and matched-vector priority weighting on SQLite) before chronological tie-breaking when a search query `q` is present in `app/Features/Questions/Services/SearchKnowledgeBaseService.php` and `tests/Feature/Search/FourVectorSearchTest.php` per US1/AC3 (partial)
+- [x] T162 Add `User::isAnonymized(): bool` on `app/Features/Users/Models/User.php`, consume it in `app/Features/Users/Resources/AdminUserResource.php`, and verify unit and feature coverage in `tests/Feature/Users/AccountAnonymizationTest.php` per T031 (partial)
+- [x] T163 Update `docs/architecture/feature-based-architecture.md` directory trees, feature statuses (`Active`), `App\Shared` sub-namespaces, and `App\Providers` inventory to match the implemented codebase per Constitution I, T152 (partial)
