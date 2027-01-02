@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { createLocalizationInstance } from '@/shared/lib/localization';
+import { resolveMainNavItems } from '@/shared/constants/navigation';
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
@@ -67,8 +68,40 @@ describe('Phase 8 Admin Governance & Spatie RBAC Matrix Inertia Pages', () => {
                             is_default: false,
                         },
                     ],
-                    categories: [],
-                    tags: [],
+                    categories: [
+                        {
+                            id: 3,
+                            parent_id: null,
+                            type: 1,
+                            slug: 'epistemology',
+                            name: 'نظرية المعرفة',
+                            description: null,
+                            translations: [
+                                {
+                                    id: 1,
+                                    language_id: 1,
+                                    name: 'نظرية المعرفة',
+                                    description: null,
+                                    status: 'approved',
+                                },
+                            ],
+                        },
+                    ],
+                    tags: [
+                        {
+                            id: 5,
+                            slug: 'causality',
+                            name: 'السببية',
+                            translations: [
+                                {
+                                    id: 2,
+                                    language_id: 1,
+                                    name: 'السببية',
+                                    status: 'approved',
+                                },
+                            ],
+                        },
+                    ],
                     relatedQuestions: [],
                     questionOptions: [],
                     capabilities: {
@@ -86,6 +119,87 @@ describe('Phase 8 Admin Governance & Spatie RBAC Matrix Inertia Pages', () => {
         expect(html).not.toContain('data-test="delete-language-ar"');
         expect(html).toContain('data-test="set-default-language-en"');
         expect(html).toContain('data-test="delete-language-en"');
+
+        const categoriesTabHtml = renderToStaticMarkup(
+            createElement(
+                I18nextProvider,
+                { i18n: instance },
+                createElement(TaxonomyManagementPage, {
+                    languages: [
+                        {
+                            id: 1,
+                            code: 'ar',
+                            name: 'العربية',
+                            direction: 'rtl',
+                            is_active: true,
+                            is_default: true,
+                        },
+                    ],
+                    categories: [
+                        {
+                            id: 3,
+                            parent_id: null,
+                            type: 1,
+                            slug: 'epistemology',
+                            name: 'نظرية المعرفة',
+                            description: null,
+                            translations: [],
+                        },
+                    ],
+                    tags: [],
+                    relatedQuestions: [],
+                    questionOptions: [],
+                    capabilities: {
+                        canManageLanguages: false,
+                        canManageCategories: true,
+                        canManageTags: false,
+                        canManageRelatedQuestions: false,
+                    },
+                }),
+            ),
+        );
+
+        expect(categoriesTabHtml).toContain(
+            'data-test="edit-category-epistemology"',
+        );
+
+        const tagsTabHtml = renderToStaticMarkup(
+            createElement(
+                I18nextProvider,
+                { i18n: instance },
+                createElement(TaxonomyManagementPage, {
+                    languages: [
+                        {
+                            id: 1,
+                            code: 'ar',
+                            name: 'العربية',
+                            direction: 'rtl',
+                            is_active: true,
+                            is_default: true,
+                        },
+                    ],
+                    categories: [],
+                    tags: [
+                        {
+                            id: 5,
+                            slug: 'causality',
+                            name: 'السببية',
+                            translations: [],
+                        },
+                    ],
+                    relatedQuestions: [],
+                    questionOptions: [],
+                    capabilities: {
+                        canManageLanguages: false,
+                        canManageCategories: false,
+                        canManageTags: true,
+                        canManageRelatedQuestions: false,
+                    },
+                }),
+            ),
+        );
+
+        expect(tagsTabHtml).toContain('data-test="edit-tag-causality"');
     });
 
     it('renders UserManagementPage locking super-admin targets and direct permissions for non-super-admins', async () => {
@@ -240,6 +354,87 @@ describe('Phase 8 Admin Governance & Spatie RBAC Matrix Inertia Pages', () => {
         expect(html).toContain('data-test="save-custom-role-taxonomy-curator"');
         expect(html).toContain(
             'data-test="delete-custom-role-taxonomy-curator"',
+        );
+    });
+
+    it('scopes navigation links strictly to authentication and Spatie RBAC permissions', () => {
+        const guestKeys = resolveMainNavItems(null).map(
+            (item) => item.titleKey,
+        );
+        expect(guestKeys).toEqual(['navigation.questions']);
+
+        const contributorKeys = resolveMainNavItems({
+            id: 10,
+            name: 'Contributor',
+            email: 'user@bayan.test',
+            email_verified_at: '2026-12-31T00:00:00Z',
+            is_active: true,
+            roles: ['user'],
+            permissions: ['questions.submit', 'answers.submit'],
+        }).map((item) => item.titleKey);
+        expect(contributorKeys).toContain('navigation.questions');
+        expect(contributorKeys).toContain('navigation.mySubmissions');
+        expect(contributorKeys).toContain('navigation.dashboard');
+        expect(contributorKeys).not.toContain('navigation.moderationQueue');
+        expect(contributorKeys).not.toContain('navigation.taxonomyGovernance');
+        expect(contributorKeys).not.toContain('navigation.userGovernance');
+        expect(contributorKeys).not.toContain('navigation.roleGovernance');
+
+        const translatorKeys = resolveMainNavItems({
+            id: 11,
+            name: 'Translator',
+            email: 'translator@bayan.test',
+            email_verified_at: '2026-12-31T00:00:00Z',
+            is_active: true,
+            roles: ['translator'],
+            permissions: ['versions.review.translations'],
+        }).map((item) => item.titleKey);
+        expect(translatorKeys).toContain('navigation.moderationQueue');
+        expect(translatorKeys).not.toContain('navigation.taxonomyGovernance');
+
+        const adminKeys = resolveMainNavItems({
+            id: 12,
+            name: 'Admin',
+            email: 'admin@bayan.test',
+            email_verified_at: '2026-12-31T00:00:00Z',
+            is_active: true,
+            roles: ['admin'],
+            permissions: [
+                'versions.review.content',
+                'categories.manage',
+                'users.manage',
+            ],
+        }).map((item) => item.titleKey);
+        expect(adminKeys).toContain('navigation.moderationQueue');
+        expect(adminKeys).toContain('navigation.taxonomyGovernance');
+        expect(adminKeys).toContain('navigation.userGovernance');
+        expect(adminKeys).not.toContain('navigation.roleGovernance');
+
+        const superAdminKeys = resolveMainNavItems({
+            id: 1,
+            name: 'Super Admin',
+            email: 'root@bayan.test',
+            email_verified_at: '2026-12-31T00:00:00Z',
+            is_active: true,
+            roles: ['super-admin'],
+            permissions: [],
+        }).map((item) => item.titleKey);
+        expect(superAdminKeys).toContain('navigation.moderationQueue');
+        expect(superAdminKeys).toContain('navigation.taxonomyGovernance');
+        expect(superAdminKeys).toContain('navigation.userGovernance');
+        expect(superAdminKeys).toContain('navigation.roleGovernance');
+
+        const inactiveSuperAdminKeys = resolveMainNavItems({
+            id: 1,
+            name: 'Inactive Super Admin',
+            email: 'inactive@bayan.test',
+            email_verified_at: '2026-12-31T00:00:00Z',
+            is_active: false,
+            roles: ['super-admin'],
+            permissions: ['roles.manage'],
+        }).map((item) => item.titleKey);
+        expect(inactiveSuperAdminKeys).not.toContain(
+            'navigation.roleGovernance',
         );
     });
 });

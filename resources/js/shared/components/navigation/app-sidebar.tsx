@@ -12,11 +12,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/shared/components/ui/sidebar/sidebar';
-import { MAIN_NAV_ITEMS } from '@/shared/constants/navigation';
+import { resolveMainNavItems } from '@/shared/constants/navigation';
 import { DEFAULT_LOCALE, isRtlLocale } from '@/shared/lib/localization';
 
 export function AppSidebar() {
     const { auth, locale } = usePage().props;
+    const navItems = resolveMainNavItems(auth.user);
     const sidebarSide = isRtlLocale(
         locale?.active.code ?? DEFAULT_LOCALE,
         locale?.active.direction,
@@ -40,7 +41,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={MAIN_NAV_ITEMS} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>

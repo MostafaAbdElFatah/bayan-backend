@@ -5,13 +5,24 @@ import {
     reject,
 } from '@/routes/admin/moderation/versions';
 import { store as storeComment } from '@/routes/admin/moderation/versions/comments';
+import {
+    approve as approveInitialAnswer,
+    reject as rejectInitialAnswer,
+} from '@/routes/api/v1/admin/moderation/answers';
+import {
+    approve as approveInitialQuestion,
+    reject as rejectInitialQuestion,
+} from '@/routes/api/v1/admin/moderation/questions';
 import { show as showQuestion } from '@/routes/questions';
+import { sendGovernanceRequest } from './governance-api';
 
 export type ModerationQueueQuery = {
     status?: string | null;
     versionable_type?: string | null;
     page?: number | null;
 };
+
+export const sendModerationRequest = sendGovernanceRequest;
 
 export const moderationRoutes = {
     index,
@@ -24,6 +35,10 @@ export const moderationRoutes = {
     mergeResolveForm: mergeResolve.form,
     storeComment,
     storeCommentForm: storeComment.form,
+    approveInitialQuestion,
+    rejectInitialQuestion,
+    approveInitialAnswer,
+    rejectInitialAnswer,
     showQuestion,
     queueUrl(query: ModerationQueueQuery = {}): string {
         const cleaned: Record<string, string | number> = {};

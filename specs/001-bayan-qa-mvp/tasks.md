@@ -59,7 +59,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 ### Sub-Phase 2B: Spatie Permission, Users Status, Notifications, Languages & Taxonomy Migrations (7 Small Tasks)
 
 - [x] T017 Publish and verify reversible Spatie Permission tables migration (`permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`, `FR-021`) in `database/migrations/2026_12_26_000001_create_permission_tables.php`
-- [x] T018 Create additive reversible migration adding `is_active` and `anonymized_at` columns and indexes to `users` (omitting `users.role`, `FR-020`, `FR-021`) in `database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php`
+- [x] T018 Define `is_active` index and `SoftDeletes` (`deleted_at` for account anonymization/deactivation, omitting `users.role`, `FR-020`, `FR-021`) on `users` in `database/migrations/0001_01_01_000000_create_users_table.php`
 - [x] T019 Create reversible `notifications` table migration for queued review alerts (`FR-017`) in `database/migrations/2026_12_26_000003_create_notifications_table.php`
 - [x] T020 Create reversible `languages` table migration (`code` unique, `direction`, `is_active`, `is_default`, `FR-001`) in `database/migrations/2026_12_26_000004_create_languages_table.php`
 - [x] T021 Create reversible `categories` (`parent_id`, `type`, unique `slug`) and `category_translations` (`UNIQUE(category_id, language_id)`) migrations (`FR-002`, `FR-005`) in `database/migrations/2026_12_26_000005_create_categories_tables.php`
@@ -71,14 +71,14 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [x] T024 Create reversible `questions` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `question_translations` (`UNIQUE(question_id, language_id)`) migrations (`FR-002`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000007_create_questions_tables.php`
 - [x] T025 Create reversible `answers` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `answer_translations` (`short_answer`, `detailed_answer`, `UNIQUE(answer_id, language_id)`) migrations (`FR-002`, `FR-004`, `FR-020`) in `database/migrations/2026_12_26_000008_create_answers_tables.php`
 - [x] T026 Create reversible `response_methodology_steps` (`UNIQUE(answer_id, step_order)`) and `response_methodology_step_translations` (`UNIQUE(step_id, language_id)`) migrations (`FR-004`) in `database/migrations/2026_12_26_000009_create_response_methodology_steps_tables.php`
-- [x] T027 Create reversible `comments` table migration (`language_code` FK to `languages.code`, `SoftDeletes`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000010_create_comments_table.php`
+- [x] T027 Create reversible `comments` table migration (`question_id`, `user_id`, `body` with automatic text direction, `SoftDeletes`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000010_create_comments_table.php`
 - [x] T028 Create reversible pivot migrations for `categorizables` (polymorphic morph pivot with unique composite index), `question_tags`, and `related_questions` (`CHECK (question_id < related_question_id)`, `FR-005`, `FR-006`) in `database/migrations/2026_12_26_000011_create_taxonomy_and_related_pivots_tables.php`
 - [x] T029 Create reversible `versions` (`jsonb` `snapshot`, `UNIQUE(versionable_type, versionable_id, version_number)`, `base_version_id` self-FK) and `version_comments` migrations (`FR-011`, `FR-014`) in `database/migrations/2026_12_26_000012_create_versions_tables.php`
 - [x] T030 Create conditional PostgreSQL `GIN` 4-vector full-text search indexes migration (`SC-001`, `FR-003`) in `database/migrations/2026_12_26_000013_add_postgresql_gin_search_indexes.php` and verify constraints/rollbacks in `tests/Feature/Database/ContentAndVersioningMigrationsTest.php`
 
 ### Sub-Phase 2D: Small Focused Eloquent Models & Enforced Morph Map (9 Small Tasks)
 
-- [x] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
+- [x] T031 Extend `User` model with Spatie `HasRoles`, `SoftDeletes` (`isAnonymized()`), `is_active`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
 - [x] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
 - [x] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
 - [x] T034 [P] Create `Category`, `CategoryTranslation`, and `Categorizable` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/Categorizable.php`
@@ -177,7 +177,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [x] T080 [P] [US2] Add `store` and `destroy` actions to `app/Features/Questions/Controllers/QuestionController.php` and create `CommentController` (`store`, `update`, `destroy`) in `app/Features/Comments/Controllers/CommentController.php`
 - [x] T081 [P] [US2] Create thin `app/Features/Questions/Controllers/ContributorQuestionController.php` (`create`, `store`, `destroy`) and `app/Features/Comments/Controllers/ContributorCommentController.php` (`store`, `update`, `destroy`)
 - [x] T082 [US2] Wire permission-protected contributor question & comment routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [x] T083 [US2] Implement `questions/create.tsx` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show.tsx` in `resources/js/pages/questions/create.tsx` and `resources/js/pages/questions/show.tsx`
+- [x] T083 [US2] Implement `questions/create` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show` in `resources/js/features/questions/pages/create.tsx`, `resources/js/features/questions/pages/show.tsx`, and `resources/js/features/questions/components/question-comments-section.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 2 registration `user` role assignment, contributor questions/comments, and user anonymization pass all Pest & Larastan checks.
 
@@ -214,7 +214,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [x] T096 [P] [US3] Create thin `app/Features/Answers/Controllers/AnswerController.php` (`store`, `destroy`), `app/Features/Versioning/Controllers/MySubmissionsController.php` (`index`), and `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php` (`approveQuestion`, `rejectQuestion`, `approveAnswer`, `rejectAnswer`)
 - [x] T097 [US3] Create thin Inertia `app/Features/Answers/Controllers/ContributorAnswerController.php` (`store`, `destroy`) and `app/Features/Versioning/Controllers/MySubmissionsPageController.php` (`index`), register routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [x] T098 [US3] Implement dual-tier answer + 7-methodology step composer on `resources/js/pages/questions/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/pages/submissions/index.tsx`
+- [x] T098 [US3] Implement dual-tier answer + 7-methodology step composer (`resources/js/features/questions/components/answer-composer.tsx`) on `resources/js/features/questions/pages/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/features/submissions/pages/index.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 3 community & official answer workflows, Q5 completeness gate, and `reviewer`/`admin` moderation pass 100%.
 
@@ -242,7 +242,7 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [x] T104 [US4] Implement `ProposeVersionEdit` Action (`DB::transaction` + `lockForUpdate()` on sequence calculation: allocates next `version_number`, links `base_version_id`, leaves live table untouched, dispatches `SubmissionQueuedForReviewNotification` to matching content/translation reviewers) in `app/Features/Versioning/Actions/ProposeVersionEdit.php`
 - [x] T105 [P] [US4] Create `VersionHistoryResource` and `VersionCommentResource` (redacting non-approved snapshot bodies and private review comments for unauthorized viewers `FR-015`) in `app/Features/Versioning/Resources/VersionHistoryResource.php` and `app/Features/Versioning/Resources/VersionCommentResource.php`
 - [x] T106 [US4] Implement thin `VersionController` (`store`, `history`) in `app/Features/Versioning/Controllers/VersionController.php` and Inertia `VersionHistoryController` in `app/Features/Versioning/Controllers/VersionHistoryController.php`, register routes, and regenerate Wayfinder actions
-- [x] T107 [US4] Implement "Suggest Edit / Add Translation" drawer on `resources/js/pages/questions/show.tsx` and revision lineage timeline page in `resources/js/pages/versions/history.tsx`
+- [x] T107 [US4] Implement "Suggest Edit / Add Translation" drawer (`resources/js/features/versions/components/suggest-version-proposal-drawer.tsx`) on `resources/js/features/questions/pages/show.tsx` and revision lineage timeline page in `resources/js/features/versions/pages/history.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 4 non-destructive polymorphic versioning and permission-scoped audit history are complete and tested.
 
@@ -278,8 +278,8 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 - [x] T119 [P] [US5] Implement thin `VersionModerationController` (`index`, `compare`, `approve`, `reject`, `mergeResolve`, `storeComment`) in `app/Features/Versioning/Controllers/VersionModerationController.php`
 - [x] T120 [US5] Implement thin Inertia `ModerationStudioController` (`index`, `show`) in `app/Features/Versioning/Controllers/ModerationStudioController.php`, register permission-guarded `/api/v1/admin/moderation/*` and `/admin/moderation*` routes, and regenerate Wayfinder actions
-- [x] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/components/moderation/side-by-side-snapshot-diff.tsx`
-- [x] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index.tsx`) and Editorial Diff Studio (`admin/moderation/show.tsx`) in `resources/js/pages/admin/moderation/index.tsx` and `resources/js/pages/admin/moderation/show.tsx`
+- [x] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/features/admin/components/moderation/side-by-side-snapshot-diff.tsx`
+- [x] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index`) and Editorial Diff Studio (`admin/moderation/show`) in `resources/js/features/admin/pages/moderation/index.tsx` and `resources/js/features/admin/pages/moderation/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 5 Editorial Diff Studio, atomic version promotion, Q2 conflict resolution, and `translator`/`reviewer` queue scoping pass all tests.
 
@@ -322,9 +322,9 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 - [x] T140 [P] [US6] Implement thin `app/Features/Languages/Controllers/AdminLanguageController.php`, `app/Features/Categories/Controllers/AdminCategoryController.php`, `app/Features/Tags/Controllers/AdminTagController.php`, and `app/Features/Questions/Controllers/AdminRelatedQuestionController.php`
 - [x] T141 [P] [US6] Implement thin `app/Features/Users/Controllers/AdminUserController.php` (`index`, `update`, `syncAuthorization`), `app/Features/Auth/Controllers/AdminRoleController.php` (`index`, `store`, `update`, `destroy`), and `app/Features/Auth/Controllers/AdminPermissionController.php` (`index`)
 - [x] T142 [US6] Implement thin Inertia `app/Features/Categories/Controllers/TaxonomyManagementController.php`, `app/Features/Users/Controllers/UserManagementController.php`, and `app/Features/Auth/Controllers/RoleManagementController.php`, register permission-guarded `/api/v1/admin/*` and `/admin/{taxonomy,users,roles}` routes, and regenerate Wayfinder actions
-- [x] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/pages/admin/taxonomy/index.tsx`
-- [x] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/pages/admin/users/index.tsx`
-- [x] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/pages/admin/roles/index.tsx`
+- [x] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/features/admin/pages/taxonomy/index.tsx`
+- [x] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/features/admin/pages/users/index.tsx`
+- [x] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/features/admin/pages/roles/index.tsx`
 
 **Checkpoint (STOP & Review)**: All 6 User Stories and all 21 Functional Requirements (`FR-001`–`FR-021`) are implemented, reviewed, and independently verified.
 

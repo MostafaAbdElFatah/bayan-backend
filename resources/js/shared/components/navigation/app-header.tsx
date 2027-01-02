@@ -38,7 +38,7 @@ import {
 } from '@/shared/components/ui/tooltip/tooltip';
 import {
     HEADER_EXTERNAL_NAV_ITEMS,
-    MAIN_NAV_ITEMS,
+    resolveMainNavItems,
 } from '@/shared/constants/navigation';
 import { useCurrentUrl } from '@/shared/hooks/use-current-url';
 import { useInitials } from '@/shared/hooks/use-initials';
@@ -54,6 +54,7 @@ type Props = {
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
     const { auth, locale } = page.props;
+    const navItems = resolveMainNavItems(auth.user);
     const { t } = useTranslation('common');
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
@@ -94,7 +95,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <div className="flex h-full flex-1 flex-col gap-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">
                                         <div className="flex flex-col gap-4">
-                                            {MAIN_NAV_ITEMS.map((item) => {
+                                            {navItems.map((item) => {
                                                 const label = item.titleKey
                                                     ? t(item.titleKey)
                                                     : item.title;
@@ -164,7 +165,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     <div className="ms-6 hidden h-full items-center gap-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch gap-2">
-                                {MAIN_NAV_ITEMS.map((item, index) => {
+                                {navItems.map((item, index) => {
                                     const label = item.titleKey
                                         ? t(item.titleKey)
                                         : item.title;

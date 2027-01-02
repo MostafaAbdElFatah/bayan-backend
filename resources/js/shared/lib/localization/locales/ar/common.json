@@ -163,6 +163,14 @@
         "emptyQueue": "لا توجد مقترحات إصدارات تطابق حالة التصفية المحددة.",
         "initialQuestionsHeading": "الأسئلة التأسيسية قيد المراجعة",
         "initialAnswersHeading": "الإجابات التأسيسية قيد المراجعة",
+        "initialActions": {
+            "viewQuestionButton": "عرض السؤال",
+            "approveButton": "اعتماد",
+            "rejectToggleButton": "رفض / طلب تعديل",
+            "cancelButton": "إلغاء",
+            "confirmRejectButton": "تأكيد القرار",
+            "missingStepsGateNotice": "يلزم خطوة منهجية واحدة على الأقل قبل الاعتماد (Q5)"
+        },
         "studioTitle": "استوديو المقارنة التحريرية",
         "diff": {
             "heading": "المقارنة الحقلية جنباً إلى جنب",
@@ -200,6 +208,9 @@
     "governance": {
         "common": {
             "saving": "جارٍ الحفظ...",
+            "edit": "تعديل",
+            "save": "حفظ",
+            "cancel": "إلغاء",
             "delete": "حذف",
             "active": "نشط",
             "inactive": "معطَّل",

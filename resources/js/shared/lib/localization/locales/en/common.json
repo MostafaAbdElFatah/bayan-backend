@@ -163,6 +163,14 @@
         "emptyQueue": "No version proposals match the selected moderation filter.",
         "initialQuestionsHeading": "Pending Initial Questions",
         "initialAnswersHeading": "Pending Initial Answers",
+        "initialActions": {
+            "viewQuestionButton": "View question",
+            "approveButton": "Approve",
+            "rejectToggleButton": "Reject / Request changes",
+            "cancelButton": "Cancel",
+            "confirmRejectButton": "Submit decision",
+            "missingStepsGateNotice": "Requires >= 1 methodology step before approval (Q5)"
+        },
         "studioTitle": "Editorial Diff Studio",
         "diff": {
             "heading": "Side-by-Side Snapshot Comparison",
@@ -200,6 +208,9 @@
     "governance": {
         "common": {
             "saving": "Saving...",
+            "edit": "Edit",
+            "save": "Save",
+            "cancel": "Cancel",
             "delete": "Delete",
             "active": "Active",
             "inactive": "Inactive",

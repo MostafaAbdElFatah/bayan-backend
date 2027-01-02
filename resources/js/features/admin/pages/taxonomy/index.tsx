@@ -4,9 +4,11 @@ import {
     Globe,
     Link2,
     Lock,
+    Pencil,
     Plus,
     Tags,
     Trash2,
+    X,
 } from 'lucide-react';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +22,11 @@ import {
     governanceRoutes,
     sendGovernanceRequest,
 } from '../../api/governance-api';
-import type { TaxonomyManagementPageProps } from '../../types/governance.types';
+import type {
+    AdminCategoryItem,
+    AdminTagItem,
+    TaxonomyManagementPageProps,
+} from '../../types/governance.types';
 
 type TaxonomyTabKey = 'languages' | 'categories' | 'tags' | 'related';
 
@@ -87,6 +93,27 @@ export default function TaxonomyManagementPage({
     // Related Question form state
     const [sourceQuestionId, setSourceQuestionId] = useState<string>('');
     const [targetQuestionId, setTargetQuestionId] = useState<string>('');
+
+    // Inline Category edit state
+    const [editingCategoryId, setEditingCategoryId] = useState<number | null>(
+        null,
+    );
+    const [editCategorySlug, setEditCategorySlug] = useState('');
+    const [editCategoryParentId, setEditCategoryParentId] =
+        useState<string>('');
+    const [editCategoryNames, setEditCategoryNames] = useState<
+        Record<number, string>
+    >({});
+    const [editCategoryDescriptions, setEditCategoryDescriptions] = useState<
+        Record<number, string>
+    >({});
+
+    // Inline Tag edit state
+    const [editingTagId, setEditingTagId] = useState<number | null>(null);
+    const [editTagSlug, setEditTagSlug] = useState('');
+    const [editTagNames, setEditTagNames] = useState<Record<number, string>>(
+        {},
+    );
 
     useEffect(() => {
         setLayoutProps<{ breadcrumbs: BreadcrumbItem[] }>({
@@ -181,6 +208,89 @@ export default function TaxonomyManagementPage({
             });
             setTagSlug('');
             setTagNames({});
+        });
+    }
+
+    function startEditCategory(category: AdminCategoryItem): void {
+        const names: Record<number, string> = {};
+        const descriptions: Record<number, string> = {};
+
+        for (const tr of category.translations) {
+            names[tr.language_id] = tr.name;
+            descriptions[tr.language_id] = tr.description ?? '';
+        }
+
+        setEditingCategoryId(category.id);
+        setEditCategorySlug(category.slug);
+        setEditCategoryParentId(
+            category.parent_id !== null ? String(category.parent_id) : '',
+        );
+        setEditCategoryNames(names);
+        setEditCategoryDescriptions(descriptions);
+    }
+
+    function handleUpdateCategory(
+        event: FormEvent<HTMLFormElement>,
+        categoryId: number,
+    ): void {
+        event.preventDefault();
+
+        const translations = activeLanguages
+            .filter((lang) => (editCategoryNames[lang.id] ?? '').trim() !== '')
+            .map((lang) => ({
+                language_id: lang.id,
+                name: (editCategoryNames[lang.id] ?? '').trim(),
+                description:
+                    (editCategoryDescriptions[lang.id] ?? '').trim() || null,
+            }));
+
+        void runMutation(async () => {
+            await sendGovernanceRequest(
+                governanceRoutes.updateCategory(categoryId),
+                {
+                    slug: editCategorySlug,
+                    parent_id:
+                        editCategoryParentId !== ''
+                            ? Number(editCategoryParentId)
+                            : null,
+                    ...(translations.length > 0 ? { translations } : {}),
+                },
+            );
+            setEditingCategoryId(null);
+        });
+    }
+
+    function startEditTag(tag: AdminTagItem): void {
+        const names: Record<number, string> = {};
+
+        for (const tr of tag.translations) {
+            names[tr.language_id] = tr.name;
+        }
+
+        setEditingTagId(tag.id);
+        setEditTagSlug(tag.slug);
+        setEditTagNames(names);
+    }
+
+    function handleUpdateTag(
+        event: FormEvent<HTMLFormElement>,
+        tagId: number,
+    ): void {
+        event.preventDefault();
+
+        const translations = activeLanguages
+            .filter((lang) => (editTagNames[lang.id] ?? '').trim() !== '')
+            .map((lang) => ({
+                language_id: lang.id,
+                name: (editTagNames[lang.id] ?? '').trim(),
+            }));
+
+        void runMutation(async () => {
+            await sendGovernanceRequest(governanceRoutes.updateTag(tagId), {
+                slug: editTagSlug,
+                ...(translations.length > 0 ? { translations } : {}),
+            });
+            setEditingTagId(null);
         });
     }
 
@@ -693,64 +803,326 @@ export default function TaxonomyManagementPage({
                                     </p>
                                 ) : (
                                     <ul className="flex flex-col gap-3">
-                                        {categories.map((cat) => (
-                                            <li
-                                                key={cat.id}
-                                                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4"
-                                                data-test={`category-row-${cat.slug}`}
-                                            >
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span
-                                                            dir="auto"
-                                                            className="text-sm font-semibold text-foreground"
-                                                        >
-                                                            {cat.name ??
-                                                                cat.slug}
-                                                        </span>
-                                                        <Badge variant="outline">
-                                                            {cat.slug}
-                                                        </Badge>
-                                                        <Badge variant="secondary">
-                                                            {cat.type === 1
-                                                                ? t(
-                                                                      'governance.taxonomy.categories.typeQuestion',
-                                                                  )
-                                                                : t(
-                                                                      'governance.taxonomy.categories.typeAnswer',
-                                                                  )}
-                                                        </Badge>
-                                                        {cat.parent_id !==
-                                                            null && (
-                                                            <Badge variant="outline">
-                                                                #{cat.parent_id}
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                </div>
+                                        {categories.map((cat) => {
+                                            const isEditing =
+                                                editingCategoryId === cat.id;
+                                            const validParentOptions =
+                                                categories.filter(
+                                                    (item) =>
+                                                        item.type ===
+                                                            cat.type &&
+                                                        item.id !== cat.id,
+                                                );
 
-                                                <Button
-                                                    type="button"
-                                                    variant="destructive"
-                                                    size="sm"
-                                                    disabled={busy}
-                                                    onClick={() =>
-                                                        void runMutation(() =>
-                                                            sendGovernanceRequest(
-                                                                governanceRoutes.destroyCategory(
-                                                                    cat.id,
-                                                                ),
-                                                            ),
-                                                        )
-                                                    }
+                                            return (
+                                                <li
+                                                    key={cat.id}
+                                                    className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+                                                    data-test={`category-row-${cat.slug}`}
                                                 >
-                                                    <Trash2
-                                                        className="size-3.5"
-                                                        aria-hidden="true"
-                                                    />
-                                                </Button>
-                                            </li>
-                                        ))}
+                                                    <div className="flex flex-wrap items-center justify-between gap-4">
+                                                        <div className="flex flex-col gap-1">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span
+                                                                    dir="auto"
+                                                                    className="text-sm font-semibold text-foreground"
+                                                                >
+                                                                    {cat.name ??
+                                                                        cat.slug}
+                                                                </span>
+                                                                <Badge variant="outline">
+                                                                    {cat.slug}
+                                                                </Badge>
+                                                                <Badge variant="secondary">
+                                                                    {cat.type ===
+                                                                    1
+                                                                        ? t(
+                                                                              'governance.taxonomy.categories.typeQuestion',
+                                                                          )
+                                                                        : t(
+                                                                              'governance.taxonomy.categories.typeAnswer',
+                                                                          )}
+                                                                </Badge>
+                                                                {cat.parent_id !==
+                                                                    null && (
+                                                                    <Badge variant="outline">
+                                                                        #
+                                                                        {
+                                                                            cat.parent_id
+                                                                        }
+                                                                    </Badge>
+                                                                )}
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="flex items-center gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                onClick={() =>
+                                                                    isEditing
+                                                                        ? setEditingCategoryId(
+                                                                              null,
+                                                                          )
+                                                                        : startEditCategory(
+                                                                              cat,
+                                                                          )
+                                                                }
+                                                                data-test={`edit-category-${cat.slug}`}
+                                                            >
+                                                                {isEditing ? (
+                                                                    <X
+                                                                        className="size-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                ) : (
+                                                                    <Pencil
+                                                                        className="size-3.5"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                )}
+                                                            </Button>
+
+                                                            <Button
+                                                                type="button"
+                                                                variant="destructive"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                onClick={() =>
+                                                                    void runMutation(
+                                                                        () =>
+                                                                            sendGovernanceRequest(
+                                                                                governanceRoutes.destroyCategory(
+                                                                                    cat.id,
+                                                                                ),
+                                                                            ),
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Trash2
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+
+                                                    {isEditing && (
+                                                        <form
+                                                            onSubmit={(event) =>
+                                                                handleUpdateCategory(
+                                                                    event,
+                                                                    cat.id,
+                                                                )
+                                                            }
+                                                            className="flex flex-col gap-3 rounded-lg border border-border/70 bg-muted/20 p-3"
+                                                            data-test={`edit-category-form-${cat.slug}`}
+                                                        >
+                                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                                <div className="flex flex-col gap-1">
+                                                                    <Label
+                                                                        htmlFor={`edit-cat-slug-${cat.id}`}
+                                                                        className="text-xs"
+                                                                    >
+                                                                        {t(
+                                                                            'governance.taxonomy.categories.slugLabel',
+                                                                        )}
+                                                                    </Label>
+                                                                    <Input
+                                                                        id={`edit-cat-slug-${cat.id}`}
+                                                                        dir="ltr"
+                                                                        value={
+                                                                            editCategorySlug
+                                                                        }
+                                                                        onChange={(
+                                                                            e,
+                                                                        ) =>
+                                                                            setEditCategorySlug(
+                                                                                e
+                                                                                    .target
+                                                                                    .value,
+                                                                            )
+                                                                        }
+                                                                        required
+                                                                    />
+                                                                </div>
+
+                                                                <div className="flex flex-col gap-1">
+                                                                    <Label
+                                                                        htmlFor={`edit-cat-parent-${cat.id}`}
+                                                                        className="text-xs"
+                                                                    >
+                                                                        {t(
+                                                                            'governance.taxonomy.categories.parentLabel',
+                                                                        )}
+                                                                    </Label>
+                                                                    <select
+                                                                        id={`edit-cat-parent-${cat.id}`}
+                                                                        value={
+                                                                            editCategoryParentId
+                                                                        }
+                                                                        onChange={(
+                                                                            e,
+                                                                        ) =>
+                                                                            setEditCategoryParentId(
+                                                                                e
+                                                                                    .target
+                                                                                    .value,
+                                                                            )
+                                                                        }
+                                                                        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm text-foreground"
+                                                                    >
+                                                                        <option value="">
+                                                                            {t(
+                                                                                'governance.taxonomy.categories.rootOption',
+                                                                            )}
+                                                                        </option>
+                                                                        {validParentOptions.map(
+                                                                            (
+                                                                                parent,
+                                                                            ) => (
+                                                                                <option
+                                                                                    key={
+                                                                                        parent.id
+                                                                                    }
+                                                                                    value={
+                                                                                        parent.id
+                                                                                    }
+                                                                                >
+                                                                                    {parent.name ??
+                                                                                        parent.slug}{' '}
+                                                                                    (
+                                                                                    {
+                                                                                        parent.slug
+                                                                                    }
+                                                                                    )
+                                                                                </option>
+                                                                            ),
+                                                                        )}
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                                                {activeLanguages.map(
+                                                                    (lang) => (
+                                                                        <div
+                                                                            key={
+                                                                                lang.id
+                                                                            }
+                                                                            className="flex flex-col gap-1.5 rounded-md border border-border/70 bg-card p-2.5"
+                                                                        >
+                                                                            <span className="text-xs font-medium text-muted-foreground">
+                                                                                {
+                                                                                    lang.name
+                                                                                }{' '}
+                                                                                (
+                                                                                {lang.code.toUpperCase()}
+                                                                                )
+                                                                            </span>
+                                                                            <Input
+                                                                                dir={
+                                                                                    lang.direction
+                                                                                }
+                                                                                value={
+                                                                                    editCategoryNames[
+                                                                                        lang
+                                                                                            .id
+                                                                                    ] ??
+                                                                                    ''
+                                                                                }
+                                                                                onChange={(
+                                                                                    e,
+                                                                                ) =>
+                                                                                    setEditCategoryNames(
+                                                                                        (
+                                                                                            prev,
+                                                                                        ) => ({
+                                                                                            ...prev,
+                                                                                            [lang.id]:
+                                                                                                e
+                                                                                                    .target
+                                                                                                    .value,
+                                                                                        }),
+                                                                                    )
+                                                                                }
+                                                                                placeholder={t(
+                                                                                    'governance.taxonomy.categories.translationNamePlaceholder',
+                                                                                )}
+                                                                            />
+                                                                            <Input
+                                                                                dir={
+                                                                                    lang.direction
+                                                                                }
+                                                                                value={
+                                                                                    editCategoryDescriptions[
+                                                                                        lang
+                                                                                            .id
+                                                                                    ] ??
+                                                                                    ''
+                                                                                }
+                                                                                onChange={(
+                                                                                    e,
+                                                                                ) =>
+                                                                                    setEditCategoryDescriptions(
+                                                                                        (
+                                                                                            prev,
+                                                                                        ) => ({
+                                                                                            ...prev,
+                                                                                            [lang.id]:
+                                                                                                e
+                                                                                                    .target
+                                                                                                    .value,
+                                                                                        }),
+                                                                                    )
+                                                                                }
+                                                                                placeholder={t(
+                                                                                    'governance.taxonomy.categories.translationDescPlaceholder',
+                                                                                )}
+                                                                            />
+                                                                        </div>
+                                                                    ),
+                                                                )}
+                                                            </div>
+
+                                                            <div className="flex justify-end gap-2">
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    disabled={
+                                                                        busy
+                                                                    }
+                                                                    onClick={() =>
+                                                                        setEditingCategoryId(
+                                                                            null,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {t(
+                                                                        'governance.common.cancel',
+                                                                    )}
+                                                                </Button>
+                                                                <Button
+                                                                    type="submit"
+                                                                    size="sm"
+                                                                    disabled={
+                                                                        busy
+                                                                    }
+                                                                    data-test={`save-category-${cat.slug}`}
+                                                                >
+                                                                    {t(
+                                                                        'governance.common.save',
+                                                                    )}
+                                                                </Button>
+                                                            </div>
+                                                        </form>
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
                                 )}
                             </div>
@@ -823,46 +1195,208 @@ export default function TaxonomyManagementPage({
                                 </p>
                             ) : (
                                 <ul className="flex flex-col gap-3">
-                                    {tags.map((tag) => (
-                                        <li
-                                            key={tag.id}
-                                            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4"
-                                            data-test={`tag-row-${tag.slug}`}
-                                        >
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span
-                                                    dir="auto"
-                                                    className="text-sm font-semibold text-foreground"
-                                                >
-                                                    {tag.name ?? tag.slug}
-                                                </span>
-                                                <Badge variant="outline">
-                                                    {tag.slug}
-                                                </Badge>
-                                            </div>
+                                    {tags.map((tag) => {
+                                        const isEditing =
+                                            editingTagId === tag.id;
 
-                                            <Button
-                                                type="button"
-                                                variant="destructive"
-                                                size="sm"
-                                                disabled={busy}
-                                                onClick={() =>
-                                                    void runMutation(() =>
-                                                        sendGovernanceRequest(
-                                                            governanceRoutes.destroyTag(
-                                                                tag.id,
-                                                            ),
-                                                        ),
-                                                    )
-                                                }
+                                        return (
+                                            <li
+                                                key={tag.id}
+                                                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+                                                data-test={`tag-row-${tag.slug}`}
                                             >
-                                                <Trash2
-                                                    className="size-3.5"
-                                                    aria-hidden="true"
-                                                />
-                                            </Button>
-                                        </li>
-                                    ))}
+                                                <div className="flex flex-wrap items-center justify-between gap-4">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span
+                                                            dir="auto"
+                                                            className="text-sm font-semibold text-foreground"
+                                                        >
+                                                            {tag.name ??
+                                                                tag.slug}
+                                                        </span>
+                                                        <Badge variant="outline">
+                                                            {tag.slug}
+                                                        </Badge>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            disabled={busy}
+                                                            onClick={() =>
+                                                                isEditing
+                                                                    ? setEditingTagId(
+                                                                          null,
+                                                                      )
+                                                                    : startEditTag(
+                                                                          tag,
+                                                                      )
+                                                            }
+                                                            data-test={`edit-tag-${tag.slug}`}
+                                                        >
+                                                            {isEditing ? (
+                                                                <X
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            ) : (
+                                                                <Pencil
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            )}
+                                                        </Button>
+
+                                                        <Button
+                                                            type="button"
+                                                            variant="destructive"
+                                                            size="sm"
+                                                            disabled={busy}
+                                                            onClick={() =>
+                                                                void runMutation(
+                                                                    () =>
+                                                                        sendGovernanceRequest(
+                                                                            governanceRoutes.destroyTag(
+                                                                                tag.id,
+                                                                            ),
+                                                                        ),
+                                                                )
+                                                            }
+                                                        >
+                                                            <Trash2
+                                                                className="size-3.5"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </Button>
+                                                    </div>
+                                                </div>
+
+                                                {isEditing && (
+                                                    <form
+                                                        onSubmit={(event) =>
+                                                            handleUpdateTag(
+                                                                event,
+                                                                tag.id,
+                                                            )
+                                                        }
+                                                        className="flex flex-col gap-3 rounded-lg border border-border/70 bg-muted/20 p-3"
+                                                        data-test={`edit-tag-form-${tag.slug}`}
+                                                    >
+                                                        <div className="flex flex-col gap-1">
+                                                            <Label
+                                                                htmlFor={`edit-tag-slug-${tag.id}`}
+                                                                className="text-xs"
+                                                            >
+                                                                {t(
+                                                                    'governance.taxonomy.tags.slugLabel',
+                                                                )}
+                                                            </Label>
+                                                            <Input
+                                                                id={`edit-tag-slug-${tag.id}`}
+                                                                dir="ltr"
+                                                                value={
+                                                                    editTagSlug
+                                                                }
+                                                                onChange={(e) =>
+                                                                    setEditTagSlug(
+                                                                        e.target
+                                                                            .value,
+                                                                    )
+                                                                }
+                                                                required
+                                                            />
+                                                        </div>
+
+                                                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                                            {activeLanguages.map(
+                                                                (lang) => (
+                                                                    <div
+                                                                        key={
+                                                                            lang.id
+                                                                        }
+                                                                        className="flex flex-col gap-1"
+                                                                    >
+                                                                        <Label
+                                                                            htmlFor={`edit-tag-name-${tag.id}-${lang.id}`}
+                                                                            className="text-xs"
+                                                                        >
+                                                                            {
+                                                                                lang.name
+                                                                            }{' '}
+                                                                            (
+                                                                            {lang.code.toUpperCase()}
+                                                                            )
+                                                                        </Label>
+                                                                        <Input
+                                                                            id={`edit-tag-name-${tag.id}-${lang.id}`}
+                                                                            dir={
+                                                                                lang.direction
+                                                                            }
+                                                                            value={
+                                                                                editTagNames[
+                                                                                    lang
+                                                                                        .id
+                                                                                ] ??
+                                                                                ''
+                                                                            }
+                                                                            onChange={(
+                                                                                e,
+                                                                            ) =>
+                                                                                setEditTagNames(
+                                                                                    (
+                                                                                        prev,
+                                                                                    ) => ({
+                                                                                        ...prev,
+                                                                                        [lang.id]:
+                                                                                            e
+                                                                                                .target
+                                                                                                .value,
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                            placeholder={t(
+                                                                                'governance.taxonomy.tags.translationNamePlaceholder',
+                                                                            )}
+                                                                        />
+                                                                    </div>
+                                                                ),
+                                                            )}
+                                                        </div>
+
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                onClick={() =>
+                                                                    setEditingTagId(
+                                                                        null,
+                                                                    )
+                                                                }
+                                                            >
+                                                                {t(
+                                                                    'governance.common.cancel',
+                                                                )}
+                                                            </Button>
+                                                            <Button
+                                                                type="submit"
+                                                                size="sm"
+                                                                disabled={busy}
+                                                                data-test={`save-tag-${tag.slug}`}
+                                                            >
+                                                                {t(
+                                                                    'governance.common.save',
+                                                                )}
+                                                            </Button>
+                                                        </div>
+                                                    </form>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             )}
                         </div>

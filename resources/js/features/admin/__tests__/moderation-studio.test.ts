@@ -73,6 +73,10 @@ vi.mock('@inertiajs/react', () => ({
             children,
         ),
     setLayoutProps: vi.fn(),
+    router: {
+        reload: vi.fn(),
+        visit: vi.fn(),
+    },
     usePage: () => ({ props: mockedPageProps }),
     useForm: (initialValues: Record<string, unknown>) => ({
         data: initialValues,
@@ -187,7 +191,18 @@ describe('ModerationQueuePage and Editorial Diff Studio rendering', () => {
                             created_at: '2026-12-31T10:00:00Z',
                         },
                     ],
-                    pendingAnswers: [],
+                    pendingAnswers: [
+                        {
+                            id: 8,
+                            question_id: 5,
+                            question_title: 'Pending Inquiry',
+                            short_answer:
+                                'Draft community answer without steps',
+                            methodology_steps_count: 0,
+                            author_name: 'Contributor Two',
+                            created_at: '2026-12-31T10:05:00Z',
+                        },
+                    ],
                     scope: {
                         canReviewContent: true,
                         canReviewTranslations: true,
@@ -207,6 +222,16 @@ describe('ModerationQueuePage and Editorial Diff Studio rendering', () => {
             'data-test="moderation-pending-questions-panel"',
         );
         expect(reviewerHtml).toContain('Pending Inquiry');
+        expect(reviewerHtml).toContain(
+            'data-test="approve-initial-question-5"',
+        );
+        expect(reviewerHtml).toContain(
+            'data-test="toggle-reject-initial-question-5"',
+        );
+        expect(reviewerHtml).toContain('data-test="approve-initial-answer-8"');
+        expect(reviewerHtml).toContain(
+            'data-test="pending-answer-missing-steps-8"',
+        );
     });
 
     it('renders side-by-side field diffs, Q2 stale-base conflict merge controls, and Q5 completeness warnings in Editorial Diff Studio', async () => {

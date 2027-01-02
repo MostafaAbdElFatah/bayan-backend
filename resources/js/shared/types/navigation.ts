@@ -4,6 +4,10 @@ import type { LucideIcon } from 'lucide-react';
 export type NavigationTranslationKey =
     | 'navigation.questions'
     | 'navigation.mySubmissions'
+    | 'navigation.moderationQueue'
+    | 'navigation.taxonomyGovernance'
+    | 'navigation.userGovernance'
+    | 'navigation.roleGovernance'
     | 'navigation.dashboard'
     | 'navigation.dbmlStudio'
     | 'navigation.profile'
