@@ -1,0 +1,99 @@
+{
+    "data": [
+        {
+            "name": "questions.submit",
+            "domain": "questions",
+            "label": "إرسال الأسئلة"
+        },
+        {
+            "name": "questions.publish",
+            "domain": "questions",
+            "label": "نشر الأسئلة"
+        },
+        {
+            "name": "questions.moderate",
+            "domain": "questions",
+            "label": "مراجعة الأسئلة"
+        },
+        {
+            "name": "comments.create",
+            "domain": "comments",
+            "label": "إضافة التعليقات"
+        },
+        {
+            "name": "comments.moderate",
+            "domain": "comments",
+            "label": "مراجعة التعليقات"
+        },
+        {
+            "name": "answers.submit",
+            "domain": "answers",
+            "label": "إرسال الإجابات"
+        },
+        {
+            "name": "answers.publish",
+            "domain": "answers",
+            "label": "نشر الإجابات"
+        },
+        {
+            "name": "answers.moderate",
+            "domain": "answers",
+            "label": "مراجعة الإجابات"
+        },
+        {
+            "name": "versions.propose",
+            "domain": "versions",
+            "label": "اقتراح الإصدارات"
+        },
+        {
+            "name": "versions.review.content",
+            "domain": "versions",
+            "label": "مراجعة إصدارات المحتوى"
+        },
+        {
+            "name": "versions.review.translations",
+            "domain": "versions",
+            "label": "مراجعة إصدارات الترجمات"
+        },
+        {
+            "name": "translations.submit",
+            "domain": "translations",
+            "label": "إرسال الترجمات"
+        },
+        {
+            "name": "translations.review",
+            "domain": "translations",
+            "label": "مراجعة الترجمات"
+        },
+        {
+            "name": "languages.manage",
+            "domain": "languages",
+            "label": "إدارة اللغات"
+        },
+        {
+            "name": "categories.manage",
+            "domain": "categories",
+            "label": "إدارة التصنيفات"
+        },
+        {
+            "name": "tags.manage",
+            "domain": "tags",
+            "label": "إدارة الوسوم"
+        },
+        {
+            "name": "related-questions.manage",
+            "domain": "related-questions",
+            "label": "إدارة الأسئلة المرتبطة"
+        },
+        {
+            "name": "users.manage",
+            "domain": "users",
+            "label": "إدارة المستخدمين"
+        },
+        {
+            "name": "roles.manage",
+            "domain": "roles",
+            "label": "إدارة الأدوار"
+        }
+    ]
+}

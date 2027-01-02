@@ -334,12 +334,12 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 **Purpose**: Consolidate Constitution Principle V & Principle VI quality gates (aligned with `project.md` Phases 8 & 9). **Note**: Installing any optional Phase 8 package (`pest-plugin-browser`, snapshot plugin, `infection/infection`) requires a separate explicit Dependency Gate approval before touching `composer.json`.
 
-- [ ] T146 [P] Expand `tests/Architecture/LayerArchitectureTest.php` to verify every controller, model, action, enum, DTO, request, policy, and resource obeys Constitution Principles I & II (method/class boundaries, no `DB::` in controllers, `TitleCase` enums, strict types)
-- [ ] T147 [P] Add deterministic JSON API response structure & revision-diff contract regression tests in `tests/Feature/Api/ApiContractRegressionTest.php`
-- [ ] T148 [P] Add `DB::enableQueryLog()` N+1 query ceiling assertions (including cached Spatie `PermissionRegistrar` checks) and `< 200ms` P95 4-vector search benchmark test (`SC-001`, `SC-007`, `SC-008`) in `tests/Feature/Performance/QueryCountAndSearchLatencyTest.php`
-- [ ] T149 [P] Add holistic 6-tier RBAC & privilege-escalation security boundary test matrix covering every endpoint across `Guest`, deactivated `User`, `user`, `translator`, `reviewer`, `admin`, and `super-admin` (`FR-018`, `FR-021`, `SC-009`) in `tests/Feature/Security/RbacAndPrivilegeBoundaryTest.php`
-- [ ] T150 Execute `PCOV` / `Xdebug` line and branch coverage audit across `app/` targeting **100% relevant application coverage**, adding missing edge/branch unit & feature tests under `tests/Unit/` and `tests/Feature/` and documenting any justified exclusions
-- [ ] T151 Request explicit user decision on optional Phase 8 plugins (`pest-plugin-browser`, snapshot plugin, `infection/infection` mutation testing, `k6` load script); if approved, run and record mutation/browser/stress reports
+- [X] T146 [P] Expand `tests/Architecture/LayerArchitectureTest.php` to verify every controller, model, action, enum, DTO, request, policy, and resource obeys Constitution Principles I & II (method/class boundaries, no `DB::` in controllers, `TitleCase` enums, strict types)
+- [X] T147 [P] Add deterministic JSON API response structure & revision-diff contract regression tests in `tests/Feature/Api/ApiContractRegressionTest.php`
+- [X] T148 [P] Add `DB::enableQueryLog()` N+1 query ceiling assertions (including cached Spatie `PermissionRegistrar` checks) and `< 200ms` P95 4-vector search benchmark test (`SC-001`, `SC-007`, `SC-008`) in `tests/Feature/Performance/QueryCountAndSearchLatencyTest.php`
+- [X] T149 [P] Add holistic 6-tier RBAC & privilege-escalation security boundary test matrix covering every endpoint across `Guest`, deactivated `User`, `user`, `translator`, `reviewer`, `admin`, and `super-admin` (`FR-018`, `FR-021`, `SC-009`) in `tests/Feature/Security/RbacAndPrivilegeBoundaryTest.php`
+- [X] T150 Execute `PCOV` / `Xdebug` line and branch coverage audit across `app/` targeting **100% relevant application coverage**, adding missing edge/branch unit & feature tests under `tests/Unit/` and `tests/Feature/` and documenting any justified exclusions
+- [X] T151 Request explicit user decision on optional Phase 8 plugins (`pest-plugin-browser`, snapshot plugin, `infection/infection` mutation testing, `k6` load script); if approved, run and record mutation/browser/stress reports
 
 **Checkpoint (STOP & Review)**: 100% target coverage audit, `arch()` rules, N+1 ceilings, and 6-tier Spatie security matrix verified green.
 

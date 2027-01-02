@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Shared\Enums\RateLimiterType;
+use App\Shared\Exceptions\DomainHttpException;
 use App\Shared\Traits\HasLocalizedEnum;
 use BackedEnum;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 
 $appPath = dirname(__DIR__, 2).'/app';
@@ -219,8 +223,167 @@ arch('translation service and its consumers do not use service locator helpers')
         'App\Features\Versioning\Notifications',
         'App\Features\Answers\Exceptions',
         'App\Features\Auth\Exceptions',
+        'App\Features\Categories\Exceptions',
         'App\Features\Languages\Exceptions',
         'App\Features\Questions\Exceptions',
         'App\Features\Versioning\Exceptions',
     ])
     ->group('architecture');
+
+$dtoNamespaces = $featureLayerNamespaces($appPath, $featureNames, 'DTOs');
+
+if ($dtoNamespaces !== []) {
+    arch('feature DTOs are final readonly classes independent of HTTP and resource layers')
+        ->expect($dtoNamespaces)
+        ->classes()
+        ->toBeFinal()
+        ->toBeReadonly()
+        ->not->toUse([
+            ...$httpAndResourceTargets,
+            ...$featureLayerNamespaces($appPath, $featureNames, 'Policies'),
+        ])
+        ->group('architecture');
+}
+
+$policyNamespaces = $featureLayerNamespaces($appPath, $featureNames, 'Policies');
+
+if ($policyNamespaces !== []) {
+    arch('feature policies end with Policy, are final, and avoid HTTP, resource, and DB facade coupling')
+        ->expect($policyNamespaces)
+        ->classes()
+        ->toBeFinal()
+        ->toHaveSuffix('Policy')
+        ->not->toUse([
+            ...$httpAndResourceTargets,
+            'Illuminate\Support\Facades\DB',
+        ])
+        ->group('architecture');
+}
+
+$resourceNamespaces = $featureLayerNamespaces($appPath, $featureNames, 'Resources');
+
+if ($resourceNamespaces !== []) {
+    arch('feature resources extend JsonResource, end with Resource, and do not depend on controllers, requests, policies, actions, or DB facade')
+        ->expect($resourceNamespaces)
+        ->classes()
+        ->toExtend(JsonResource::class)
+        ->toHaveSuffix('Resource')
+        ->not->toUse([
+            ...$controllerAndRequestTargets,
+            ...$policyNamespaces,
+            ...$actionNamespaces,
+            'Illuminate\Support\Facades\DB',
+        ])
+        ->group('architecture');
+}
+
+$ruleNamespaces = $featureLayerNamespaces($appPath, $featureNames, 'Rules');
+
+if ($ruleNamespaces !== []) {
+    arch('feature validation rules implement ValidationRule and remain independent of controllers, requests, and resources')
+        ->expect($ruleNamespaces)
+        ->classes()
+        ->toImplement(ValidationRule::class)
+        ->not->toUse($httpAndResourceTargets)
+        ->group('architecture');
+}
+
+$exceptionNamespaces = $featureLayerNamespaces($appPath, $featureNames, 'Exceptions');
+
+if ($exceptionNamespaces !== []) {
+    arch('feature domain exceptions are final and extend DomainHttpException')
+        ->expect($exceptionNamespaces)
+        ->classes()
+        ->toBeFinal()
+        ->toExtend(DomainHttpException::class)
+        ->group('architecture');
+}
+
+if ($modelNamespaces !== []) {
+    arch('feature models remain free of business actions, services, and authorization policies')
+        ->expect($modelNamespaces)
+        ->not->toUse([
+            ...$actionNamespaces,
+            ...$featureLayerNamespaces($appPath, $featureNames, 'Services'),
+            ...$policyNamespaces,
+        ])
+        ->group('architecture');
+}
+
+test('features contain zero speculative Repositories or Contracts anti-bloat directories (Principle I)', function () use ($appPath, $featureNames): void {
+    $speculativeDirectories = [];
+
+    foreach ($featureNames as $featureName) {
+        foreach (['Repositories', 'Contracts', 'Interfaces'] as $forbiddenSubdir) {
+            $candidate = "{$appPath}/Features/{$featureName}/{$forbiddenSubdir}";
+            if (is_dir($candidate)) {
+                $speculativeDirectories[] = "app/Features/{$featureName}/{$forbiddenSubdir}";
+            }
+        }
+    }
+
+    expect($speculativeDirectories)->toBe([]);
+})->group('architecture');
+
+test('all domain enums enforce strict TitleCase case names and controllers/classes obey Principle I & II boundaries', function () use ($appPath): void {
+    $titleCaseViolations = [];
+    $emptyConstructorViolations = [];
+    $oversizedControllers = [];
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($appPath, FilesystemIterator::SKIP_DOTS),
+    );
+
+    foreach ($iterator as $file) {
+        if (! $file->isFile() || $file->getExtension() !== 'php') {
+            continue;
+        }
+
+        $pathname = $file->getPathname();
+        $relativePath = 'app/'.substr($pathname, strlen($appPath) + 1);
+        $contents = (string) file_get_contents($pathname);
+
+        if (str_contains($relativePath, '/Controllers/')) {
+            $lineCount = substr_count($contents, "\n") + 1;
+            if ($lineCount > 200) {
+                $oversizedControllers[] = "{$relativePath} ({$lineCount} lines)";
+            }
+        }
+
+        if (preg_match('/namespace\s+([^;]+);/', $contents, $nsMatch) !== 1) {
+            continue;
+        }
+
+        $fqcn = $nsMatch[1].'\\'.basename($pathname, '.php');
+
+        if (! class_exists($fqcn) && ! enum_exists($fqcn)) {
+            continue;
+        }
+
+        $reflection = new ReflectionClass($fqcn);
+        $constructor = $reflection->getConstructor();
+
+        if (
+            $constructor !== null
+            && $constructor->getDeclaringClass()->getName() === $fqcn
+            && $constructor->isPublic()
+            && $constructor->getNumberOfParameters() === 0
+        ) {
+            $emptyConstructorViolations[] = $fqcn;
+        }
+
+        if (enum_exists($fqcn) && $fqcn !== RateLimiterType::class) {
+            $enumReflection = new ReflectionEnum($fqcn);
+
+            foreach ($enumReflection->getCases() as $case) {
+                if (preg_match('/^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*$/', $case->getName()) !== 1) {
+                    $titleCaseViolations[] = "{$fqcn}::{$case->getName()}";
+                }
+            }
+        }
+    }
+
+    expect($titleCaseViolations)->toBe([])
+        ->and($emptyConstructorViolations)->toBe([])
+        ->and($oversizedControllers)->toBe([]);
+})->group('architecture');

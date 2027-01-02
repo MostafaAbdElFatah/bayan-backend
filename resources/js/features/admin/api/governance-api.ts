@@ -117,8 +117,8 @@ export const governanceRoutes = {
     updateUserStatus,
     syncUserAuthorization,
     storeRole,
-    updateRole,
-    destroyRole,
+    updateRole: (roleId: number | string) => updateRole(String(roleId)),
+    destroyRole: (roleId: number | string) => destroyRole(String(roleId)),
     listPermissions,
     usersPageUrl(query: UsersPageQuery = {}): string {
         const cleaned: Record<string, string | number> = {};

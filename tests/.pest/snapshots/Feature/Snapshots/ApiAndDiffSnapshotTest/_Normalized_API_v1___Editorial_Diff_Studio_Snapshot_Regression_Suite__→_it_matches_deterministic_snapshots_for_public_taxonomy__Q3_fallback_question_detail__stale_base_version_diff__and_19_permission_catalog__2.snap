@@ -1,0 +1,82 @@
+{
+    "data": {
+        "id": 1,
+        "status": "approved",
+        "author": {
+            "id": 1,
+            "name": "Dr. Snapshot Scholar"
+        },
+        "translation": {
+            "id": 1,
+            "language": {
+                "code": "ar",
+                "direction": "rtl"
+            },
+            "title": "تحرير مبدأ السببية العقلية",
+            "body": "تحليل برهاني مؤصل لمبدأ السببية وامتناع الترجيح بلا مرجح.",
+            "reviewed_at": "2026-12-26T18:00:00Z"
+        },
+        "available_languages": [
+            "ar"
+        ],
+        "categories": [
+            {
+                "id": 1,
+                "slug": "epistemology",
+                "name": "نظرية المعرفة"
+            }
+        ],
+        "tags": [
+            {
+                "id": 1,
+                "slug": "causality",
+                "name": "السببية"
+            }
+        ],
+        "related_questions": [],
+        "answers": [
+            {
+                "id": 1,
+                "status": "approved",
+                "author": {
+                    "id": 1,
+                    "name": "Dr. Snapshot Scholar"
+                },
+                "translation": {
+                    "id": 1,
+                    "language": {
+                        "code": "ar",
+                        "direction": "rtl"
+                    },
+                    "short_answer": "كل حادث لا بد له من محدث بالضرورة العقلية.",
+                    "detailed_answer": "البرهان التفصيلي المؤسس على استحالة التسلسل والدور.",
+                    "citation_anchors": [],
+                    "reviewed_at": "2026-12-26T18:00:00Z"
+                },
+                "methodology_steps": [
+                    {
+                        "id": 1,
+                        "step_order": 1,
+                        "methodology_type": {
+                            "value": 7,
+                            "key": "Deductive"
+                        },
+                        "name": "الاستدلال الاستنباطي",
+                        "description": "ترتيب المقدمات الكلية للوصول إلى النتيجة القطعية."
+                    }
+                ]
+            }
+        ],
+        "comments": []
+    },
+    "meta": {
+        "active_language": {
+            "code": "en",
+            "direction": "ltr",
+            "is_default": false
+        },
+        "fallback_applied": true,
+        "requested_language_code": "en",
+        "displayed_language_code": "ar"
+    }
+}

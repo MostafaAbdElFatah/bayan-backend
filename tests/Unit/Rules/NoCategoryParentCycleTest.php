@@ -76,11 +76,77 @@ describe('NoCategoryParentCycle validation rule', function (): void {
                 )->fails(),
             )->toBeTrue();
 
-        // Unknown / malformed parent ID.
+        // Unknown / malformed / string-formatted parent IDs.
+        $stringValidParent = Validator::make(
+            ['parent_id' => (string) $root->id],
+            ['parent_id' => [new NoCategoryParentCycle(CategoryType::Question)]],
+        );
+        expect($stringValidParent->passes())->toBeTrue();
+
+        $emptyStringParent = Validator::make(
+            ['parent_id' => ''],
+            ['parent_id' => ['nullable', new NoCategoryParentCycle(CategoryType::Question)]],
+        );
+        expect($emptyStringParent->passes())->toBeTrue();
+
+        $malformedParent = Validator::make(
+            ['parent_id' => 'not-an-integer'],
+            ['parent_id' => [new NoCategoryParentCycle(CategoryType::Question)]],
+        );
+        expect($malformedParent->fails())->toBeTrue();
+
         $unknownParent = Validator::make(
             ['parent_id' => 999999],
             ['parent_id' => [new NoCategoryParentCycle(CategoryType::Question)]],
         );
         expect($unknownParent->fails())->toBeTrue();
+
+        // Direct rule invocation verifies exact single-failure early returns and strict ID boundary parsing.
+        foreach ([0, -1, '0', '01', '1abc', ['invalid']] as $invalidId) {
+            $failures = [];
+            (new NoCategoryParentCycle(CategoryType::Question, $root->id))->validate(
+                'parent_id',
+                $invalidId,
+                static function (string $message) use (&$failures): object {
+                    $failures[] = $message;
+
+                    return new class
+                    {
+                        public function translate(): void {}
+                    };
+                },
+            );
+            expect($failures)->toBe(['validation.exists']);
+        }
+
+        $selfFailures = [];
+        (new NoCategoryParentCycle(CategoryType::Question, $root->id))->validate(
+            'parent_id',
+            $root->id,
+            static function (string $message) use (&$selfFailures): object {
+                $selfFailures[] = $message;
+
+                return new class
+                {
+                    public function translate(): void {}
+                };
+            },
+        );
+        expect($selfFailures)->toBe(['validation.category_parent_cycle']);
+
+        $mismatchFailures = [];
+        (new NoCategoryParentCycle(CategoryType::Answer, $answerRoot->id))->validate(
+            'parent_id',
+            $root->id,
+            static function (string $message) use (&$mismatchFailures): object {
+                $mismatchFailures[] = $message;
+
+                return new class
+                {
+                    public function translate(): void {}
+                };
+            },
+        );
+        expect($mismatchFailures)->toBe(['validation.category_parent_type_mismatch']);
     });
 });

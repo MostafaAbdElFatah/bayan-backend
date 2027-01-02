@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Auth\Resources;
 
-use App\Features\Auth\Policies\RolePolicy;
+use App\Shared\Enums\RoleName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Spatie\Permission\Models\Role;
@@ -45,7 +45,7 @@ final class RoleResource extends JsonResource
             'id' => (int) $role->id,
             'name' => (string) $role->name,
             'guard_name' => (string) $role->guard_name,
-            'is_system' => RolePolicy::isSystemRole($role),
+            'is_system' => RoleName::tryFrom((string) $role->name) !== null,
             'permissions' => $permissions,
         ];
 

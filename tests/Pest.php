@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Pest\Browser\ServerManager;
+use Pest\Plugins\Parallel;
+use Tests\Support\PlaywrightKeepAliveServer;
 use Tests\TestCase;
 
 /*
@@ -16,7 +19,19 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->beforeEach(function (): void {
+        if (str_contains(static::class, '\\Browser\\')) {
+            $this->withVite();
+        }
+    })
+    ->in('Feature', 'Browser');
+
+pest()->browser()->timeout(10000);
+
+if (! Parallel::isWorker()) {
+    (new ReflectionProperty(ServerManager::class, 'playwright'))
+        ->setValue(ServerManager::instance(), new PlaywrightKeepAliveServer);
+}
 
 /*
 |--------------------------------------------------------------------------

@@ -1,0 +1,67 @@
+{
+    "data": {
+        "version_id": 3,
+        "versionable_type": "question_translation",
+        "versionable_id": 1,
+        "version_number": 3,
+        "status": "pending",
+        "base_version_id": 1,
+        "base_version_number": 1,
+        "latest_approved_version_id": 2,
+        "latest_approved_version_number": 2,
+        "has_base_conflict": true,
+        "is_target_deleted": false,
+        "base_snapshot": {
+            "language_id": 1,
+            "title": "تحرير مبدأ السببية العقلية",
+            "body": "تحليل برهاني مؤصل لمبدأ السببية وامتناع الترجيح بلا مرجح."
+        },
+        "proposed_snapshot": {
+            "language_id": 1,
+            "title": "صياغة بديلة لعنوان السببية",
+            "body": "إضافة تفصيل استدلالي جديد على المتن الأصلي."
+        },
+        "latest_approved_snapshot": {
+            "language_id": 1,
+            "title": "تحرير مبدأ السببية والضرورة العقلية",
+            "body": "تحليل برهاني مؤصل لمبدأ السببية وامتناع الترجيح بلا مرجح."
+        },
+        "field_diffs": [
+            {
+                "field": "language_id",
+                "before": 1,
+                "after": 1,
+                "current_live": 1,
+                "changed": false,
+                "conflicted": false
+            },
+            {
+                "field": "title",
+                "before": "تحرير مبدأ السببية العقلية",
+                "after": "صياغة بديلة لعنوان السببية",
+                "current_live": "تحرير مبدأ السببية والضرورة العقلية",
+                "changed": true,
+                "conflicted": true
+            },
+            {
+                "field": "body",
+                "before": "تحليل برهاني مؤصل لمبدأ السببية وامتناع الترجيح بلا مرجح.",
+                "after": "إضافة تفصيل استدلالي جديد على المتن الأصلي.",
+                "current_live": "تحليل برهاني مؤصل لمبدأ السببية وامتناع الترجيح بلا مرجح.",
+                "changed": true,
+                "conflicted": false
+            }
+        ],
+        "answer_publishability": null,
+        "submitted_by": 1,
+        "submitter": {
+            "id": 1,
+            "name": "Dr. Snapshot Scholar"
+        },
+        "reviewed_by": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "created_at": "2026-12-26T18:00:00Z",
+        "comments": []
+    }
+}

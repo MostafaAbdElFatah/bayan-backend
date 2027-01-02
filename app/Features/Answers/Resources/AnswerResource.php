@@ -49,15 +49,18 @@ class AnswerResource extends LocalizedJsonResource
                 'citation_anchors' => $this->extractCitationAnchors($answerTranslation->detailed_answer),
                 'reviewed_at' => $answerTranslation->reviewed_at?->toIso8601ZuluString(),
             ] : null,
-            'methodology_steps' => $this->whenLoaded('methodologySteps', function () use ($stepLanguageId) {
+            'methodology_steps' => $this->whenLoaded('methodologySteps', function () use ($stepLanguageId, $request): array {
                 /** @var Collection<int, ResponseMethodologyStep> $steps */
                 $steps = $this->resource->getRelation('methodologySteps');
 
-                return MethodologyStepResource::collectionForLanguage(
+                /** @var list<array<string, mixed>> $resolved */
+                $resolved = MethodologyStepResource::collectionForLanguage(
                     $steps->sortBy('step_order')->values(),
                     $stepLanguageId,
                     $this->fallbackToDefaultLanguage,
-                );
+                )->resolve($request);
+
+                return $resolved;
             }),
         ];
     }
