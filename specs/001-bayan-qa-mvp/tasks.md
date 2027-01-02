@@ -26,12 +26,12 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 **Purpose**: Obtain explicit Dependency Gate approval for `spatie/laravel-permission` (`FR-021`), mount `/api/v1` routing and Spatie middleware aliases, configure rate limiters (`FR-018`), and establish the Pest `v5` `arch()` guardrail suite.
 
-- [X] T001 Request explicit Dependency Gate approval and install `spatie/laravel-permission` compatible with PHP 8.5 & Laravel 13, publishing `config/permission.php` in `composer.json` and `config/permission.php`
-- [X] T002 Mount `routes/api.php` (`/api/v1` prefix) and register Spatie `role`, `permission`, and `role_or_permission` middleware aliases in `bootstrap/app.php`
-- [X] T003 Create initial `/api/v1` route file placeholder in `routes/api.php`
-- [X] T004 [P] Configure `public-read` (120/min), `authenticated-write` (30/min), and `auth` (6/min) rate limiters in `app/Providers/AppServiceProvider.php`
-- [X] T005 [P] Create baseline Pest `v5` architecture test enforcing strict types, thin controllers, and layer boundaries in `tests/Architecture/LayerArchitectureTest.php`
-- [X] T006 Verify clean baseline pipeline (`pint`, `phpstan`, `tsc`, `pest`, `wayfinder:generate`) across `composer.json` and `package.json`
+- [x] T001 Request explicit Dependency Gate approval and install `spatie/laravel-permission` compatible with PHP 8.5 & Laravel 13, publishing `config/permission.php` in `composer.json` and `config/permission.php`
+- [x] T002 Mount `routes/api.php` (`/api/v1` prefix) and register Spatie `role`, `permission`, and `role_or_permission` middleware aliases in `bootstrap/app.php`
+- [x] T003 Create initial `/api/v1` route file placeholder in `routes/api.php`
+- [x] T004 [P] Configure `public-read` (120/min), `authenticated-write` (30/min), and `auth` (6/min) rate limiters in `app/Providers/AppServiceProvider.php`
+- [x] T005 [P] Create baseline Pest `v5` architecture test enforcing strict types, thin controllers, and layer boundaries in `tests/Architecture/LayerArchitectureTest.php`
+- [x] T006 Verify clean baseline pipeline (`pint`, `phpstan`, `tsc`, `pest`, `wayfinder:generate`) across `composer.json` and `package.json`
 
 **Checkpoint (STOP & Review)**: `spatie/laravel-permission`, `/api/v1` routing, rate limiters, and baseline `arch()` tests pass green.
 
@@ -45,59 +45,59 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 2A: Backed `TitleCase` Enums & Domain Exceptions (10 Small Tasks)
 
-- [X] T007 [P] Create `RoleName` backed string enum (`SuperAdmin`, `Admin`, `Reviewer`, `Translator`, `User` — `FR-021`) in `app/Shared/Enums/RoleName.php`
-- [X] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Shared/Enums/PermissionName.php`
-- [X] T009 [P] Create `TextDirection` backed string enum (`Rtl`, `Ltr`) in `app/Shared/Enums/TextDirection.php`
-- [X] T010 [P] Create `ContentStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/ContentStatus.php`
-- [X] T011 [P] Create `VersionStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/VersionStatus.php`
-- [X] T012 [P] Create `VersionCommentType` backed string enum (`General`, `ChangeRequest`, `Rejection`) in `app/Features/Versioning/Enums/VersionCommentType.php`
-- [X] T013 [P] Create `CategoryType` backed integer enum (`Question = 1`, `Answer = 2`) in `app/Features/Categories/Enums/CategoryType.php` and broaden `toBeStringBackedEnums()` to `toBeEnums()->toImplement(BackedEnum::class)` in `tests/Architecture/LayerArchitectureTest.php` so both `string`- and `int`-backed enums pass
-- [X] T014 [P] Create `MethodologyType` backed integer enum (`1..7`: `Descriptive` through `Deductive`, `FR-004`) in `app/Features/Answers/Enums/MethodologyType.php` (verified under the broadened `BackedEnum` architecture rule from `T013`)
-- [X] T015 [P] Create content/version domain conflict exceptions (`app/Features/Versioning/Exceptions/StaleBaseVersionConflictException.php`, `app/Features/Questions/Exceptions/QuestionHasAnswersDeletionException.php`, `app/Features/Answers/Exceptions/UnpublishableAnswerException.php`)
-- [X] T016 [P] Create governance protection exceptions (`app/Features/Languages/Exceptions/DefaultLanguageProtectedException.php`, `app/Features/Auth/Exceptions/SystemRoleProtectedException.php`, `app/Features/Auth/Exceptions/LastSuperAdminProtectedException.php`) and write unit tests in `tests/Unit/Enums/DomainEnumsAndExceptionsTest.php`
+- [x] T007 [P] Create `RoleName` backed string enum (`SuperAdmin`, `Admin`, `Reviewer`, `Translator`, `User` — `FR-021`) in `app/Shared/Enums/RoleName.php`
+- [x] T008 [P] Create `PermissionName` backed string enum (19 granular domain capabilities — `FR-021`) in `app/Shared/Enums/PermissionName.php`
+- [x] T009 [P] Create `TextDirection` backed string enum (`Rtl`, `Ltr`) in `app/Shared/Enums/TextDirection.php`
+- [x] T010 [P] Create `ContentStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/ContentStatus.php`
+- [x] T011 [P] Create `VersionStatus` backed string enum (`Pending`, `Approved`, `Rejected`) in `app/Shared/Enums/VersionStatus.php`
+- [x] T012 [P] Create `VersionCommentType` backed string enum (`General`, `ChangeRequest`, `Rejection`) in `app/Features/Versioning/Enums/VersionCommentType.php`
+- [x] T013 [P] Create `CategoryType` backed integer enum (`Question = 1`, `Answer = 2`) in `app/Features/Categories/Enums/CategoryType.php` and broaden `toBeStringBackedEnums()` to `toBeEnums()->toImplement(BackedEnum::class)` in `tests/Architecture/LayerArchitectureTest.php` so both `string`- and `int`-backed enums pass
+- [x] T014 [P] Create `MethodologyType` backed integer enum (`1..7`: `Descriptive` through `Deductive`, `FR-004`) in `app/Features/Answers/Enums/MethodologyType.php` (verified under the broadened `BackedEnum` architecture rule from `T013`)
+- [x] T015 [P] Create content/version domain conflict exceptions (`app/Features/Versioning/Exceptions/StaleBaseVersionConflictException.php`, `app/Features/Questions/Exceptions/QuestionHasAnswersDeletionException.php`, `app/Features/Answers/Exceptions/UnpublishableAnswerException.php`)
+- [x] T016 [P] Create governance protection exceptions (`app/Features/Languages/Exceptions/DefaultLanguageProtectedException.php`, `app/Features/Auth/Exceptions/SystemRoleProtectedException.php`, `app/Features/Auth/Exceptions/LastSuperAdminProtectedException.php`) and write unit tests in `tests/Unit/Enums/DomainEnumsAndExceptionsTest.php`
 
 ### Sub-Phase 2B: Spatie Permission, Users Status, Notifications, Languages & Taxonomy Migrations (7 Small Tasks)
 
-- [X] T017 Publish and verify reversible Spatie Permission tables migration (`permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`, `FR-021`) in `database/migrations/2026_12_26_000001_create_permission_tables.php`
-- [X] T018 Create additive reversible migration adding `is_active` and `anonymized_at` columns and indexes to `users` (omitting `users.role`, `FR-020`, `FR-021`) in `database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php`
-- [X] T019 Create reversible `notifications` table migration for queued review alerts (`FR-017`) in `database/migrations/2026_12_26_000003_create_notifications_table.php`
-- [X] T020 Create reversible `languages` table migration (`code` unique, `direction`, `is_active`, `is_default`, `FR-001`) in `database/migrations/2026_12_26_000004_create_languages_table.php`
-- [X] T021 Create reversible `categories` (`parent_id`, `type`, unique `slug`) and `category_translations` (`UNIQUE(category_id, language_id)`) migrations (`FR-002`, `FR-005`) in `database/migrations/2026_12_26_000005_create_categories_tables.php`
-- [X] T022 Create reversible `tags` (unique `slug`) and `tag_translations` (`UNIQUE(tag_id, language_id)`) migrations (`FR-002`, `FR-006`) in `database/migrations/2026_12_26_000006_create_tags_tables.php`
-- [X] T023 Write schema constraint and rollback feature tests for Sub-Phase 2B tables in `tests/Feature/Database/RbacAndTaxonomyMigrationsTest.php`
+- [x] T017 Publish and verify reversible Spatie Permission tables migration (`permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`, `FR-021`) in `database/migrations/2026_12_26_000001_create_permission_tables.php`
+- [x] T018 Create additive reversible migration adding `is_active` and `anonymized_at` columns and indexes to `users` (omitting `users.role`, `FR-020`, `FR-021`) in `database/migrations/2026_12_26_000002_add_status_columns_to_users_table.php`
+- [x] T019 Create reversible `notifications` table migration for queued review alerts (`FR-017`) in `database/migrations/2026_12_26_000003_create_notifications_table.php`
+- [x] T020 Create reversible `languages` table migration (`code` unique, `direction`, `is_active`, `is_default`, `FR-001`) in `database/migrations/2026_12_26_000004_create_languages_table.php`
+- [x] T021 Create reversible `categories` (`parent_id`, `type`, unique `slug`) and `category_translations` (`UNIQUE(category_id, language_id)`) migrations (`FR-002`, `FR-005`) in `database/migrations/2026_12_26_000005_create_categories_tables.php`
+- [x] T022 Create reversible `tags` (unique `slug`) and `tag_translations` (`UNIQUE(tag_id, language_id)`) migrations (`FR-002`, `FR-006`) in `database/migrations/2026_12_26_000006_create_tags_tables.php`
+- [x] T023 Write schema constraint and rollback feature tests for Sub-Phase 2B tables in `tests/Feature/Database/RbacAndTaxonomyMigrationsTest.php`
 
 ### Sub-Phase 2C: Q&A, Methodology, Pivot & Polymorphic Versioning Migrations (7 Small Tasks)
 
-- [X] T024 Create reversible `questions` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `question_translations` (`UNIQUE(question_id, language_id)`) migrations (`FR-002`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000007_create_questions_tables.php`
-- [X] T025 Create reversible `answers` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `answer_translations` (`short_answer`, `detailed_answer`, `UNIQUE(answer_id, language_id)`) migrations (`FR-002`, `FR-004`, `FR-020`) in `database/migrations/2026_12_26_000008_create_answers_tables.php`
-- [X] T026 Create reversible `response_methodology_steps` (`UNIQUE(answer_id, step_order)`) and `response_methodology_step_translations` (`UNIQUE(step_id, language_id)`) migrations (`FR-004`) in `database/migrations/2026_12_26_000009_create_response_methodology_steps_tables.php`
-- [X] T027 Create reversible `comments` table migration (`language_code` FK to `languages.code`, `SoftDeletes`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000010_create_comments_table.php`
-- [X] T028 Create reversible pivot migrations for `categorizables` (polymorphic morph pivot with unique composite index), `question_tags`, and `related_questions` (`CHECK (question_id < related_question_id)`, `FR-005`, `FR-006`) in `database/migrations/2026_12_26_000011_create_taxonomy_and_related_pivots_tables.php`
-- [X] T029 Create reversible `versions` (`jsonb` `snapshot`, `UNIQUE(versionable_type, versionable_id, version_number)`, `base_version_id` self-FK) and `version_comments` migrations (`FR-011`, `FR-014`) in `database/migrations/2026_12_26_000012_create_versions_tables.php`
-- [X] T030 Create conditional PostgreSQL `GIN` 4-vector full-text search indexes migration (`SC-001`, `FR-003`) in `database/migrations/2026_12_26_000013_add_postgresql_gin_search_indexes.php` and verify constraints/rollbacks in `tests/Feature/Database/ContentAndVersioningMigrationsTest.php`
+- [x] T024 Create reversible `questions` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `question_translations` (`UNIQUE(question_id, language_id)`) migrations (`FR-002`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000007_create_questions_tables.php`
+- [x] T025 Create reversible `answers` (`SoftDeletes`, `status`, `reviewed_by`, `reviewed_at`) and `answer_translations` (`short_answer`, `detailed_answer`, `UNIQUE(answer_id, language_id)`) migrations (`FR-002`, `FR-004`, `FR-020`) in `database/migrations/2026_12_26_000008_create_answers_tables.php`
+- [x] T026 Create reversible `response_methodology_steps` (`UNIQUE(answer_id, step_order)`) and `response_methodology_step_translations` (`UNIQUE(step_id, language_id)`) migrations (`FR-004`) in `database/migrations/2026_12_26_000009_create_response_methodology_steps_tables.php`
+- [x] T027 Create reversible `comments` table migration (`language_code` FK to `languages.code`, `SoftDeletes`, `FR-008`, `FR-020`) in `database/migrations/2026_12_26_000010_create_comments_table.php`
+- [x] T028 Create reversible pivot migrations for `categorizables` (polymorphic morph pivot with unique composite index), `question_tags`, and `related_questions` (`CHECK (question_id < related_question_id)`, `FR-005`, `FR-006`) in `database/migrations/2026_12_26_000011_create_taxonomy_and_related_pivots_tables.php`
+- [x] T029 Create reversible `versions` (`jsonb` `snapshot`, `UNIQUE(versionable_type, versionable_id, version_number)`, `base_version_id` self-FK) and `version_comments` migrations (`FR-011`, `FR-014`) in `database/migrations/2026_12_26_000012_create_versions_tables.php`
+- [x] T030 Create conditional PostgreSQL `GIN` 4-vector full-text search indexes migration (`SC-001`, `FR-003`) in `database/migrations/2026_12_26_000013_add_postgresql_gin_search_indexes.php` and verify constraints/rollbacks in `tests/Feature/Database/ContentAndVersioningMigrationsTest.php`
 
 ### Sub-Phase 2D: Small Focused Eloquent Models & Enforced Morph Map (9 Small Tasks)
 
-- [X] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
-- [X] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
-- [X] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
-- [X] T034 [P] Create `Category`, `CategoryTranslation`, and `Categorizable` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/Categorizable.php`
-- [X] T035 [P] Create `Tag`, `TagTranslation`, and `QuestionTag` models in `app/Features/Tags/Models/Tag.php`, `app/Features/Tags/Models/TagTranslation.php`, and `app/Features/Tags/Models/QuestionTag.php`
-- [X] T036 [P] Create `Question`, `QuestionTranslation`, and `RelatedQuestion` models (`SoftDeletes` on `Question`) in `app/Features/Questions/Models/Question.php`, `app/Features/Questions/Models/QuestionTranslation.php`, and `app/Features/Questions/Models/RelatedQuestion.php`
-- [X] T037 [P] Create `Answer` (`SoftDeletes`) and `AnswerTranslation` models in `app/Features/Answers/Models/Answer.php` and `app/Features/Answers/Models/AnswerTranslation.php`
-- [X] T038 [P] Create `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, and `Comment` (`SoftDeletes`) models in `app/Features/Answers/Models/ResponseMethodologyStep.php`, `app/Features/Answers/Models/ResponseMethodologyStepTranslation.php`, and `app/Features/Comments/Models/Comment.php`
-- [X] T039 Create `Version` (`json` cast on `snapshot`) and `VersionComment` models in `app/Features/Versioning/Models/Version.php` and `app/Features/Versioning/Models/VersionComment.php`, and register `Relation::enforceMorphMap([...])` (`'user'` + 9 versionable + 2 categorizable keys) in `app/Providers/AppServiceProvider.php`
+- [x] T031 Extend `User` model with Spatie `HasRoles`, `is_active`, `anonymized_at`, `#[Fillable]`, `casts()`, and authored/reviewed relations in `app/Features/Users/Models/User.php`
+- [x] T032 [P] Create reusable `HasTranslations` and `HasVersions` model traits in `app/Shared/Traits/HasTranslations.php` and `app/Shared/Traits/HasVersions.php`
+- [x] T033 [P] Create `Language` model (`#[Fillable]`, `casts()`, `active()`/`default()` scopes) in `app/Features/Languages/Models/Language.php`
+- [x] T034 [P] Create `Category`, `CategoryTranslation`, and `Categorizable` models in `app/Features/Categories/Models/Category.php`, `app/Features/Categories/Models/CategoryTranslation.php`, and `app/Features/Categories/Models/Categorizable.php`
+- [x] T035 [P] Create `Tag`, `TagTranslation`, and `QuestionTag` models in `app/Features/Tags/Models/Tag.php`, `app/Features/Tags/Models/TagTranslation.php`, and `app/Features/Tags/Models/QuestionTag.php`
+- [x] T036 [P] Create `Question`, `QuestionTranslation`, and `RelatedQuestion` models (`SoftDeletes` on `Question`) in `app/Features/Questions/Models/Question.php`, `app/Features/Questions/Models/QuestionTranslation.php`, and `app/Features/Questions/Models/RelatedQuestion.php`
+- [x] T037 [P] Create `Answer` (`SoftDeletes`) and `AnswerTranslation` models in `app/Features/Answers/Models/Answer.php` and `app/Features/Answers/Models/AnswerTranslation.php`
+- [x] T038 [P] Create `ResponseMethodologyStep`, `ResponseMethodologyStepTranslation`, and `Comment` (`SoftDeletes`) models in `app/Features/Answers/Models/ResponseMethodologyStep.php`, `app/Features/Answers/Models/ResponseMethodologyStepTranslation.php`, and `app/Features/Comments/Models/Comment.php`
+- [x] T039 Create `Version` (`json` cast on `snapshot`) and `VersionComment` models in `app/Features/Versioning/Models/Version.php` and `app/Features/Versioning/Models/VersionComment.php`, and register `Relation::enforceMorphMap([...])` (`'user'` + 9 versionable + 2 categorizable keys) in `app/Providers/AppServiceProvider.php`
 
 ### Sub-Phase 2E: Factories, 5-Role Seeder, `Gate::before`, Queued Notifications & Middleware (8 Small Tasks)
 
-- [X] T040 [P] Add role/status states (`superAdmin()`, `admin()`, `reviewer()`, `translator()`, `inactive()`, `anonymized()`) to `database/factories/UserFactory.php` and create `LanguageFactory`, `CategoryFactory`, `CategoryTranslationFactory`, `TagFactory`, and `TagTranslationFactory` under `database/factories/`
-- [X] T041 [P] Create `QuestionFactory`, `QuestionTranslationFactory`, `AnswerFactory`, `AnswerTranslationFactory`, `ResponseMethodologyStepFactory`, `ResponseMethodologyStepTranslationFactory`, `CommentFactory`, `VersionFactory`, and `VersionCommentFactory` with `pending()`/`approved()`/`rejected()` states under `database/factories/`
-- [X] T042 Create repeatable `RoleAndPermissionSeeder` seeding all 19 `PermissionName` cases, the 5 `RoleName` baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`), and flushing `PermissionRegistrar` cache (`FR-021`) in `database/seeders/RoleAndPermissionSeeder.php`
-- [X] T043 [P] Create repeatable `LanguageSeeder` (`ar` default `rtl`, `en` `ltr`) and `TaxonomySeeder` in `database/seeders/LanguageSeeder.php` and `database/seeders/TaxonomySeeder.php`
-- [X] T044 Register `Gate::before` active `super-admin` universal bypass in `app/Providers/AppServiceProvider.php`
-- [X] T045 [P] Create queued `afterCommit` notifications `SubmissionQueuedForReviewNotification` (targeting active users holding matching moderation permissions) and `SubmissionReviewedNotification` (`database` + `mail` channels, `FR-017`) in `app/Features/Versioning/Notifications/SubmissionQueuedForReviewNotification.php` and `app/Features/Versioning/Notifications/SubmissionReviewedNotification.php`
-- [X] T046 Create `ResolveActiveLanguage` and `EnsureUserIsActive` middleware in `app/Shared/Middleware/`, register them in `bootstrap/app.php`, and share `locale` (`active`, `available`) plus `auth.user` `roles: string[]` and `permissions: string[]` in `app/Shared/Middleware/HandleInertiaRequests.php`
-- [X] T047 Write foundational feature tests covering all 18 domain models, 5 seeded Spatie roles, 19 permissions, `Gate::before`, factories, seeders, and locale/active middleware in `tests/Feature/Foundation/CoreModelsAndSpatieRbacTest.php`
+- [x] T040 [P] Add role/status states (`superAdmin()`, `admin()`, `reviewer()`, `translator()`, `inactive()`, `anonymized()`) to `database/factories/UserFactory.php` and create `LanguageFactory`, `CategoryFactory`, `CategoryTranslationFactory`, `TagFactory`, and `TagTranslationFactory` under `database/factories/`
+- [x] T041 [P] Create `QuestionFactory`, `QuestionTranslationFactory`, `AnswerFactory`, `AnswerTranslationFactory`, `ResponseMethodologyStepFactory`, `ResponseMethodologyStepTranslationFactory`, `CommentFactory`, `VersionFactory`, and `VersionCommentFactory` with `pending()`/`approved()`/`rejected()` states under `database/factories/`
+- [x] T042 Create repeatable `RoleAndPermissionSeeder` seeding all 19 `PermissionName` cases, the 5 `RoleName` baseline roles (`super-admin`, `admin`, `reviewer`, `translator`, `user`), and flushing `PermissionRegistrar` cache (`FR-021`) in `database/seeders/RoleAndPermissionSeeder.php`
+- [x] T043 [P] Create repeatable `LanguageSeeder` (`ar` default `rtl`, `en` `ltr`) and `TaxonomySeeder` in `database/seeders/LanguageSeeder.php` and `database/seeders/TaxonomySeeder.php`
+- [x] T044 Register `Gate::before` active `super-admin` universal bypass in `app/Providers/AppServiceProvider.php`
+- [x] T045 [P] Create queued `afterCommit` notifications `SubmissionQueuedForReviewNotification` (targeting active users holding matching moderation permissions) and `SubmissionReviewedNotification` (`database` + `mail` channels, `FR-017`) in `app/Features/Versioning/Notifications/SubmissionQueuedForReviewNotification.php` and `app/Features/Versioning/Notifications/SubmissionReviewedNotification.php`
+- [x] T046 Create `ResolveActiveLanguage` and `EnsureUserIsActive` middleware in `app/Shared/Middleware/`, register them in `bootstrap/app.php`, and share `locale` (`active`, `available`) plus `auth.user` `roles: string[]` and `permissions: string[]` in `app/Shared/Middleware/HandleInertiaRequests.php`
+- [x] T047 Write foundational feature tests covering all 18 domain models, 5 seeded Spatie roles, 19 permissions, `Gate::before`, factories, seeders, and locale/active middleware in `tests/Feature/Foundation/CoreModelsAndSpatieRbacTest.php`
 
 **Checkpoint (STOP & Review)**: All 24 tables, 8 Enums, morph maps, 5 Spatie roles, 19 permissions, queued notifications, and foundational middleware pass green.
 
@@ -111,32 +111,32 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 3A: US1 Automated Pest Tests (3 Small Tasks)
 
-- [X] T048 [P] [US1] Write public listing, category/tag filtering, language switching, and draft-isolation feature tests in `tests/Feature/Questions/PublicQuestionBrowseTest.php`
-- [X] T049 [P] [US1] Write 4-vector search (`question`, `answer`, `tag`, `category`) and `< 200ms` query-plan/N+1 regression feature tests in `tests/Feature/Search/FourVectorSearchTest.php`
-- [X] T050 [P] [US1] Write question detail, dual-tier answer, ordered `1..7` methodology steps, related questions, and Q3 missing-translation fallback feature tests in `tests/Feature/Questions/PublicQuestionDetailAndFallbackTest.php`
+- [x] T048 [P] [US1] Write public listing, category/tag filtering, language switching, and draft-isolation feature tests in `tests/Feature/Questions/PublicQuestionBrowseTest.php`
+- [x] T049 [P] [US1] Write 4-vector search (`question`, `answer`, `tag`, `category`) and `< 200ms` query-plan/N+1 regression feature tests in `tests/Feature/Search/FourVectorSearchTest.php`
+- [x] T050 [P] [US1] Write question detail, dual-tier answer, ordered `1..7` methodology steps, related questions, and Q3 missing-translation fallback feature tests in `tests/Feature/Questions/PublicQuestionDetailAndFallbackTest.php`
 
 ### Sub-Phase 3B: US1 DTO, Search Service & Eloquent API Resources (6 Small Tasks)
 
-- [X] T051 [P] [US1] Create `readonly` `SearchFilterData` DTO (`q`, `languageId`, `categorySlug`, `tagSlug`, `sort`, `perPage`) in `app/Features/Questions/DTOs/SearchFilterData.php`
-- [X] T052 [P] [US1] Create `LanguageResource`, `CategoryResource` (hierarchical), and `TagResource` in `app/Features/Languages/Resources/LanguageResource.php`, `app/Features/Categories/Resources/CategoryResource.php`, and `app/Features/Tags/Resources/TagResource.php`
-- [X] T053 [P] [US1] Create `MethodologyStepResource`, `AnswerResource` (`short_answer`, `detailed_answer`, ordered steps, citation anchors `FR-019`), and `CommentResource` in `app/Features/Answers/Resources/MethodologyStepResource.php`, `app/Features/Answers/Resources/AnswerResource.php`, and `app/Features/Comments/Resources/CommentResource.php`
-- [X] T054 [P] [US1] Create `QuestionSummaryResource` and `QuestionDetailResource` (with `meta.fallback_applied` and `available_languages`) in `app/Features/Questions/Resources/QuestionSummaryResource.php` and `app/Features/Questions/Resources/QuestionDetailResource.php`
-- [X] T055 [US1] Implement `SearchKnowledgeBaseService` (4-vector PostgreSQL `GIN` FTS + SQLite test-parity query, eager loading, zero `N+1`, strict `approved` active-language filter `FR-003`) in `app/Features/Questions/Services/SearchKnowledgeBaseService.php`
-- [X] T056 [US1] Create `DemoKnowledgeSeeder` with bilingual (`ar`/`en`) + single-language (`ar`-only fallback) approved Q&A fixtures in `database/seeders/DemoKnowledgeSeeder.php`
+- [x] T051 [P] [US1] Create `readonly` `SearchFilterData` DTO (`q`, `languageId`, `categorySlug`, `tagSlug`, `sort`, `perPage`) in `app/Features/Questions/DTOs/SearchFilterData.php`
+- [x] T052 [P] [US1] Create `LanguageResource`, `CategoryResource` (hierarchical), and `TagResource` in `app/Features/Languages/Resources/LanguageResource.php`, `app/Features/Categories/Resources/CategoryResource.php`, and `app/Features/Tags/Resources/TagResource.php`
+- [x] T053 [P] [US1] Create `MethodologyStepResource`, `AnswerResource` (`short_answer`, `detailed_answer`, ordered steps, citation anchors `FR-019`), and `CommentResource` in `app/Features/Answers/Resources/MethodologyStepResource.php`, `app/Features/Answers/Resources/AnswerResource.php`, and `app/Features/Comments/Resources/CommentResource.php`
+- [x] T054 [P] [US1] Create `QuestionSummaryResource` and `QuestionDetailResource` (with `meta.fallback_applied` and `available_languages`) in `app/Features/Questions/Resources/QuestionSummaryResource.php` and `app/Features/Questions/Resources/QuestionDetailResource.php`
+- [x] T055 [US1] Implement `SearchKnowledgeBaseService` (4-vector PostgreSQL `GIN` FTS + SQLite test-parity query, eager loading, zero `N+1`, strict `approved` active-language filter `FR-003`) in `app/Features/Questions/Services/SearchKnowledgeBaseService.php`
+- [x] T056 [US1] Create `DemoKnowledgeSeeder` with bilingual (`ar`/`en`) + single-language (`ar`-only fallback) approved Q&A fixtures in `database/seeders/DemoKnowledgeSeeder.php`
 
 ### Sub-Phase 3C: US1 Thin API v1 & Inertia Web Controllers + Routes (4 Small Tasks)
 
-- [X] T057 [P] [US1] Implement thin `app/Features/Languages/Controllers/LanguageController.php`, `app/Features/Categories/Controllers/CategoryController.php`, and `app/Features/Tags/Controllers/TagController.php` (`index` endpoints)
-- [X] T058 [P] [US1] Implement thin `app/Features/Questions/Controllers/QuestionController.php` (`index`, `show` with Q3 fallback) and `app/Features/Questions/Controllers/SearchController.php` (`index`)
-- [X] T059 [US1] Implement thin Inertia `PublicQuestionController` (`index`, `show` with `Inertia::defer()` for `relatedQuestions` and `comments`) in `app/Features/Questions/Controllers/PublicQuestionController.php`
-- [X] T060 [US1] Register public `/api/v1/{languages,categories,tags,questions,search}` routes in `routes/api.php` and public Inertia discovery routes (`/`, `/questions`, `/questions/{question}`) in `routes/web.php`, then regenerate Wayfinder types
+- [x] T057 [P] [US1] Implement thin `app/Features/Languages/Controllers/LanguageController.php`, `app/Features/Categories/Controllers/CategoryController.php`, and `app/Features/Tags/Controllers/TagController.php` (`index` endpoints)
+- [x] T058 [P] [US1] Implement thin `app/Features/Questions/Controllers/QuestionController.php` (`index`, `show` with Q3 fallback) and `app/Features/Questions/Controllers/SearchController.php` (`index`)
+- [x] T059 [US1] Implement thin Inertia `PublicQuestionController` (`index`, `show` with `Inertia::defer()` for `relatedQuestions` and `comments`) in `app/Features/Questions/Controllers/PublicQuestionController.php`
+- [x] T060 [US1] Register public `/api/v1/{languages,categories,tags,questions,search}` routes in `routes/api.php` and public Inertia discovery routes (`/`, `/questions`, `/questions/{question}`) in `routes/web.php`, then regenerate Wayfinder types
 
 ### Sub-Phase 3D: US1 RTL/LTR Inertia Reader Pages & Components (4 Small Tasks)
 
-- [X] T061 [P] [US1] Update root HTML `<html lang dir>` directionality binding and header language switcher in `resources/js/shared/layouts/app-layout.tsx` and `resources/js/shared/components/navigation/language-switcher.tsx`
-- [X] T062 [P] [US1] Create reusable `FallbackTranslationBanner` and `MethodologyStepsTimeline` (`1..7` epistemic badges) components in `resources/js/features/questions/components/fallback-translation-banner.tsx` and `resources/js/features/questions/components/methodology-steps-timeline.tsx`
-- [X] T063 [US1] Implement public discovery & 4-vector search page (`questions/index`) using Wayfinder imports in `resources/js/features/questions/pages/index.tsx`
-- [X] T064 [US1] Implement question detail page (`questions/show`) with dual-tier short/detailed answer tabs, methodology steps, fallback notice, and pulsing skeletons for deferred related questions/comments in `resources/js/features/questions/pages/show.tsx`
+- [x] T061 [P] [US1] Update root HTML `<html lang dir>` directionality binding and header language switcher in `resources/js/shared/layouts/app-layout.tsx` and `resources/js/shared/components/navigation/language-switcher.tsx`
+- [x] T062 [P] [US1] Create reusable `FallbackTranslationBanner` and `MethodologyStepsTimeline` (`1..7` epistemic badges) components in `resources/js/features/questions/components/fallback-translation-banner.tsx` and `resources/js/features/questions/components/methodology-steps-timeline.tsx`
+- [x] T063 [US1] Implement public discovery & 4-vector search page (`questions/index`) using Wayfinder imports in `resources/js/features/questions/pages/index.tsx`
+- [x] T064 [US1] Implement question detail page (`questions/show`) with dual-tier short/detailed answer tabs, methodology steps, fallback notice, and pulsing skeletons for deferred related questions/comments in `resources/js/features/questions/pages/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 1 (MVP Reader & 4-Vector Search) is 100% functional, refactored, and independently tested across API v1 and Inertia RTL/LTR UI.
 
@@ -150,34 +150,34 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 4A: US2 Automated Pest Tests (4 Small Tasks)
 
-- [X] T065 [P] [US2] Write registration default `user` Spatie role assignment, role-injection rejection, and deactivated-account login block (`FR-007`, `FR-018`, `FR-021`) feature tests in `tests/Feature/Auth/RegistrationRoleAndActiveGuardTest.php`
-- [X] T066 [P] [US2] Write authenticated question submission (`pending` gate Q1 + reviewer notification `FR-017`), own unanswered deletion, and answered-question deletion lock (`409` Q4) feature tests in `tests/Feature/Questions/ContributorQuestionLifecycleTest.php`
-- [X] T067 [P] [US2] Write comment creation, update, soft-deletion, language validation, and cross-user `403` ownership feature tests in `tests/Feature/Comments/CommentLifecycleTest.php`
-- [X] T068 [P] [US2] Write account deletion anonymization + Spatie role/permission detachment + last-`super-admin` lockout guard feature tests (`FR-020`, `FR-021`) in `tests/Feature/Users/AccountAnonymizationTest.php`
+- [x] T065 [P] [US2] Write registration default `user` Spatie role assignment, role-injection rejection, and deactivated-account login block (`FR-007`, `FR-018`, `FR-021`) feature tests in `tests/Feature/Auth/RegistrationRoleAndActiveGuardTest.php`
+- [x] T066 [P] [US2] Write authenticated question submission (`pending` gate Q1 + reviewer notification `FR-017`), own unanswered deletion, and answered-question deletion lock (`409` Q4) feature tests in `tests/Feature/Questions/ContributorQuestionLifecycleTest.php`
+- [x] T067 [P] [US2] Write comment creation, update, soft-deletion, language validation, and cross-user `403` ownership feature tests in `tests/Feature/Comments/CommentLifecycleTest.php`
+- [x] T068 [P] [US2] Write account deletion anonymization + Spatie role/permission detachment + last-`super-admin` lockout guard feature tests (`FR-020`, `FR-021`) in `tests/Feature/Users/AccountAnonymizationTest.php`
 
 ### Sub-Phase 4B: US2 Auth Guards, Policies, Custom Rules & FormRequests (5 Small Tasks)
 
-- [X] T069 [US2] Update Fortify `CreateNewUser` to assign `RoleName::User->value` inside `DB::transaction` (ignoring any client role/permission input) and update `FortifyServiceProvider` to block `is_active === false` sign-ins in `app/Features/Auth/Actions/CreateNewUser.php` and `app/Providers/FortifyServiceProvider.php`
-- [X] T070 [P] [US2] Create `MatchingCategoryType` validation rule (`CategoryType::Question` vs `CategoryType::Answer`, `FR-005`) in `app/Features/Categories/Rules/MatchingCategoryType.php` and unit test in `tests/Unit/Rules/MatchingCategoryTypeTest.php`
-- [X] T071 [P] [US2] Create `QuestionPolicy` and `CommentPolicy` checking Spatie `PermissionName` capabilities (`questions.submit`, `questions.publish`, `questions.moderate`, `comments.create`, `comments.moderate`) and ownership/answered-deletion rules in `app/Features/Questions/Policies/QuestionPolicy.php` and `app/Features/Comments/Policies/CommentPolicy.php`
-- [X] T072 [P] [US2] Create `StoreQuestionRequest` (stripping/prohibiting client `user_id`/`roles`/`permissions`/`status`) in `app/Features/Questions/Requests/StoreQuestionRequest.php`
-- [X] T073 [P] [US2] Create `StoreCommentRequest` and `UpdateCommentRequest` in `app/Features/Comments/Requests/StoreCommentRequest.php` and `app/Features/Comments/Requests/UpdateCommentRequest.php`
+- [x] T069 [US2] Update Fortify `CreateNewUser` to assign `RoleName::User->value` inside `DB::transaction` (ignoring any client role/permission input) and update `FortifyServiceProvider` to block `is_active === false` sign-ins in `app/Features/Auth/Actions/CreateNewUser.php` and `app/Providers/FortifyServiceProvider.php`
+- [x] T070 [P] [US2] Create `MatchingCategoryType` validation rule (`CategoryType::Question` vs `CategoryType::Answer`, `FR-005`) in `app/Features/Categories/Rules/MatchingCategoryType.php` and unit test in `tests/Unit/Rules/MatchingCategoryTypeTest.php`
+- [x] T071 [P] [US2] Create `QuestionPolicy` and `CommentPolicy` checking Spatie `PermissionName` capabilities (`questions.submit`, `questions.publish`, `questions.moderate`, `comments.create`, `comments.moderate`) and ownership/answered-deletion rules in `app/Features/Questions/Policies/QuestionPolicy.php` and `app/Features/Comments/Policies/CommentPolicy.php`
+- [x] T072 [P] [US2] Create `StoreQuestionRequest` (stripping/prohibiting client `user_id`/`roles`/`permissions`/`status`) in `app/Features/Questions/Requests/StoreQuestionRequest.php`
+- [x] T073 [P] [US2] Create `StoreCommentRequest` and `UpdateCommentRequest` in `app/Features/Comments/Requests/StoreCommentRequest.php` and `app/Features/Comments/Requests/UpdateCommentRequest.php`
 
 ### Sub-Phase 4C: US2 Single-Purpose Actions (6 Small Tasks)
 
-- [X] T074 [US2] Implement `SubmitQuestion` Action (`DB::transaction`: creates `Question (pending)`, initial `QuestionTranslation (pending)`, `Version #1 (pending)`, syncs categories/tags, dispatches `SubmissionQueuedForReviewNotification`; supports direct `approved` publish when actor holds `questions.publish`) in `app/Features/Questions/Actions/SubmitQuestion.php`
-- [X] T075 [US2] Implement `SoftDeleteQuestion` Action (`DB::transaction` + `lockForUpdate()`: throws `QuestionHasAnswersDeletionException` unless actor holds `questions.moderate` when answers exist) in `app/Features/Questions/Actions/SoftDeleteQuestion.php`
-- [X] T076 [P] [US2] Implement `CreateComment` Action (records `Comment` and `Version #1`) in `app/Features/Comments/Actions/CreateComment.php`
-- [X] T077 [P] [US2] Implement `UpdateComment` and `SoftDeleteComment` Actions in `app/Features/Comments/Actions/UpdateComment.php` and `app/Features/Comments/Actions/SoftDeleteComment.php`
-- [X] T078 [US2] Implement `DeactivateOrAnonymizeUser` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException`, detaches Spatie roles/permissions, scrubs PII, revokes passkeys/sessions/2FA, sets `is_active = false` & `anonymized_at` when historical records exist) in `app/Features/Users/Actions/DeactivateOrAnonymizeUser.php`
-- [X] T079 [US2] Refactor `ProfileController::destroy` to delegate to `DeactivateOrAnonymizeUser` (`FR-020`, Principle I) in `app/Features/Users/Controllers/ProfileController.php`
+- [x] T074 [US2] Implement `SubmitQuestion` Action (`DB::transaction`: creates `Question (pending)`, initial `QuestionTranslation (pending)`, `Version #1 (pending)`, syncs categories/tags, dispatches `SubmissionQueuedForReviewNotification`; supports direct `approved` publish when actor holds `questions.publish`) in `app/Features/Questions/Actions/SubmitQuestion.php`
+- [x] T075 [US2] Implement `SoftDeleteQuestion` Action (`DB::transaction` + `lockForUpdate()`: throws `QuestionHasAnswersDeletionException` unless actor holds `questions.moderate` when answers exist) in `app/Features/Questions/Actions/SoftDeleteQuestion.php`
+- [x] T076 [P] [US2] Implement `CreateComment` Action (records `Comment` and `Version #1`) in `app/Features/Comments/Actions/CreateComment.php`
+- [x] T077 [P] [US2] Implement `UpdateComment` and `SoftDeleteComment` Actions in `app/Features/Comments/Actions/UpdateComment.php` and `app/Features/Comments/Actions/SoftDeleteComment.php`
+- [x] T078 [US2] Implement `DeactivateOrAnonymizeUser` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException`, detaches Spatie roles/permissions, scrubs PII, revokes passkeys/sessions/2FA, sets `is_active = false` & `anonymized_at` when historical records exist) in `app/Features/Users/Actions/DeactivateOrAnonymizeUser.php`
+- [x] T079 [US2] Refactor `ProfileController::destroy` to delegate to `DeactivateOrAnonymizeUser` (`FR-020`, Principle I) in `app/Features/Users/Controllers/ProfileController.php`
 
 ### Sub-Phase 4D: US2 Thin Controllers, Routes & Contributor Inertia UI (4 Small Tasks)
 
-- [X] T080 [P] [US2] Add `store` and `destroy` actions to `app/Features/Questions/Controllers/QuestionController.php` and create `CommentController` (`store`, `update`, `destroy`) in `app/Features/Comments/Controllers/CommentController.php`
-- [X] T081 [P] [US2] Create thin `app/Features/Questions/Controllers/ContributorQuestionController.php` (`create`, `store`, `destroy`) and `app/Features/Comments/Controllers/ContributorCommentController.php` (`store`, `update`, `destroy`)
-- [X] T082 [US2] Wire permission-protected contributor question & comment routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [X] T083 [US2] Implement `questions/create.tsx` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show.tsx` in `resources/js/pages/questions/create.tsx` and `resources/js/pages/questions/show.tsx`
+- [x] T080 [P] [US2] Add `store` and `destroy` actions to `app/Features/Questions/Controllers/QuestionController.php` and create `CommentController` (`store`, `update`, `destroy`) in `app/Features/Comments/Controllers/CommentController.php`
+- [x] T081 [P] [US2] Create thin `app/Features/Questions/Controllers/ContributorQuestionController.php` (`create`, `store`, `destroy`) and `app/Features/Comments/Controllers/ContributorCommentController.php` (`store`, `update`, `destroy`)
+- [x] T082 [US2] Wire permission-protected contributor question & comment routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
+- [x] T083 [US2] Implement `questions/create.tsx` (with Q1 pending-approval notice) and inline comment composer/owner controls on `questions/show.tsx` in `resources/js/pages/questions/create.tsx` and `resources/js/pages/questions/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 2 registration `user` role assignment, contributor questions/comments, and user anonymization pass all Pest & Larastan checks.
 
@@ -191,30 +191,30 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 5A: US3 Automated Pest Tests (3 Small Tasks)
 
-- [X] T084 [P] [US3] Write community answer submission (`pending` isolation) and `answers.publish` direct-publish feature tests in `tests/Feature/Answers/CommunityAndOfficialAnswerSubmissionTest.php`
-- [X] T085 [P] [US3] Write Q5 Answer Publication Completeness Gate (`short_answer` + `detailed_answer` + `>= 1` step `1..7`) unit and feature tests in `tests/Unit/Services/EnsureAnswerPublishableServiceTest.php` and `tests/Feature/Answers/AnswerPublicationGateTest.php`
-- [X] T086 [P] [US3] Write `reviewer`/`admin` answer & question approval, `translator` `403` denial, mandatory rejection comment, and notification (`Notification::fake()`) feature tests in `tests/Feature/Answers/AnswerReviewAndNotificationsTest.php`
+- [x] T084 [P] [US3] Write community answer submission (`pending` isolation) and `answers.publish` direct-publish feature tests in `tests/Feature/Answers/CommunityAndOfficialAnswerSubmissionTest.php`
+- [x] T085 [P] [US3] Write Q5 Answer Publication Completeness Gate (`short_answer` + `detailed_answer` + `>= 1` step `1..7`) unit and feature tests in `tests/Unit/Services/EnsureAnswerPublishableServiceTest.php` and `tests/Feature/Answers/AnswerPublicationGateTest.php`
+- [x] T086 [P] [US3] Write `reviewer`/`admin` answer & question approval, `translator` `403` denial, mandatory rejection comment, and notification (`Notification::fake()`) feature tests in `tests/Feature/Answers/AnswerReviewAndNotificationsTest.php`
 
 ### Sub-Phase 5B: US3 Publishability Validator, Policy, Rule & FormRequests (4 Small Tasks)
 
-- [X] T087 [P] [US3] Create `DistinctMethodologyStepOrder` validation rule (rejects duplicate `step_order` or `methodology_type` outside `1..7`) in `app/Features/Answers/Rules/DistinctMethodologyStepOrder.php`
-- [X] T088 [P] [US3] Implement `EnsureAnswerPublishableService` checking non-blank `short_answer`, `detailed_answer`, and `>= 1` translated `ResponseMethodologyStep` (`1..7`) in `app/Features/Answers/Services/EnsureAnswerPublishableService.php`
-- [X] T089 [P] [US3] Create `AnswerPolicy` checking Spatie `answers.submit`, `answers.publish`, and `answers.moderate` permissions plus `pending` owner visibility in `app/Features/Answers/Policies/AnswerPolicy.php`
-- [X] T090 [P] [US3] Create `StoreAnswerRequest` and `RejectSubmissionRequest` (requiring `comment_type` `rejection`\|`change_request` and non-empty `body`) in `app/Features/Answers/Requests/StoreAnswerRequest.php` and `app/Features/Versioning/Requests/RejectSubmissionRequest.php`
+- [x] T087 [P] [US3] Create `DistinctMethodologyStepOrder` validation rule (rejects duplicate `step_order` or `methodology_type` outside `1..7`) in `app/Features/Answers/Rules/DistinctMethodologyStepOrder.php`
+- [x] T088 [P] [US3] Implement `EnsureAnswerPublishableService` checking non-blank `short_answer`, `detailed_answer`, and `>= 1` translated `ResponseMethodologyStep` (`1..7`) in `app/Features/Answers/Services/EnsureAnswerPublishableService.php`
+- [x] T089 [P] [US3] Create `AnswerPolicy` checking Spatie `answers.submit`, `answers.publish`, and `answers.moderate` permissions plus `pending` owner visibility in `app/Features/Answers/Policies/AnswerPolicy.php`
+- [x] T090 [P] [US3] Create `StoreAnswerRequest` and `RejectSubmissionRequest` (requiring `comment_type` `rejection`\|`change_request` and non-empty `body`) in `app/Features/Answers/Requests/StoreAnswerRequest.php` and `app/Features/Versioning/Requests/RejectSubmissionRequest.php`
 
 ### Sub-Phase 5C: US3 Focused Answer & Initial-Submission Review Actions (5 Small Tasks)
 
-- [X] T091 [US3] Implement `SubmitAnswer` Action (`DB::transaction`: creates `pending` `Answer`, `AnswerTranslation`, optional `ResponseMethodologySteps` + translations, `Version #1 (pending)`, notifies `answers.moderate` reviewers) in `app/Features/Answers/Actions/SubmitAnswer.php`
-- [X] T092 [US3] Implement `PublishOfficialAnswer` Action (`answers.publish`: direct publish enforcing `EnsureAnswerPublishableService`, `reviewed_by`, `reviewed_at`) in `app/Features/Answers/Actions/PublishOfficialAnswer.php`
-- [X] T093 [US3] Implement `ApproveAnswer` and `RejectAnswer` Actions (`DB::transaction` + `lockForUpdate()`, enforces `EnsureAnswerPublishableService` on approve and mandatory `VersionComment` on reject, notifies author) in `app/Features/Answers/Actions/ApproveAnswer.php` and `app/Features/Answers/Actions/RejectAnswer.php`
-- [X] T094 [P] [US3] Implement `SoftDeleteAnswer` Action (unapproved author or `answers.moderate`) in `app/Features/Answers/Actions/SoftDeleteAnswer.php`
-- [X] T095 [P] [US3] Implement `ApproveQuestion` (accepting optional reviewer-assigned `category_ids`, `tag_ids`, and `language_id` override) and `RejectQuestion` Actions (`questions.moderate`, `DB::transaction` + `lockForUpdate()`, mandatory `VersionComment` on reject, notifies author) in `app/Features/Questions/Actions/ApproveQuestion.php` and `app/Features/Questions/Actions/RejectQuestion.php`
+- [x] T091 [US3] Implement `SubmitAnswer` Action (`DB::transaction`: creates `pending` `Answer`, `AnswerTranslation`, optional `ResponseMethodologySteps` + translations, `Version #1 (pending)`, notifies `answers.moderate` reviewers) in `app/Features/Answers/Actions/SubmitAnswer.php`
+- [x] T092 [US3] Implement `PublishOfficialAnswer` Action (`answers.publish`: direct publish enforcing `EnsureAnswerPublishableService`, `reviewed_by`, `reviewed_at`) in `app/Features/Answers/Actions/PublishOfficialAnswer.php`
+- [x] T093 [US3] Implement `ApproveAnswer` and `RejectAnswer` Actions (`DB::transaction` + `lockForUpdate()`, enforces `EnsureAnswerPublishableService` on approve and mandatory `VersionComment` on reject, notifies author) in `app/Features/Answers/Actions/ApproveAnswer.php` and `app/Features/Answers/Actions/RejectAnswer.php`
+- [x] T094 [P] [US3] Implement `SoftDeleteAnswer` Action (unapproved author or `answers.moderate`) in `app/Features/Answers/Actions/SoftDeleteAnswer.php`
+- [x] T095 [P] [US3] Implement `ApproveQuestion` (accepting optional reviewer-assigned `category_ids`, `tag_ids`, and `language_id` override) and `RejectQuestion` Actions (`questions.moderate`, `DB::transaction` + `lockForUpdate()`, mandatory `VersionComment` on reject, notifies author) in `app/Features/Questions/Actions/ApproveQuestion.php` and `app/Features/Questions/Actions/RejectQuestion.php`
 
 ### Sub-Phase 5D: US3 API/Web Endpoints & Answer Composer UI (3 Small Tasks)
 
-- [X] T096 [P] [US3] Create thin `app/Features/Answers/Controllers/AnswerController.php` (`store`, `destroy`), `app/Features/Versioning/Controllers/MySubmissionsController.php` (`index`), and `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php` (`approveQuestion`, `rejectQuestion`, `approveAnswer`, `rejectAnswer`)
-- [X] T097 [US3] Create thin Inertia `app/Features/Answers/Controllers/ContributorAnswerController.php` (`store`, `destroy`) and `app/Features/Versioning/Controllers/MySubmissionsPageController.php` (`index`), register routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
-- [X] T098 [US3] Implement dual-tier answer + 7-methodology step composer on `resources/js/pages/questions/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/pages/submissions/index.tsx`
+- [x] T096 [P] [US3] Create thin `app/Features/Answers/Controllers/AnswerController.php` (`store`, `destroy`), `app/Features/Versioning/Controllers/MySubmissionsController.php` (`index`), and `app/Features/Versioning/Controllers/InitialSubmissionModerationController.php` (`approveQuestion`, `rejectQuestion`, `approveAnswer`, `rejectAnswer`)
+- [x] T097 [US3] Create thin Inertia `app/Features/Answers/Controllers/ContributorAnswerController.php` (`store`, `destroy`) and `app/Features/Versioning/Controllers/MySubmissionsPageController.php` (`index`), register routes in `routes/api.php` and `routes/web.php`, and regenerate Wayfinder actions
+- [x] T098 [US3] Implement dual-tier answer + 7-methodology step composer on `resources/js/pages/questions/show.tsx` and contributor submission tracker (`pending`/`approved`/`rejected` + reviewer feedback) in `resources/js/pages/submissions/index.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 3 community & official answer workflows, Q5 completeness gate, and `reviewer`/`admin` moderation pass 100%.
 
@@ -228,21 +228,21 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 6A: US4 Automated Pest Tests (2 Small Tasks)
 
-- [X] T099 [P] [US4] Write non-destructive edit proposal and new-language translation proposal tests across all 9 versionable types (including own-published-question edit Q1) in `tests/Feature/Versions/ProposeVersionEditTest.php`
-- [X] T100 [P] [US4] Write role/permission-scoped revision history visibility tests (Guest approved-only lineage vs. Owner/`translator`/`reviewer`/`admin` visibility `FR-015`) in `tests/Feature/Versions/VersionHistoryVisibilityTest.php`
+- [x] T099 [P] [US4] Write non-destructive edit proposal and new-language translation proposal tests across all 9 versionable types (including own-published-question edit Q1) in `tests/Feature/Versions/ProposeVersionEditTest.php`
+- [x] T100 [P] [US4] Write role/permission-scoped revision history visibility tests (Guest approved-only lineage vs. Owner/`translator`/`reviewer`/`admin` visibility `FR-015`) in `tests/Feature/Versions/VersionHistoryVisibilityTest.php`
 
 ### Sub-Phase 6B: US4 Snapshot DTO, Policy & Validation Request (3 Small Tasks)
 
-- [X] T101 [P] [US4] Create typed `readonly` snapshot validator/normalizer `VersionSnapshotSchema` covering all 9 versionable morph aliases in `app/Features/Versioning/DTOs/VersionSnapshotSchema.php` and unit test in `tests/Unit/DTOs/VersionSnapshotSchemaTest.php`
-- [X] T102 [P] [US4] Create `VersionPolicy` (`viewHistory`, `viewSnapshot`, `propose`, `review`) distinguishing `versions.review.translations` (`translator` on `*_translation` targets) from `versions.review.content` (`reviewer`/`admin`/`super-admin` on all targets) in `app/Features/Versioning/Policies/VersionPolicy.php`
-- [X] T103 [US4] Create `StoreVersionProposalRequest` validating `versionable_type`, live/non-deleted target existence, `base_version_id`, and typed `snapshot` payload in `app/Features/Versioning/Requests/StoreVersionProposalRequest.php`
+- [x] T101 [P] [US4] Create typed `readonly` snapshot validator/normalizer `VersionSnapshotSchema` covering all 9 versionable morph aliases in `app/Features/Versioning/DTOs/VersionSnapshotSchema.php` and unit test in `tests/Unit/DTOs/VersionSnapshotSchemaTest.php`
+- [x] T102 [P] [US4] Create `VersionPolicy` (`viewHistory`, `viewSnapshot`, `propose`, `review`) distinguishing `versions.review.translations` (`translator` on `*_translation` targets) from `versions.review.content` (`reviewer`/`admin`/`super-admin` on all targets) in `app/Features/Versioning/Policies/VersionPolicy.php`
+- [x] T103 [US4] Create `StoreVersionProposalRequest` validating `versionable_type`, live/non-deleted target existence, `base_version_id`, and typed `snapshot` payload in `app/Features/Versioning/Requests/StoreVersionProposalRequest.php`
 
 ### Sub-Phase 6C: US4 Edit Proposal Action, Resources & Endpoints + UI (4 Small Tasks)
 
-- [X] T104 [US4] Implement `ProposeVersionEdit` Action (`DB::transaction` + `lockForUpdate()` on sequence calculation: allocates next `version_number`, links `base_version_id`, leaves live table untouched, dispatches `SubmissionQueuedForReviewNotification` to matching content/translation reviewers) in `app/Features/Versioning/Actions/ProposeVersionEdit.php`
-- [X] T105 [P] [US4] Create `VersionHistoryResource` and `VersionCommentResource` (redacting non-approved snapshot bodies and private review comments for unauthorized viewers `FR-015`) in `app/Features/Versioning/Resources/VersionHistoryResource.php` and `app/Features/Versioning/Resources/VersionCommentResource.php`
-- [X] T106 [US4] Implement thin `VersionController` (`store`, `history`) in `app/Features/Versioning/Controllers/VersionController.php` and Inertia `VersionHistoryController` in `app/Features/Versioning/Controllers/VersionHistoryController.php`, register routes, and regenerate Wayfinder actions
-- [X] T107 [US4] Implement "Suggest Edit / Add Translation" drawer on `resources/js/pages/questions/show.tsx` and revision lineage timeline page in `resources/js/pages/versions/history.tsx`
+- [x] T104 [US4] Implement `ProposeVersionEdit` Action (`DB::transaction` + `lockForUpdate()` on sequence calculation: allocates next `version_number`, links `base_version_id`, leaves live table untouched, dispatches `SubmissionQueuedForReviewNotification` to matching content/translation reviewers) in `app/Features/Versioning/Actions/ProposeVersionEdit.php`
+- [x] T105 [P] [US4] Create `VersionHistoryResource` and `VersionCommentResource` (redacting non-approved snapshot bodies and private review comments for unauthorized viewers `FR-015`) in `app/Features/Versioning/Resources/VersionHistoryResource.php` and `app/Features/Versioning/Resources/VersionCommentResource.php`
+- [x] T106 [US4] Implement thin `VersionController` (`store`, `history`) in `app/Features/Versioning/Controllers/VersionController.php` and Inertia `VersionHistoryController` in `app/Features/Versioning/Controllers/VersionHistoryController.php`, register routes, and regenerate Wayfinder actions
+- [x] T107 [US4] Implement "Suggest Edit / Add Translation" drawer on `resources/js/pages/questions/show.tsx` and revision lineage timeline page in `resources/js/pages/versions/history.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 4 non-destructive polymorphic versioning and permission-scoped audit history are complete and tested.
 
@@ -256,30 +256,30 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 7A: US5 Automated Pest Concurrency, Conflict & Role-Scope Tests (4 Small Tasks)
 
-- [X] T108 [P] [US5] Write unit tests for field-by-field bilingual snapshot diffing and stale base-version detection in `tests/Unit/Services/VersionDiffServiceTest.php`
-- [X] T109 [P] [US5] Write atomic approval promotion, soft-deleted target block (`409 TARGET_DELETED`), and Q5 completeness-gate check during answer-related version approval in `tests/Feature/Moderation/ApproveVersionAtomicityTest.php`
-- [X] T110 [P] [US5] Write Q2 concurrent stale `base_version_id` conflict (`409`), mandatory rejection comment (`422`), and manual `merge-resolve` feature tests in `tests/Feature/Moderation/VersionConflictResolutionTest.php`
-- [X] T111 [P] [US5] Write `translator` (`versions.review.translations`) vs. `reviewer` (`versions.review.content`) moderation scope boundary tests in `tests/Feature/Moderation/RoleScopedModerationAccessTest.php`
+- [x] T108 [P] [US5] Write unit tests for field-by-field bilingual snapshot diffing and stale base-version detection in `tests/Unit/Services/VersionDiffServiceTest.php`
+- [x] T109 [P] [US5] Write atomic approval promotion, soft-deleted target block (`409 TARGET_DELETED`), and Q5 completeness-gate check during answer-related version approval in `tests/Feature/Moderation/ApproveVersionAtomicityTest.php`
+- [x] T110 [P] [US5] Write Q2 concurrent stale `base_version_id` conflict (`409`), mandatory rejection comment (`422`), and manual `merge-resolve` feature tests in `tests/Feature/Moderation/VersionConflictResolutionTest.php`
+- [x] T111 [P] [US5] Write `translator` (`versions.review.translations`) vs. `reviewer` (`versions.review.content`) moderation scope boundary tests in `tests/Feature/Moderation/RoleScopedModerationAccessTest.php`
 
 ### Sub-Phase 7B: US5 Diff Service, DTO & Moderation FormRequests (3 Small Tasks)
 
-- [X] T112 [P] [US5] Implement `VersionDiffData` DTO and `VersionDiffService` computing field-level before/after diffs and `hasBaseConflict` flag (`FR-012`) in `app/Features/Versioning/DTOs/VersionDiffData.php` and `app/Features/Versioning/Services/VersionDiffService.php`
-- [X] T113 [P] [US5] Create `VersionDiffResource` in `app/Features/Versioning/Resources/VersionDiffResource.php`
-- [X] T114 [P] [US5] Create `RejectVersionRequest`, `MergeResolveVersionRequest`, and `StoreVersionCommentRequest` under `app/Features/Versioning/Requests/`
+- [x] T112 [P] [US5] Implement `VersionDiffData` DTO and `VersionDiffService` computing field-level before/after diffs and `hasBaseConflict` flag (`FR-012`) in `app/Features/Versioning/DTOs/VersionDiffData.php` and `app/Features/Versioning/Services/VersionDiffService.php`
+- [x] T113 [P] [US5] Create `VersionDiffResource` in `app/Features/Versioning/Resources/VersionDiffResource.php`
+- [x] T114 [P] [US5] Create `RejectVersionRequest`, `MergeResolveVersionRequest`, and `StoreVersionCommentRequest` under `app/Features/Versioning/Requests/`
 
 ### Sub-Phase 7C: US5 Transactional Moderation Actions (4 Small Tasks)
 
-- [X] T115 [US5] Implement `ApproveVersion` Action (`DB::transaction` + `lockForUpdate()` on target & versions: checks soft-delete, verifies `base_version_id === latestApprovedVersion.id` else throws `StaleBaseVersionConflictException`, enforces `EnsureAnswerPublishableService` when answer-scoped, promotes `snapshot` to live model, notifies submitter) in `app/Features/Versioning/Actions/ApproveVersion.php`
-- [X] T116 [P] [US5] Implement `RejectVersion` Action (`DB::transaction`: requires `rejection` or `change_request` `VersionComment`, marks `rejected`, notifies submitter `FR-014`) in `app/Features/Versioning/Actions/RejectVersion.php`
-- [X] T117 [US5] Implement `MergeResolveVersionConflict` Action (Q2: creates & approves new merged `Version` based on current latest approved version and marks stale proposal `rejected` with mandatory explanatory `VersionComment` inside one `DB::transaction`) in `app/Features/Versioning/Actions/MergeResolveVersionConflict.php`
-- [X] T118 [P] [US5] Implement `AddVersionComment` Action (`general`, `change_request`, `rejection`) in `app/Features/Versioning/Actions/AddVersionComment.php`
+- [x] T115 [US5] Implement `ApproveVersion` Action (`DB::transaction` + `lockForUpdate()` on target & versions: checks soft-delete, verifies `base_version_id === latestApprovedVersion.id` else throws `StaleBaseVersionConflictException`, enforces `EnsureAnswerPublishableService` when answer-scoped, promotes `snapshot` to live model, notifies submitter) in `app/Features/Versioning/Actions/ApproveVersion.php`
+- [x] T116 [P] [US5] Implement `RejectVersion` Action (`DB::transaction`: requires `rejection` or `change_request` `VersionComment`, marks `rejected`, notifies submitter `FR-014`) in `app/Features/Versioning/Actions/RejectVersion.php`
+- [x] T117 [US5] Implement `MergeResolveVersionConflict` Action (Q2: creates & approves new merged `Version` based on current latest approved version and marks stale proposal `rejected` with mandatory explanatory `VersionComment` inside one `DB::transaction`) in `app/Features/Versioning/Actions/MergeResolveVersionConflict.php`
+- [x] T118 [P] [US5] Implement `AddVersionComment` Action (`general`, `change_request`, `rejection`) in `app/Features/Versioning/Actions/AddVersionComment.php`
 
 ### Sub-Phase 7D: US5 Moderation API & Editorial Diff Studio Inertia UI (4 Small Tasks)
 
-- [X] T119 [P] [US5] Implement thin `VersionModerationController` (`index`, `compare`, `approve`, `reject`, `mergeResolve`, `storeComment`) in `app/Features/Versioning/Controllers/VersionModerationController.php`
-- [X] T120 [US5] Implement thin Inertia `ModerationStudioController` (`index`, `show`) in `app/Features/Versioning/Controllers/ModerationStudioController.php`, register permission-guarded `/api/v1/admin/moderation/*` and `/admin/moderation*` routes, and regenerate Wayfinder actions
-- [X] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/components/moderation/side-by-side-snapshot-diff.tsx`
-- [X] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index.tsx`) and Editorial Diff Studio (`admin/moderation/show.tsx`) in `resources/js/pages/admin/moderation/index.tsx` and `resources/js/pages/admin/moderation/show.tsx`
+- [x] T119 [P] [US5] Implement thin `VersionModerationController` (`index`, `compare`, `approve`, `reject`, `mergeResolve`, `storeComment`) in `app/Features/Versioning/Controllers/VersionModerationController.php`
+- [x] T120 [US5] Implement thin Inertia `ModerationStudioController` (`index`, `show`) in `app/Features/Versioning/Controllers/ModerationStudioController.php`, register permission-guarded `/api/v1/admin/moderation/*` and `/admin/moderation*` routes, and regenerate Wayfinder actions
+- [x] T121 [P] [US5] Create reusable `SideBySideSnapshotDiff` component (RTL/LTR-aware field diff + stale-base conflict alert) in `resources/js/components/moderation/side-by-side-snapshot-diff.tsx`
+- [x] T122 [US5] Implement permission-aware moderation queue (`admin/moderation/index.tsx`) and Editorial Diff Studio (`admin/moderation/show.tsx`) in `resources/js/pages/admin/moderation/index.tsx` and `resources/js/pages/admin/moderation/show.tsx`
 
 **Checkpoint (STOP & Review)**: User Story 5 Editorial Diff Studio, atomic version promotion, Q2 conflict resolution, and `translator`/`reviewer` queue scoping pass all tests.
 
@@ -293,38 +293,38 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 ### Sub-Phase 8A: US6 Automated Pest Governance & Spatie RBAC Matrix Tests (4 Small Tasks)
 
-- [X] T123 [P] [US6] Write language CRUD, single-default invariant, and default-deactivation block (`409`) feature tests in `tests/Feature/Admin/LanguageManagementTest.php`
-- [X] T124 [P] [US6] Write hierarchical category cycle prevention (`NoCategoryParentCycle`), tag CRUD, and canonical bidirectional `related_questions` feature tests in `tests/Feature/Admin/TaxonomyAndRelatedQuestionsTest.php`
-- [X] T125 [P] [US6] Write user active-status, multi-role/direct-permission sync, non-`super-admin` escalation block (`403`), and last-`super-admin` lockout protection (`409`) feature tests in `tests/Feature/Admin/UserAuthorizationGovernanceTest.php`
-- [X] T126 [P] [US6] Write custom Spatie Role CRUD, read-only `PermissionName` catalog listing, and 5-system-role deletion/rename block (`409 SYSTEM_ROLE_PROTECTED`) feature tests in `tests/Feature/Admin/SpatieRolePermissionManagementTest.php`
+- [x] T123 [P] [US6] Write language CRUD, single-default invariant, and default-deactivation block (`409`) feature tests in `tests/Feature/Admin/LanguageManagementTest.php`
+- [x] T124 [P] [US6] Write hierarchical category cycle prevention (`NoCategoryParentCycle`), tag CRUD, and canonical bidirectional `related_questions` feature tests in `tests/Feature/Admin/TaxonomyAndRelatedQuestionsTest.php`
+- [x] T125 [P] [US6] Write user active-status, multi-role/direct-permission sync, non-`super-admin` escalation block (`403`), and last-`super-admin` lockout protection (`409`) feature tests in `tests/Feature/Admin/UserAuthorizationGovernanceTest.php`
+- [x] T126 [P] [US6] Write custom Spatie Role CRUD, read-only `PermissionName` catalog listing, and 5-system-role deletion/rename block (`409 SYSTEM_ROLE_PROTECTED`) feature tests in `tests/Feature/Admin/SpatieRolePermissionManagementTest.php`
 
 ### Sub-Phase 8B: US6 Cycle Rule, Policies, Resources & FormRequests (7 Small Tasks)
 
-- [X] T127 [P] [US6] Implement `NoCategoryParentCycle` rule (walks ancestor `parent_id` chain and checks matching `CategoryType`, `FR-005`) in `app/Features/Categories/Rules/NoCategoryParentCycle.php` and unit test in `tests/Unit/Rules/NoCategoryParentCycleTest.php`
-- [X] T128 [P] [US6] Create `app/Features/Languages/Policies/LanguagePolicy.php`, `app/Features/Categories/Policies/CategoryPolicy.php`, and `app/Features/Tags/Policies/TagPolicy.php` checking `languages.manage`, `categories.manage`, and `tags.manage` permissions
-- [X] T129 [P] [US6] Create `UserPolicy` and `RolePolicy` enforcing `users.manage` vs. `roles.manage`, blocking non-`super-admin` mutations on `super-admin` users, and protecting the 5 `RoleName` system roles in `app/Features/Users/Policies/UserPolicy.php` and `app/Features/Auth/Policies/RolePolicy.php`
-- [X] T130 [P] [US6] Create `RoleResource`, `PermissionResource`, and `AdminUserResource` in `app/Features/Auth/Resources/RoleResource.php`, `app/Features/Auth/Resources/PermissionResource.php`, and `app/Features/Users/Resources/AdminUserResource.php`
-- [X] T131 [P] [US6] Create `StoreLanguageRequest` and `UpdateLanguageRequest` in `app/Features/Languages/Requests/StoreLanguageRequest.php` and `app/Features/Languages/Requests/UpdateLanguageRequest.php`
-- [X] T132 [P] [US6] Create `app/Features/Categories/Requests/{StoreCategoryRequest,UpdateCategoryRequest}.php`, `app/Features/Tags/Requests/{StoreTagRequest,UpdateTagRequest}.php`, and `app/Features/Questions/Requests/LinkRelatedQuestionRequest.php`
-- [X] T133 [P] [US6] Create `app/Features/Users/Requests/{UpdateUserStatusRequest,SyncUserAuthorizationRequest}.php` and `app/Features/Auth/Requests/{StoreCustomRoleRequest,UpdateCustomRoleRequest}.php` (validating permissions strictly against `App\Shared\Enums\PermissionName` enum cases)
+- [x] T127 [P] [US6] Implement `NoCategoryParentCycle` rule (walks ancestor `parent_id` chain and checks matching `CategoryType`, `FR-005`) in `app/Features/Categories/Rules/NoCategoryParentCycle.php` and unit test in `tests/Unit/Rules/NoCategoryParentCycleTest.php`
+- [x] T128 [P] [US6] Create `app/Features/Languages/Policies/LanguagePolicy.php`, `app/Features/Categories/Policies/CategoryPolicy.php`, and `app/Features/Tags/Policies/TagPolicy.php` checking `languages.manage`, `categories.manage`, and `tags.manage` permissions
+- [x] T129 [P] [US6] Create `UserPolicy` and `RolePolicy` enforcing `users.manage` vs. `roles.manage`, blocking non-`super-admin` mutations on `super-admin` users, and protecting the 5 `RoleName` system roles in `app/Features/Users/Policies/UserPolicy.php` and `app/Features/Auth/Policies/RolePolicy.php`
+- [x] T130 [P] [US6] Create `RoleResource`, `PermissionResource`, and `AdminUserResource` in `app/Features/Auth/Resources/RoleResource.php`, `app/Features/Auth/Resources/PermissionResource.php`, and `app/Features/Users/Resources/AdminUserResource.php`
+- [x] T131 [P] [US6] Create `StoreLanguageRequest` and `UpdateLanguageRequest` in `app/Features/Languages/Requests/StoreLanguageRequest.php` and `app/Features/Languages/Requests/UpdateLanguageRequest.php`
+- [x] T132 [P] [US6] Create `app/Features/Categories/Requests/{StoreCategoryRequest,UpdateCategoryRequest}.php`, `app/Features/Tags/Requests/{StoreTagRequest,UpdateTagRequest}.php`, and `app/Features/Questions/Requests/LinkRelatedQuestionRequest.php`
+- [x] T133 [P] [US6] Create `app/Features/Users/Requests/{UpdateUserStatusRequest,SyncUserAuthorizationRequest}.php` and `app/Features/Auth/Requests/{StoreCustomRoleRequest,UpdateCustomRoleRequest}.php` (validating permissions strictly against `App\Shared\Enums\PermissionName` enum cases)
 
 ### Sub-Phase 8C: US6 Small Focused Governance & Spatie Role Actions (6 Small Tasks)
 
-- [X] T134 [P] [US6] Implement `CreateLanguage`, `UpdateLanguage`, and `SetDefaultLanguage` Actions (`DB::transaction` + `lockForUpdate()`, throws `DefaultLanguageProtectedException` if deactivating current default) under `app/Features/Languages/Actions/`
-- [X] T135 [P] [US6] Implement `CreateCategory`, `UpdateCategory`, and `DeleteCategory` Actions (recording translation `Version #1`) under `app/Features/Categories/Actions/`
-- [X] T136 [P] [US6] Implement `CreateTag`, `UpdateTag`, and `DeleteTag` Actions under `app/Features/Tags/Actions/` and `SyncRelatedQuestions` (canonical `(min_id, max_id)` pair) under `app/Features/Questions/Actions/SyncRelatedQuestions.php`
-- [X] T137 [P] [US6] Implement `UpdateUserStatus` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException` and revokes active sessions on deactivation) in `app/Features/Users/Actions/UpdateUserStatus.php`
-- [X] T138 [P] [US6] Implement `SyncUserAuthorization` Action (`DB::transaction` + `lockForUpdate()`: syncs Spatie roles & direct permissions, blocks non-`super-admin` granting `super-admin`, enforces `LastSuperAdminProtectedException`, flushes `PermissionRegistrar`) in `app/Features/Users/Actions/SyncUserAuthorization.php`
-- [X] T139 [P] [US6] Implement `CreateCustomRole`, `UpdateRolePermissions`, and `DeleteCustomRole` Actions (throwing `SystemRoleProtectedException` on any of the 5 `RoleName` baseline roles and flushing `PermissionRegistrar`) under `app/Features/Auth/Actions/`
+- [x] T134 [P] [US6] Implement `CreateLanguage`, `UpdateLanguage`, and `SetDefaultLanguage` Actions (`DB::transaction` + `lockForUpdate()`, throws `DefaultLanguageProtectedException` if deactivating current default) under `app/Features/Languages/Actions/`
+- [x] T135 [P] [US6] Implement `CreateCategory`, `UpdateCategory`, and `DeleteCategory` Actions (recording translation `Version #1`) under `app/Features/Categories/Actions/`
+- [x] T136 [P] [US6] Implement `CreateTag`, `UpdateTag`, and `DeleteTag` Actions under `app/Features/Tags/Actions/` and `SyncRelatedQuestions` (canonical `(min_id, max_id)` pair) under `app/Features/Questions/Actions/SyncRelatedQuestions.php`
+- [x] T137 [P] [US6] Implement `UpdateUserStatus` Action (`DB::transaction` + `lockForUpdate()`: enforces `LastSuperAdminProtectedException` and revokes active sessions on deactivation) in `app/Features/Users/Actions/UpdateUserStatus.php`
+- [x] T138 [P] [US6] Implement `SyncUserAuthorization` Action (`DB::transaction` + `lockForUpdate()`: syncs Spatie roles & direct permissions, blocks non-`super-admin` granting `super-admin`, enforces `LastSuperAdminProtectedException`, flushes `PermissionRegistrar`) in `app/Features/Users/Actions/SyncUserAuthorization.php`
+- [x] T139 [P] [US6] Implement `CreateCustomRole`, `UpdateRolePermissions`, and `DeleteCustomRole` Actions (throwing `SystemRoleProtectedException` on any of the 5 `RoleName` baseline roles and flushing `PermissionRegistrar`) under `app/Features/Auth/Actions/`
 
 ### Sub-Phase 8D: US6 Governance Controllers, Routes & Inertia UI (6 Small Tasks)
 
-- [X] T140 [P] [US6] Implement thin `app/Features/Languages/Controllers/AdminLanguageController.php`, `app/Features/Categories/Controllers/AdminCategoryController.php`, `app/Features/Tags/Controllers/AdminTagController.php`, and `app/Features/Questions/Controllers/AdminRelatedQuestionController.php`
-- [X] T141 [P] [US6] Implement thin `app/Features/Users/Controllers/AdminUserController.php` (`index`, `update`, `syncAuthorization`), `app/Features/Auth/Controllers/AdminRoleController.php` (`index`, `store`, `update`, `destroy`), and `app/Features/Auth/Controllers/AdminPermissionController.php` (`index`)
-- [X] T142 [US6] Implement thin Inertia `app/Features/Categories/Controllers/TaxonomyManagementController.php`, `app/Features/Users/Controllers/UserManagementController.php`, and `app/Features/Auth/Controllers/RoleManagementController.php`, register permission-guarded `/api/v1/admin/*` and `/admin/{taxonomy,users,roles}` routes, and regenerate Wayfinder actions
-- [X] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/pages/admin/taxonomy/index.tsx`
-- [X] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/pages/admin/users/index.tsx`
-- [X] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/pages/admin/roles/index.tsx`
+- [x] T140 [P] [US6] Implement thin `app/Features/Languages/Controllers/AdminLanguageController.php`, `app/Features/Categories/Controllers/AdminCategoryController.php`, `app/Features/Tags/Controllers/AdminTagController.php`, and `app/Features/Questions/Controllers/AdminRelatedQuestionController.php`
+- [x] T141 [P] [US6] Implement thin `app/Features/Users/Controllers/AdminUserController.php` (`index`, `update`, `syncAuthorization`), `app/Features/Auth/Controllers/AdminRoleController.php` (`index`, `store`, `update`, `destroy`), and `app/Features/Auth/Controllers/AdminPermissionController.php` (`index`)
+- [x] T142 [US6] Implement thin Inertia `app/Features/Categories/Controllers/TaxonomyManagementController.php`, `app/Features/Users/Controllers/UserManagementController.php`, and `app/Features/Auth/Controllers/RoleManagementController.php`, register permission-guarded `/api/v1/admin/*` and `/admin/{taxonomy,users,roles}` routes, and regenerate Wayfinder actions
+- [x] T143 [P] [US6] Implement Admin Languages, Categories, Tags & Related Questions page in `resources/js/pages/admin/taxonomy/index.tsx`
+- [x] T144 [P] [US6] Implement Admin Users & Multi-Role/Direct-Permission Assignment page in `resources/js/pages/admin/users/index.tsx`
+- [x] T145 [US6] Implement `super-admin` Roles & 19-Permission Matrix management page in `resources/js/pages/admin/roles/index.tsx`
 
 **Checkpoint (STOP & Review)**: All 6 User Stories and all 21 Functional Requirements (`FR-001`–`FR-021`) are implemented, reviewed, and independently verified.
 
@@ -334,12 +334,12 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 **Purpose**: Consolidate Constitution Principle V & Principle VI quality gates (aligned with `project.md` Phases 8 & 9). **Note**: Installing any optional Phase 8 package (`pest-plugin-browser`, snapshot plugin, `infection/infection`) requires a separate explicit Dependency Gate approval before touching `composer.json`.
 
-- [X] T146 [P] Expand `tests/Architecture/LayerArchitectureTest.php` to verify every controller, model, action, enum, DTO, request, policy, and resource obeys Constitution Principles I & II (method/class boundaries, no `DB::` in controllers, `TitleCase` enums, strict types)
-- [X] T147 [P] Add deterministic JSON API response structure & revision-diff contract regression tests in `tests/Feature/Api/ApiContractRegressionTest.php`
-- [X] T148 [P] Add `DB::enableQueryLog()` N+1 query ceiling assertions (including cached Spatie `PermissionRegistrar` checks) and `< 200ms` P95 4-vector search benchmark test (`SC-001`, `SC-007`, `SC-008`) in `tests/Feature/Performance/QueryCountAndSearchLatencyTest.php`
-- [X] T149 [P] Add holistic 6-tier RBAC & privilege-escalation security boundary test matrix covering every endpoint across `Guest`, deactivated `User`, `user`, `translator`, `reviewer`, `admin`, and `super-admin` (`FR-018`, `FR-021`, `SC-009`) in `tests/Feature/Security/RbacAndPrivilegeBoundaryTest.php`
-- [X] T150 Execute `PCOV` / `Xdebug` line and branch coverage audit across `app/` targeting **100% relevant application coverage**, adding missing edge/branch unit & feature tests under `tests/Unit/` and `tests/Feature/` and documenting any justified exclusions
-- [X] T151 Request explicit user decision on optional Phase 8 plugins (`pest-plugin-browser`, snapshot plugin, `infection/infection` mutation testing, `k6` load script); if approved, run and record mutation/browser/stress reports
+- [x] T146 [P] Expand `tests/Architecture/LayerArchitectureTest.php` to verify every controller, model, action, enum, DTO, request, policy, and resource obeys Constitution Principles I & II (method/class boundaries, no `DB::` in controllers, `TitleCase` enums, strict types)
+- [x] T147 [P] Add deterministic JSON API response structure & revision-diff contract regression tests in `tests/Feature/Api/ApiContractRegressionTest.php`
+- [x] T148 [P] Add `DB::enableQueryLog()` N+1 query ceiling assertions (including cached Spatie `PermissionRegistrar` checks) and `< 200ms` P95 4-vector search benchmark test (`SC-001`, `SC-007`, `SC-008`) in `tests/Feature/Performance/QueryCountAndSearchLatencyTest.php`
+- [x] T149 [P] Add holistic 6-tier RBAC & privilege-escalation security boundary test matrix covering every endpoint across `Guest`, deactivated `User`, `user`, `translator`, `reviewer`, `admin`, and `super-admin` (`FR-018`, `FR-021`, `SC-009`) in `tests/Feature/Security/RbacAndPrivilegeBoundaryTest.php`
+- [x] T150 Execute `PCOV` / `Xdebug` line and branch coverage audit across `app/` targeting **100% relevant application coverage**, adding missing edge/branch unit & feature tests under `tests/Unit/` and `tests/Feature/` and documenting any justified exclusions
+- [x] T151 Request explicit user decision on optional Phase 8 plugins (`pest-plugin-browser`, snapshot plugin, `infection/infection` mutation testing, `k6` load script); if approved, run and record mutation/browser/stress reports
 
 **Checkpoint (STOP & Review)**: 100% target coverage audit, `arch()` rules, N+1 ceilings, and 6-tier Spatie security matrix verified green.
 
@@ -349,11 +349,11 @@ description: 'Granular, small-task implementation checklist for BAYAN Phase 1 MV
 
 **Purpose**: Deliver complete English technical documentation and final code quality sign-off (`project.md` Phase 10).
 
-- [ ] T152 [P] Author concise English architecture, Spatie 5-role RBAC, & polymorphic versioning documentation in `docs/architecture/phase1-mvp-architecture.md`
-- [ ] T153 [P] Author English 24-table normalized database & index reference documentation in `docs/database/phase1-schema.md`
-- [ ] T154 [P] Author English `/api/v1` endpoint, Spatie permission requirements, status-code, and authentication documentation in `docs/api/v1-reference.md`
-- [ ] T155 Update `README.md` setup, testing, seeders, 5 baseline roles, and deployment instructions in `README.md`
-- [ ] T156 Run final full verification (`vendor/bin/pint --dirty --format agent`, `composer ci:check`, `quickstart.md` walkthrough) and complete the Mandatory Code Review Checklist across `app/`, `database/`, `routes/`, `resources/js/`, and `tests/`
+- [x] T152 [P] Author concise English architecture, Spatie 5-role RBAC, & polymorphic versioning documentation in `docs/architecture/phase1-mvp-architecture.md`
+- [x] T153 [P] Author English 24-table normalized database & index reference documentation in `docs/database/phase1-schema.md`
+- [x] T154 [P] Author English `/api/v1` endpoint, Spatie permission requirements, status-code, and authentication documentation in `docs/api/v1-reference.md`
+- [x] T155 Update `README.md` setup, testing, seeders, 5 baseline roles, and deployment instructions in `README.md`
+- [x] T156 Run final full verification (`vendor/bin/pint --dirty --format agent`, `composer ci:check`, `quickstart.md` walkthrough) and complete the Mandatory Code Review Checklist across `app/`, `database/`, `routes/`, `resources/js/`, and `tests/`
 
 ---
 
@@ -417,10 +417,10 @@ T139: app/Features/Auth/Actions/{CreateCustomRole,UpdateRolePermissions,DeleteCu
 ## Implementation Strategy
 
 1. **Approval-Gated Micro-Sub-Phase Cadence (Constitution Principle VII)**:
-   - Execute **one approved sub-phase (`3–10 small tasks`) at a time** so every diff stays compact, easy to review, and trivial to refactor before moving forward.
+    - Execute **one approved sub-phase (`3–10 small tasks`) at a time** so every diff stays compact, easy to review, and trivial to refactor before moving forward.
 2. **MVP First (`Phases 1 → 2 → 3 / US1`)**:
-   - Complete Setup + Spatie Permission Foundational Core + `US1` to validate normalized multilingual translations, 5 seeded roles, RTL/LTR switching, Q3 direct-link fallback, dual-tier answers + 7-methodology steps, and `< 200ms` 4-vector search end-to-end.
+    - Complete Setup + Spatie Permission Foundational Core + `US1` to validate normalized multilingual translations, 5 seeded roles, RTL/LTR switching, Q3 direct-link fallback, dual-tier answers + 7-methodology steps, and `< 200ms` 4-vector search end-to-end.
 3. **Incremental Collaborative & Role-Scoped Editorial Layers (`Phases 4 → 8`)**:
-   - Layer registration `user` role & contributor questions/comments (`US2`), pending community answers + Q5 completeness gate (`US3`), non-destructive edit snapshots (`US4`), `translator`/`reviewer` Editorial Diff Studio + Q2 conflict resolution (`US5`), and full taxonomy/language/user/`super-admin` Role-Permission Matrix administration (`US6`).
+    - Layer registration `user` role & contributor questions/comments (`US2`), pending community answers + Q5 completeness gate (`US3`), non-destructive edit snapshots (`US4`), `translator`/`reviewer` Editorial Diff Studio + Q2 conflict resolution (`US5`), and full taxonomy/language/user/`super-admin` Role-Permission Matrix administration (`US6`).
 4. **Hardening & Sign-Off (`Phases 9 → 10`)**:
-   - Verify 100% target coverage, `arch()` compliance, N+1 ceilings, 6-tier security matrix, and complete English documentation.
+    - Verify 100% target coverage, `arch()` compliance, N+1 ceilings, 6-tier security matrix, and complete English documentation.

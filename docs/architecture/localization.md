@@ -29,15 +29,15 @@ lang/
 
 ### Domain File Responsibilities
 
-| File | Scope |
-| :--- | :--- |
-| `auth.php` | Authentication credentials, throttling, account status (`account_inactive`), password updates, and RBAC governance conflicts (`system_role_protected`, `last_super_admin_protected`). |
-| `users.php` | User profile updates, account deletion, activation, deactivation, anonymization, and role synchronization messages. |
-| `questions.php` | Question submission, moderation status updates, and deletion protection (`has_answers_deletion_protected`). |
-| `answers.php` | Answer submission, moderation status updates, and publication completeness gate errors (`unpublishable`). |
-| `comments.php` | Comment creation, editing, deletion, and lookup messages. |
-| `common.php` | Cross-cutting generic messages (`saved`, `deleted`, `not_found`, `conflict`, `server_error`), default-language protection, version conflict messages, and moderation notification templates. |
-| `validation.php` | Standard Laravel validation rule lines and localized human-readable field names under `attributes`. |
+| File             | Scope                                                                                                                                                                                        |
+| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.php`       | Authentication credentials, throttling, account status (`account_inactive`), password updates, and RBAC governance conflicts (`system_role_protected`, `last_super_admin_protected`).        |
+| `users.php`      | User profile updates, account deletion, activation, deactivation, anonymization, and role synchronization messages.                                                                          |
+| `questions.php`  | Question submission, moderation status updates, and deletion protection (`has_answers_deletion_protected`).                                                                                  |
+| `answers.php`    | Answer submission, moderation status updates, and publication completeness gate errors (`unpublishable`).                                                                                    |
+| `comments.php`   | Comment creation, editing, deletion, and lookup messages.                                                                                                                                    |
+| `common.php`     | Cross-cutting generic messages (`saved`, `deleted`, `not_found`, `conflict`, `server_error`), default-language protection, version conflict messages, and moderation notification templates. |
+| `validation.php` | Standard Laravel validation rule lines and localized human-readable field names under `attributes`.                                                                                          |
 
 ## 2. Locale Configuration & Request Resolution
 
@@ -89,19 +89,19 @@ Laravel's translator resolves `__('domain.key')` in two stages:
 
 1. **Copy the English baseline directory**:
 
-   ```sh
-   cp -R lang/en lang/fr
-   ```
+    ```sh
+    cp -R lang/en lang/fr
+    ```
 
 2. **Translate all string values** in `lang/fr/{answers,auth,comments,common,questions,users,validation}.php` while keeping every array key and `:placeholder` token (such as `:attribute`, `:seconds`, `:version`) unchanged.
 3. **Ensure the language is active in persistent storage**: Verify the ISO code exists with `is_active = true` in `database/seeders/LanguageSeeder.php` (or create/activate it through the Languages management flow).
 4. **Verify key parity**: Run the localization test suite to confirm zero missing keys or mismatched placeholders:
 
-   ```sh
-   php artisan test --compact tests/Feature/Shared/Localization/ApplicationLocalizationTest.php
-   ```
+    ```sh
+    php artisan test --compact tests/Feature/Shared/Localization/ApplicationLocalizationTest.php
+    ```
 
-   > Note: When adding a third `lang/{locale}` directory, add its locale code to the parity assertion in `tests/Feature/Shared/Localization/ApplicationLocalizationTest.php` so CI enforces key consistency across every translated UI locale.
+    > Note: When adding a third `lang/{locale}` directory, add its locale code to the parity assertion in `tests/Feature/Shared/Localization/ApplicationLocalizationTest.php` so CI enforces key consistency across every translated UI locale.
 
 ## 5. How to Add New Translation Keys
 
@@ -110,13 +110,13 @@ Laravel's translator resolves `__('domain.key')` in two stages:
 3. **Use descriptive `snake_case` keys**: Name keys by semantic outcome (`profile_updated`, `account_inactive`, `has_answers_deletion_protected`) rather than UI location.
 4. **Parameterize dynamic values**: Use `:placeholder` syntax instead of string concatenation:
 
-   ```php
-   // lang/en/common.php
-   'queued_subject' => 'Pending review: :type #:id (v:version)',
+    ```php
+    // lang/en/common.php
+    'queued_subject' => 'Pending review: :type #:id (v:version)',
 
-   // lang/ar/common.php
-   'queued_subject' => 'بانتظار المراجعة: :type #:id (الإصدار :version)',
-   ```
+    // lang/ar/common.php
+    'queued_subject' => 'بانتظار المراجعة: :type #:id (الإصدار :version)',
+    ```
 
 5. **Add the key to both `lang/en/` and `lang/ar/`** (and any additional `lang/{locale}/` directories) in the same change so key-parity tests pass.
 

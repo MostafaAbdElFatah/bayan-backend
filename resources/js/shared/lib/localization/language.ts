@@ -164,13 +164,20 @@ export function resolveLocaleDisplayName(
     }
 
     try {
-        if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+        if (
+            typeof Intl !== 'undefined' &&
+            typeof Intl.DisplayNames === 'function'
+        ) {
             const displayNames = new Intl.DisplayNames([normalized, primary], {
                 type: 'language',
             });
             const resolved = displayNames.of(primary);
 
-            if (resolved && resolved.trim() !== '' && resolved.toLowerCase() !== primary) {
+            if (
+                resolved &&
+                resolved.trim() !== '' &&
+                resolved.toLowerCase() !== primary
+            ) {
                 return resolved;
             }
         }

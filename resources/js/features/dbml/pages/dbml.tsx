@@ -11,7 +11,10 @@ import {
 import type { ChangeEvent } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { generate as generateDbmlRoute, index as dbmlIndex } from '@/routes/dbml';
+import {
+    generate as generateDbmlRoute,
+    index as dbmlIndex,
+} from '@/routes/dbml';
 import { Button } from '@/shared/components/ui/button/button';
 import { cn } from '@/shared/lib/utils';
 import { ArchCanvas } from '../components/arch-canvas';

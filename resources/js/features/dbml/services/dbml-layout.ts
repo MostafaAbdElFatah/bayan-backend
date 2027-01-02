@@ -60,7 +60,10 @@ export function computeErdLayout(
             continue;
         }
 
-        const cols = Math.min(2, Math.max(1, Math.ceil(Math.sqrt(groupTables.length))));
+        const cols = Math.min(
+            2,
+            Math.max(1, Math.ceil(Math.sqrt(groupTables.length))),
+        );
         let localMaxW = 0;
         let localY = startY + groupPadTop;
         const groupNodes: LaidOutNode[] = [];
@@ -224,7 +227,8 @@ export function computeArchLayout(
         const minX = Math.min(...zoneNodes.map((n) => n.x)) - padX;
         const minY = Math.min(...zoneNodes.map((n) => n.y)) - padTop;
         const maxX = Math.max(...zoneNodes.map((n) => n.x + n.width)) + padX;
-        const maxY = Math.max(...zoneNodes.map((n) => n.y + n.height)) + padBottom;
+        const maxY =
+            Math.max(...zoneNodes.map((n) => n.y + n.height)) + padBottom;
 
         groups.push({
             group,

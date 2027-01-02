@@ -1,10 +1,4 @@
-import {
-    Download,
-    Maximize2,
-    RotateCcw,
-    ZoomIn,
-    ZoomOut,
-} from 'lucide-react';
+import { Download, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent, WheelEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { computeArchLayout } from '../services/dbml-layout';
@@ -25,31 +19,75 @@ interface ViewState {
 function resolveNodeBadge(table: DbmlTable): { label: string; glyph: string } {
     const hint = (table.icon || table.nodeType || table.name).toLowerCase();
 
-    if (hint.includes('db') || hint.includes('postgres') || hint.includes('mysql') || hint.includes('sql') || hint.includes('database')) {
+    if (
+        hint.includes('db') ||
+        hint.includes('postgres') ||
+        hint.includes('mysql') ||
+        hint.includes('sql') ||
+        hint.includes('database')
+    ) {
         return { label: 'DATABASE', glyph: 'DB' };
     }
-    if (hint.includes('cache') || hint.includes('redis') || hint.includes('mem')) {
+    if (
+        hint.includes('cache') ||
+        hint.includes('redis') ||
+        hint.includes('mem')
+    ) {
         return { label: 'CACHE', glyph: '⚡' };
     }
-    if (hint.includes('queue') || hint.includes('worker') || hint.includes('job') || hint.includes('kafka')) {
+    if (
+        hint.includes('queue') ||
+        hint.includes('worker') ||
+        hint.includes('job') ||
+        hint.includes('kafka')
+    ) {
         return { label: 'WORKER', glyph: '⚙' };
     }
-    if (hint.includes('storage') || hint.includes('s3') || hint.includes('bucket') || hint.includes('media')) {
+    if (
+        hint.includes('storage') ||
+        hint.includes('s3') ||
+        hint.includes('bucket') ||
+        hint.includes('media')
+    ) {
         return { label: 'STORAGE', glyph: '⛁' };
     }
-    if (hint.includes('gateway') || hint.includes('proxy') || hint.includes('nginx') || hint.includes('cdn') || hint.includes('edge')) {
+    if (
+        hint.includes('gateway') ||
+        hint.includes('proxy') ||
+        hint.includes('nginx') ||
+        hint.includes('cdn') ||
+        hint.includes('edge')
+    ) {
         return { label: 'GATEWAY', glyph: '⇄' };
     }
-    if (hint.includes('mobile') || hint.includes('ios') || hint.includes('android')) {
+    if (
+        hint.includes('mobile') ||
+        hint.includes('ios') ||
+        hint.includes('android')
+    ) {
         return { label: 'MOBILE', glyph: '📱' };
     }
-    if (hint.includes('web') || hint.includes('spa') || hint.includes('client') || hint.includes('frontend')) {
+    if (
+        hint.includes('web') ||
+        hint.includes('spa') ||
+        hint.includes('client') ||
+        hint.includes('frontend')
+    ) {
         return { label: 'CLIENT', glyph: '🌐' };
     }
-    if (hint.includes('auth') || hint.includes('identity') || hint.includes('oauth')) {
+    if (
+        hint.includes('auth') ||
+        hint.includes('identity') ||
+        hint.includes('oauth')
+    ) {
         return { label: 'AUTH', glyph: '🔒' };
     }
-    if (hint.includes('api') || hint.includes('laravel') || hint.includes('backend') || hint.includes('server')) {
+    if (
+        hint.includes('api') ||
+        hint.includes('laravel') ||
+        hint.includes('backend') ||
+        hint.includes('server')
+    ) {
         return { label: 'API', glyph: 'API' };
     }
 
@@ -71,7 +109,13 @@ export function ArchCanvas({
     const [hoveredNode, setHoveredNode] = useState<string | null>(null);
 
     const dragRef = useRef<
-        | { kind: 'pan'; startX: number; startY: number; origX: number; origY: number }
+        | {
+              kind: 'pan';
+              startX: number;
+              startY: number;
+              origX: number;
+              origY: number;
+          }
         | {
               kind: 'node';
               tableName: string;
@@ -295,7 +339,7 @@ export function ArchCanvas({
                     >
                         <ZoomOut className="size-3.5" />
                     </button>
-                    <span className="w-10 text-center text-[11px] font-medium tabular-nums text-muted-foreground">
+                    <span className="w-10 text-center text-[11px] font-medium text-muted-foreground tabular-nums">
                         {Math.round(view.scale * 100)}%
                     </span>
                     <button
@@ -390,7 +434,10 @@ export function ArchCanvas({
                                 <rect
                                     x={x + 12}
                                     y={y + 10}
-                                    width={Math.max(76, group.name.length * 8 + 20)}
+                                    width={Math.max(
+                                        76,
+                                        group.name.length * 8 + 20,
+                                    )}
                                     height={22}
                                     rx={6}
                                     fill={accent}
@@ -455,9 +502,7 @@ export function ArchCanvas({
                             sy = downward
                                 ? fromNode.y + fromNode.height
                                 : fromNode.y;
-                            ty = downward
-                                ? toNode.y
-                                : toNode.y + toNode.height;
+                            ty = downward ? toNode.y : toNode.y + toNode.height;
                             const bend = Math.max(36, Math.abs(ty - sy) * 0.42);
                             const c1y = downward ? sy + bend : sy - bend;
                             const c2y = downward ? ty - bend : ty + bend;
@@ -469,10 +514,7 @@ export function ArchCanvas({
                         const label = ref.label || ref.protocol || ref.name;
 
                         return (
-                            <g
-                                key={ref.id}
-                                opacity={isHighlighted ? 1 : 0.16}
-                            >
+                            <g key={ref.id} opacity={isHighlighted ? 1 : 0.16}>
                                 <path
                                     d={pathD}
                                     fill="none"
@@ -488,7 +530,9 @@ export function ArchCanvas({
                                     }
                                 />
                                 {label && (
-                                    <g transform={`translate(${midX}, ${midY})`}>
+                                    <g
+                                        transform={`translate(${midX}, ${midY})`}
+                                    >
                                         <rect
                                             x={-(label.length * 3.4 + 10)}
                                             y={-10}

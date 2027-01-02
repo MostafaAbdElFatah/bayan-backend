@@ -301,9 +301,9 @@ across all specifications, implementation plans, task lists, and code reviews in
   updated Sync Impact Report comment, and (4) synchronous propagation across `.specify/templates/*`
   and affected active specs.
 - **Versioning Policy**: Constitution versions follow Semantic Versioning (`MAJOR.MINOR.PATCH`):
-  - `MAJOR`: Backward-incompatible governance changes, principle removals, or redefinitions.
-  - `MINOR`: Addition of a new principle/section or materially expanded normative obligations.
-  - `PATCH`: Wording clarifications, formatting refinements, or typo fixes with no rule change.
+    - `MAJOR`: Backward-incompatible governance changes, principle removals, or redefinitions.
+    - `MINOR`: Addition of a new principle/section or materially expanded normative obligations.
+    - `PATCH`: Wording clarifications, formatting refinements, or typo fixes with no rule change.
 - **Compliance Review**: Every `/speckit-plan` Constitution Check, `/speckit-analyze` audit, pull
   request, and Phase Completion Report MUST explicitly verify adherence to Principles I–VII. Any
   justified exception (such as a necessary repository abstraction or <100% coverage on generated

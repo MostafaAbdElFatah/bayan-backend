@@ -626,7 +626,9 @@ export function parseDbml(source: string): DbmlDocument {
                 continue;
             }
 
-            const refLineMatch = trimmed.match(/^Ref(?:\s+([^:]+?))?\s*:\s*(.+)$/i);
+            const refLineMatch = trimmed.match(
+                /^Ref(?:\s+([^:]+?))?\s*:\s*(.+)$/i,
+            );
 
             if (refLineMatch) {
                 const refName = refLineMatch[1]
@@ -665,7 +667,10 @@ export function parseDbml(source: string): DbmlDocument {
         }
 
         if (trimmed === '}') {
-            if (currentBlock.kind === 'table' && currentBlock.subBlock !== null) {
+            if (
+                currentBlock.kind === 'table' &&
+                currentBlock.subBlock !== null
+            ) {
                 currentBlock.subBlock = null;
             } else {
                 currentBlock = null;
@@ -674,7 +679,9 @@ export function parseDbml(source: string): DbmlDocument {
         }
 
         if (currentBlock.kind === 'project') {
-            const propMatch = trimmed.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*(.+)$/);
+            const propMatch = trimmed.match(
+                /^([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*(.+)$/,
+            );
 
             if (propMatch) {
                 const key = propMatch[1];

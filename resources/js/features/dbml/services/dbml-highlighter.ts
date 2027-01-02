@@ -165,9 +165,15 @@ export function tokenizeDbmlLine(
                 const word = wordMatch[0];
                 const rest = line.slice(i + word.length);
 
-                if (SETTING_KEYS.has(word.toLowerCase()) && /^\s*:/.test(rest)) {
+                if (
+                    SETTING_KEYS.has(word.toLowerCase()) &&
+                    /^\s*:/.test(rest)
+                ) {
                     tokens.push({ type: 'setting-key', text: word });
-                } else if (KEYWORDS.has(word) || KEYWORDS.has(word.toLowerCase())) {
+                } else if (
+                    KEYWORDS.has(word) ||
+                    KEYWORDS.has(word.toLowerCase())
+                ) {
                     tokens.push({ type: 'keyword', text: word });
                 } else if (COMMON_TYPES.test(word)) {
                     tokens.push({ type: 'type', text: word });

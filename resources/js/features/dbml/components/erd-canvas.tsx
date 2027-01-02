@@ -64,7 +64,11 @@ function getCardinalityLabels(cardinality: DbmlRef['cardinality']): {
     }
 }
 
-export function ErdCanvas({ document, onSvgReady, fitTrigger }: ErdCanvasProps) {
+export function ErdCanvas({
+    document,
+    onSvgReady,
+    fitTrigger,
+}: ErdCanvasProps) {
     const svgRef = useRef<SVGSVGElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +80,13 @@ export function ErdCanvas({ document, onSvgReady, fitTrigger }: ErdCanvasProps) 
     const [searchQuery, setSearchQuery] = useState('');
 
     const dragRef = useRef<
-        | { kind: 'pan'; startX: number; startY: number; origX: number; origY: number }
+        | {
+              kind: 'pan';
+              startX: number;
+              startY: number;
+              origX: number;
+              origY: number;
+          }
         | {
               kind: 'node';
               tableName: string;
@@ -322,7 +332,7 @@ export function ErdCanvas({ document, onSvgReady, fitTrigger }: ErdCanvasProps) 
                     >
                         <ZoomOut className="size-3.5" />
                     </button>
-                    <span className="w-10 text-center text-[11px] font-medium tabular-nums text-muted-foreground">
+                    <span className="w-10 text-center text-[11px] font-medium text-muted-foreground tabular-nums">
                         {Math.round(view.scale * 100)}%
                     </span>
                     <button

@@ -114,7 +114,9 @@ export function DbmlEditor({
                 return `${indent}${line}`;
             });
             const updated = updatedLines.join('\n');
-            onChange(value.slice(0, lineStart) + updated + value.slice(selectionEnd));
+            onChange(
+                value.slice(0, lineStart) + updated + value.slice(selectionEnd),
+            );
             requestAnimationFrame(() => {
                 textarea.selectionStart = lineStart;
                 textarea.selectionEnd = lineStart + updated.length;

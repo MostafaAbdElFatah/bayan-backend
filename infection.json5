@@ -1,22 +1,22 @@
 {
-    "$schema": "vendor/infection/infection/resources/schema.json",
-    "source": {
-        "directories": [
-            "app/Features/Answers/Rules",
-            "app/Features/Answers/Services",
-            "app/Features/Auth/Policies",
-            "app/Features/Categories/Rules",
-            "app/Features/Users/Policies",
-            "app/Features/Versioning/DTOs",
-            "app/Features/Versioning/Services"
-        ]
+    $schema: 'vendor/infection/infection/resources/schema.json',
+    source: {
+        directories: [
+            'app/Features/Answers/Rules',
+            'app/Features/Answers/Services',
+            'app/Features/Auth/Policies',
+            'app/Features/Categories/Rules',
+            'app/Features/Users/Policies',
+            'app/Features/Versioning/DTOs',
+            'app/Features/Versioning/Services',
+        ],
     },
-    "timeout": 30,
-    "phpUnit": {
-        "customPath": "tests/Support/infection-pest-runner.php"
+    timeout: 30,
+    phpUnit: {
+        customPath: 'tests/Support/infection-pest-runner.php',
     },
-    "mutators": {
-        "@default": true
+    mutators: {
+        '@default': true,
     },
-    "testFramework": "phpunit"
+    testFramework: 'phpunit',
 }

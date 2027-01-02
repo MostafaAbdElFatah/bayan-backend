@@ -89,8 +89,7 @@ export function DbConnectDialog({
 
             if (!response.ok) {
                 const firstError =
-                    payload.errors &&
-                    Object.values(payload.errors)[0]?.[0];
+                    payload.errors && Object.values(payload.errors)[0]?.[0];
                 setError(
                     firstError ??
                         payload.message ??
@@ -131,7 +130,10 @@ export function DbConnectDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+                <form
+                    onSubmit={(e) => void handleSubmit(e)}
+                    className="space-y-4"
+                >
                     <div className="grid grid-cols-2 gap-2 rounded-md border bg-muted/40 p-1">
                         <button
                             type="button"
@@ -189,23 +191,23 @@ export function DbConnectDialog({
                             <div className="space-y-1.5">
                                 <Label htmlFor="dbml-driver">Driver</Label>
                                 <div className="grid grid-cols-3 gap-2">
-                                    {(['pgsql', 'mysql', 'sqlite'] as const).map(
-                                        (opt) => (
-                                            <button
-                                                key={opt}
-                                                type="button"
-                                                onClick={() => setDriver(opt)}
-                                                className={cn(
-                                                    'rounded-md border px-2.5 py-1.5 text-xs font-medium uppercase transition-colors',
-                                                    driver === opt
-                                                        ? 'border-primary bg-primary/10 text-primary'
-                                                        : 'bg-background text-muted-foreground hover:text-foreground',
-                                                )}
-                                            >
-                                                {opt}
-                                            </button>
-                                        ),
-                                    )}
+                                    {(
+                                        ['pgsql', 'mysql', 'sqlite'] as const
+                                    ).map((opt) => (
+                                        <button
+                                            key={opt}
+                                            type="button"
+                                            onClick={() => setDriver(opt)}
+                                            className={cn(
+                                                'rounded-md border px-2.5 py-1.5 text-xs font-medium uppercase transition-colors',
+                                                driver === opt
+                                                    ? 'border-primary bg-primary/10 text-primary'
+                                                    : 'bg-background text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {opt}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 

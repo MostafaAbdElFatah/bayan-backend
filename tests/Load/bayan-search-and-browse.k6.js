@@ -11,7 +11,10 @@
 import http from 'k6/http';
 import { check, group, sleep } from 'k6';
 
-const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8000').replace(
+    /\/+$/,
+    '',
+);
 
 export const options = {
     scenarios: {
@@ -35,7 +38,12 @@ export const options = {
 };
 
 const ARABIC_SEARCH_TERMS = ['السببية', 'المعرفة', 'الوحي', 'الاستدلال'];
-const ENGLISH_SEARCH_TERMS = ['causality', 'epistemology', 'revelation', 'proof'];
+const ENGLISH_SEARCH_TERMS = [
+    'causality',
+    'epistemology',
+    'revelation',
+    'proof',
+];
 
 export default function () {
     const headers = {
@@ -55,10 +63,13 @@ export default function () {
     let sampleQuestionId = null;
 
     group('2. Paginated Arabic & English browse', () => {
-        const browseRes = http.get(`${BASE_URL}/api/v1/questions?lang=ar&per_page=15`, {
-            headers,
-            tags: { endpoint: 'questions_browse' },
-        });
+        const browseRes = http.get(
+            `${BASE_URL}/api/v1/questions?lang=ar&per_page=15`,
+            {
+                headers,
+                tags: { endpoint: 'questions_browse' },
+            },
+        );
 
         check(browseRes, {
             'browse returns 200': (r) => r.status === 200,
@@ -66,17 +77,22 @@ export default function () {
 
         try {
             const payload = browseRes.json();
-            if (payload && Array.isArray(payload.data) && payload.data.length > 0) {
+            if (
+                payload &&
+                Array.isArray(payload.data) &&
+                payload.data.length > 0
+            ) {
                 sampleQuestionId = payload.data[0].id;
             }
-        } catch (_) {
+        } catch {
             sampleQuestionId = null;
         }
     });
 
     group('3. Simultaneous 4-vector search (< 200ms P95)', () => {
         const arTerm = ARABIC_SEARCH_TERMS[__ITER % ARABIC_SEARCH_TERMS.length];
-        const enTerm = ENGLISH_SEARCH_TERMS[__ITER % ENGLISH_SEARCH_TERMS.length];
+        const enTerm =
+            ENGLISH_SEARCH_TERMS[__ITER % ENGLISH_SEARCH_TERMS.length];
 
         const arSearchRes = http.get(
             `${BASE_URL}/api/v1/search?lang=ar&q=${encodeURIComponent(arTerm)}`,
