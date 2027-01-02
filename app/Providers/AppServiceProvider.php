@@ -24,6 +24,7 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureTrustedProxies();
         $this->configureInertiaViewFinder();
         $this->configureMorphMap();
         $this->configurePolicies();
@@ -150,6 +152,26 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Trust configured upstream reverse proxies for forwarded scheme/host headers.
+     */
+    protected function configureTrustedProxies(): void
+    {
+        $trustedProxies = config('app.trusted_proxies');
+
+        if (! is_string($trustedProxies) || trim($trustedProxies) === '') {
+            return;
+        }
+
+        $proxies = trim($trustedProxies) === '*'
+            ? '*'
+            : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
+
+        if ($proxies !== []) {
+            TrustProxies::at($proxies);
+        }
     }
 
     /**

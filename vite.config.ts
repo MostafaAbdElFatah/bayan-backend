@@ -47,6 +47,30 @@ function resolveLocalTlsHost(): string | null {
     }
 }
 
+function resolveDockerServerConfig() {
+    const devServerHost = process.env.VITE_DEV_SERVER_HOST;
+    const hmrHost = process.env.VITE_HMR_HOST;
+
+    if (!devServerHost && !hmrHost) {
+        return {};
+    }
+
+    const port = Number(process.env.VITE_PORT || 5173);
+    const resolvedHmrHost = hmrHost || 'localhost';
+
+    return {
+        host: devServerHost || '0.0.0.0',
+        port,
+        strictPort: true,
+        cors: true,
+        origin: `http://${resolvedHmrHost}:${port}`,
+        hmr: {
+            host: resolvedHmrHost,
+            port,
+        },
+    };
+}
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
@@ -67,6 +91,7 @@ export default defineConfig({
         }),
     ]),
     server: {
+        ...resolveDockerServerConfig(),
         watch: {
             ignored: [
                 '**/.agents/**',
