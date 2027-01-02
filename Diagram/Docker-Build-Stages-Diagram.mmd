@@ -1,0 +1,14 @@
+flowchart LR
+    %% Base Runtime Stage
+    Base["base (php:8.5-fpm-bookworm + Extensions)"]
+
+    %% Build & Asset Stages
+    Base --> Vendor["vendor (Composer --no-dev + Autoload)"]
+    Vendor --> Assets["assets (PHP 8.5 + Node 22 -> Wayfinder + vp build)"]
+
+    %% Target Images
+    Base --> Dev["dev (PHP 8.5 + Composer + Node 22)"]
+    Base --> Prod["prod (Non-root www-data + Hardened OPcache)"]
+    Vendor --> Prod
+    Assets --> Prod
+    Assets --> Nginx["nginx (nginx:1.27-alpine + Static public/build)"]

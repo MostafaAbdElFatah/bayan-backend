@@ -1,0 +1,27 @@
+flowchart TD
+    %% External Clients
+    Client["Browser / API Client"]
+
+    %% Entry Points & Dev UIs
+    Client -->|":8000 Dev / :80 Prod"| Web["nginx Container"]
+    Client -->|":5173 HMR (Dev)"| Vite["vite Container (dev image)"]
+    Client -->|":8025 UI (Dev)"| Mailpit["mailpit Container"]
+    Client -->|":8080 UI (Dev)"| Adminer["adminer Container"]
+
+    %% Application Tier
+    Web -->|"FastCGI :9000"| App["app Container (PHP-FPM 8.5)"]
+    Queue["queue Container (queue:work)"]
+    Sched["scheduler Container (schedule:work)"]
+
+    %% Data & Infrastructure Tier
+    App -->|"PDO pgsql :5432"| Pg["postgres (PostgreSQL 16 + GIN)"]
+    App -->|"phpredis :6379"| Redis["redis (Cache / Session / Queue)"]
+    App -->|"SMTP :1025 (Dev)"| Mailpit
+
+    Queue --> Pg
+    Queue --> Redis
+    Queue -->|"Notifications (Dev)"| Mailpit
+
+    Sched --> Pg
+    Sched --> Redis
+    Adminer --> Pg
