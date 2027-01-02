@@ -50,3 +50,4 @@
 | `ADR-19` | اعتماد `Laravel Sanctum` (`statefulApi` + `HasApiTokens`) وشرط `verified` على `/api/v1` | دعم واجهة المتصفح الحالية وتطبيقات الجوال والعملاء الخارجيين مستقبلاً | معتمد ومنفَّذ |
 | `ADR-20` | تركيب `AnswerResource` و`CommentResource` و`TagResource` في `QuestionDetailResource` | إلغاء تكرار تحويل `JSON` مع بقاء عدد الاستعلامات الإضافية صفراً | معتمد ومنفَّذ |
 | `ADR-21` | توحيد استثناءات النطاق تحت `DomainHttpException` لمعالجة `JSON` و`Inertia` معاً | منع انهيار `HTTP 500` في المتصفح وتوحيد قالب الاستثناءات الستة | معتمد ومنفَّذ |
+| `ADR-22` | بناء منظومة `bayan:benchmark` بقاعدة بيانات مؤقتة معزولة `bayan_benchmark` وتوليد حتمي عبر `setseed` و`generate_series` ثم `DROP DATABASE WITH (FORCE)` | اختبار زمن الاستجابة على `12.61` مليون صف عبر البحث الرباعي والإشراف في ثوانٍ مع استرداد `100%` من مساحة القرص وعدم تلويث `bayan` أو مخالفة حدود `LayerArchitectureTest` | معتمد وقيد التنفيذ |
