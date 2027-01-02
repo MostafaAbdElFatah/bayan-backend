@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Answers\Exceptions\ApprovedAnswerImmutableException;
 use App\Features\Answers\Models\Answer;
 use App\Features\Answers\Policies\AnswerPolicy;
 use App\Features\Users\Models\User;
@@ -208,5 +209,56 @@ describe('AnswerPolicy update and delete rules', function (): void {
         expect(Gate::forUser($proposeOnlyOwner)->allows('create', Answer::class))->toBeFalse();
         expect(Gate::forUser($proposeOnlyOwner)->allows('update', $proposeOnlyAnswer))->toBeTrue();
         expect(Gate::forUser($proposeOnlyOwner)->allows('delete', $proposeOnlyAnswer))->toBeFalse();
+    });
+
+    it('restricts updateOwnUnapproved and submitForReview to active answer owners while unapproved and locks once approved', function (): void {
+        $owner = User::factory()->create();
+        $owner->assignRole(RoleName::User->value);
+
+        $publishOnlyOwner = User::factory()->create();
+        $publishOnlyOwner->givePermissionTo(PermissionName::AnswersPublish->value);
+
+        $proposeOnlyOwner = User::factory()->create();
+        $proposeOnlyOwner->givePermissionTo(PermissionName::VersionsPropose->value);
+
+        $inactiveOwner = User::factory()->inactive()->create();
+        $inactiveOwner->assignRole(RoleName::User->value);
+
+        $reviewer = User::factory()->reviewer()->create();
+
+        $unsubmittedAnswer = Answer::factory()->unsubmitted()->create(['user_id' => $owner->id]);
+        $queuedPendingAnswer = Answer::factory()->pending()->create(['user_id' => $owner->id]);
+        $rejectedAnswer = Answer::factory()->rejected()->create(['user_id' => $owner->id]);
+        $approvedAnswer = Answer::factory()->approved()->create(['user_id' => $owner->id]);
+        $deletedAnswer = Answer::factory()->unsubmitted()->create(['user_id' => $owner->id]);
+        $deletedAnswer->delete();
+
+        $publishOwnerAnswer = Answer::factory()->unsubmitted()->create(['user_id' => $publishOnlyOwner->id]);
+        $proposeOwnerAnswer = Answer::factory()->unsubmitted()->create(['user_id' => $proposeOnlyOwner->id]);
+        $inactiveOwnerAnswer = Answer::factory()->unsubmitted()->create(['user_id' => $inactiveOwner->id]);
+
+        expect($unsubmittedAnswer->isSubmittedForReview())->toBeFalse()
+            ->and($queuedPendingAnswer->isSubmittedForReview())->toBeTrue();
+
+        foreach (['updateOwnUnapproved', 'submitForReview'] as $ability) {
+            expect(Gate::forUser($owner)->allows($ability, $unsubmittedAnswer))->toBeTrue();
+            expect(Gate::forUser($owner)->allows($ability, $queuedPendingAnswer))->toBeTrue();
+            expect(Gate::forUser($owner)->allows($ability, $rejectedAnswer))->toBeTrue();
+            expect(Gate::forUser($publishOnlyOwner)->allows($ability, $publishOwnerAnswer))->toBeTrue();
+
+            expect(Gate::forUser($owner)->allows($ability, $approvedAnswer))->toBeFalse();
+            expect(Gate::forUser($owner)->allows($ability, $deletedAnswer))->toBeFalse();
+            expect(Gate::forUser($reviewer)->allows($ability, $unsubmittedAnswer))->toBeFalse();
+            expect(Gate::forUser($proposeOnlyOwner)->allows($ability, $proposeOwnerAnswer))->toBeFalse();
+            expect(Gate::forUser($inactiveOwner)->allows($ability, $inactiveOwnerAnswer))->toBeFalse();
+        }
+
+        $exception = new ApprovedAnswerImmutableException(answerId: $approvedAnswer->id);
+        expect($exception->errorCode())->toBe('ANSWER_ALREADY_APPROVED')
+            ->and($exception->getStatusCode())->toBe(409)
+            ->and($exception->context())->toBe([
+                'error_code' => 'ANSWER_ALREADY_APPROVED',
+                'answer_id' => $approvedAnswer->id,
+            ]);
     });
 });

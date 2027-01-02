@@ -51,3 +51,11 @@
 | `ADR-20` | تركيب `AnswerResource` و`CommentResource` و`TagResource` في `QuestionDetailResource` | إلغاء تكرار تحويل `JSON` مع بقاء عدد الاستعلامات الإضافية صفراً | معتمد ومنفَّذ |
 | `ADR-21` | توحيد استثناءات النطاق تحت `DomainHttpException` لمعالجة `JSON` و`Inertia` معاً | منع انهيار `HTTP 500` في المتصفح وتوحيد قالب الاستثناءات الستة | معتمد ومنفَّذ |
 | `ADR-22` | بناء منظومة `bayan:benchmark` بقاعدة بيانات مؤقتة معزولة `bayan_benchmark` وتوليد حتمي عبر `setseed` و`generate_series` ثم `DROP DATABASE WITH (FORCE)` | اختبار زمن الاستجابة على `12.61` مليون صف عبر البحث الرباعي والإشراف في ثوانٍ مع استرداد `100%` من مساحة القرص وعدم تلويث `bayan` أو مخالفة حدود `LayerArchitectureTest` | معتمد وقيد التنفيذ |
+| `ADR-23` | فصل مرحلة استكمال الـ Answer لدى الكاتب عن الـ Moderation Queue عبر عمود `submitted_for_review_at` مع بقاء `ContentStatus::Pending` | تمكين حفظ الـ Answer مع أو بدون خطوات منهجية الاستدلال وتعديلها بحرية في صفحة السؤال وصفحة `My Submissions` حتى اعتمادها من الـ Admin ثم قفلها على مقترحات الـ Version | قيد التنفيذ (أُنجزت المرحلة ٨.١) |
+
+- [ ] **المرحلة ٨ — دورة حياة استكمال الـ Answer وإرسالها إلى الـ Moderation Queue (`Unapproved Answer Completion & Review Submission`):**
+  - [x] **٨.١** إضافة عمود `submitted_for_review_at` والفهرس المركب على `answers` وتحديث `Answer` و`AnswerFactory` و`AnswerPolicy` وإضافة `ApprovedAnswerImmutableException`.
+  - [ ] **٨.٢** تحديث `SubmitAnswer` و`PublishOfficialAnswer` وبناء `UpdateUnapprovedAnswer` و`SubmitAnswerForReview` وحصر الـ Moderation Queue على الـ Answers المرسَلة للمراجعة.
+  - [ ] **٨.٣** بناء `UpdateUnapprovedAnswerRequest` و`OwnAnswerSubmissionResource` وتحديث الـ Controllers والـ Read Services ومسارات `web.php` و`api.php` وتوليد `Wayfinder`.
+  - [ ] **٨.٤** بناء واجهة تعديل وإكمال الرد وButton الإرسال للمراجعة في كلٍّ من صفحة السؤال وصفحة `My Submissions`.
+  - [ ] **٨.٥** استكمال حزمة الـ Feature Tests واختبارات `Vitest` واجتياز كافة فحوص الجودة والمعمارية.

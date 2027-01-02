@@ -29,13 +29,14 @@ use Illuminate\Support\Carbon;
  * @property int $question_id
  * @property int $user_id
  * @property ContentStatus $status
+ * @property Carbon|null $submitted_for_review_at
  * @property int|null $reviewed_by
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['question_id', 'user_id', 'status', 'reviewed_by', 'reviewed_at'])]
+#[Fillable(['question_id', 'user_id', 'status', 'submitted_for_review_at', 'reviewed_by', 'reviewed_at'])]
 #[UseFactory(AnswerFactory::class)]
 class Answer extends Model implements OwnedResource
 {
@@ -53,6 +54,14 @@ class Answer extends Model implements OwnedResource
     }
 
     /**
+     * Determine whether this answer has been explicitly submitted to the moderation review queue.
+     */
+    public function isSubmittedForReview(): bool
+    {
+        return $this->submitted_for_review_at !== null;
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -61,6 +70,7 @@ class Answer extends Model implements OwnedResource
     {
         return [
             'status' => ContentStatus::class,
+            'submitted_for_review_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
     }

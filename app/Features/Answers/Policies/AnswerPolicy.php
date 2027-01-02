@@ -99,6 +99,34 @@ final class AnswerPolicy
     }
 
     /**
+     * Determine whether the owner can directly edit or complete an unapproved answer before admin approval.
+     */
+    public function updateOwnUnapproved(User $user, Answer $answer): bool
+    {
+        if (
+            $this->isSoftDeleted($answer)
+            || ! $this->isActiveUser($user)
+            || $answer->status === ContentStatus::Approved
+        ) {
+            return false;
+        }
+
+        return $this->isOwnedBy($answer, $user)
+            && $this->hasAnyPermission($user, [
+                PermissionName::AnswersSubmit,
+                PermissionName::AnswersPublish,
+            ]);
+    }
+
+    /**
+     * Determine whether the owner can submit an unapproved answer to the moderation review queue.
+     */
+    public function submitForReview(User $user, Answer $answer): bool
+    {
+        return $this->updateOwnUnapproved($user, $answer);
+    }
+
+    /**
      * Determine whether the user can soft-delete the answer.
      *
      * Moderators (answers.moderate) can soft-delete any non-trashed answer; contributors
